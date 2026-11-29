@@ -301,7 +301,7 @@ const SizingEstimator = memo(function SizingEstimator() {
       <h2 className="mt-1 text-lg font-extrabold text-slate-900 sm:text-xl dark:text-white">
         5-Minute Back-of-the-Envelope Sizing Estimator
       </h2>
-      <p className="prose-measure mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
+      <p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
         <CourseText text="Before choosing distributed infrastructure, estimate your actual QPS, burstiness, and daily egress — most teams overestimate traffic by 10x." />
       </p>
 
@@ -478,7 +478,7 @@ const AdrTemplateCard = memo(function AdrTemplateCard() {
           <h2 className="mt-1 text-lg font-extrabold text-slate-900 sm:text-xl dark:text-white">
             <CourseText text="Lightweight Architecture Decision Record (ADR) Template" interactive={false} />
           </h2>
-          <p className="prose-measure mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
+          <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
             Document <strong>why</strong> you chose an architecture — and define explicit revisit triggers so
             future engineers know when to evolve it.
           </p>
@@ -553,7 +553,7 @@ export function ComparePage() {
           <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
             Compare All 4 Backend Architectures
           </h1>
-          <p className="prose-measure mt-2 text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">
+          <p className="mt-2 text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">
             Pick your primary constraint to highlight the best matches, explore real-world hybrids,
             and build order-of-magnitude cost intuition.
           </p>
@@ -626,7 +626,7 @@ export function ComparePage() {
                 </button>
               ))}
             </div>
-            <p className="prose-measure mt-4 text-sm leading-6 text-slate-600 dark:text-slate-300">
+            <p className="mt-4 text-sm leading-6 text-slate-600 dark:text-slate-300">
               <CourseText text={currentFilter.tip} />
             </p>
           </div>
@@ -719,7 +719,7 @@ export function ComparePage() {
             <h2 className="mt-1 text-xl font-extrabold text-slate-900 dark:text-white">
               How Teams Combine &amp; Evolve Architectures Safely
             </h2>
-            <p className="prose-measure mt-1.5 text-sm leading-7 text-slate-600 dark:text-slate-300">
+            <p className="mt-1.5 text-sm leading-7 text-slate-600 dark:text-slate-300">
               You do not have to pick one architecture forever. Most teams start simple, combine
               patterns as real bottlenecks appear, and migrate one slice at a time.
             </p>
@@ -785,7 +785,7 @@ export function ComparePage() {
               <p className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
                 The Hardest Part · Splitting the Shared Database Safely
               </p>
-              <p className="prose-measure mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
+              <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
                 Routing HTTP URLs is the easy half of Strangler Fig. Extracting a module’s tables
                 without downtime takes four deliberate steps:
               </p>
@@ -847,7 +847,7 @@ export function ComparePage() {
               </div>
             </div>
 
-            <p className="prose-measure mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
+            <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
               {activeCostTier.summary}
             </p>
 

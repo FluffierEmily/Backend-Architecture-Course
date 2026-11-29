@@ -27,7 +27,7 @@ export function SimulatorPage({
         <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
           Architecture Decision Simulator
         </h1>
-        <p className="prose-measure text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">
+        <p className="text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">
           Read one company brief at a time, pick the architecture you’d bet on, and see what happens
           6 months later.
         </p>

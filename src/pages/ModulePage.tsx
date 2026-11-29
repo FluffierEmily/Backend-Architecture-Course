@@ -202,7 +202,7 @@ function ModulePageContent({
             <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
               <CourseText text={mod.name} interactive={false} />
             </h1>
-            <p className="prose-measure mt-2 text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">
+            <p className="mt-2 text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">
               <CourseText text={mod.tagline} />
             </p>
           </div>
@@ -269,7 +269,7 @@ function ModulePageContent({
               <p className="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">
                 <CourseText text="TL;DR — The Core Idea" />
               </p>
-              <p className="prose-measure mt-1.5 text-sm leading-7 text-slate-800 dark:text-slate-100">
+              <p className="mt-1.5 text-sm leading-7 text-slate-800 dark:text-slate-100">
                 <CourseText text={mod.beginnerSummary} />
               </p>
             </div>
@@ -286,7 +286,7 @@ function ModulePageContent({
                 <strong>Traffic:</strong> <CourseText text={mod.scenario.trafficProfile} />
               </p>
 
-              <p className="prose-measure mt-4 text-sm leading-7 text-slate-700 dark:text-slate-200">
+              <p className="mt-4 text-sm leading-7 text-slate-700 dark:text-slate-200">
                 <CourseText text={mod.scenario.story} />
               </p>
 
@@ -450,12 +450,12 @@ function ModulePageContent({
                 <h3 className="mt-1 text-xl font-extrabold text-slate-900 dark:text-white">
                   <CourseText text={activeConcept.title} />
                 </h3>
-                <p className="prose-measure mt-2.5 text-sm leading-7 text-slate-600 dark:text-slate-300">
+                <p className="mt-2.5 text-sm leading-7 text-slate-600 dark:text-slate-300">
                   <CourseText text={activeConcept.summary} />
                 </p>
 
                 {activeConcept.bulletPoints && activeConcept.bulletPoints.length > 0 && (
-                  <ul className="prose-measure mt-4 space-y-2.5 text-sm leading-6 text-slate-700 dark:text-slate-200">
+                  <ul className="mt-4 space-y-2.5 text-sm leading-6 text-slate-700 dark:text-slate-200">
                     {activeConcept.bulletPoints.map((bp) => (
                       <li key={bp} className="flex gap-2.5">
                         <span className="font-bold text-indigo-500">→</span>
@@ -566,7 +566,7 @@ function ModulePageContent({
               <h2 className="mt-1 text-xl font-extrabold text-slate-900 dark:text-white">
                 Problematic vs. Refactored Examples
               </h2>
-              <p className="prose-measure mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">
+              <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">
                 Step through one example at a time and click highlighted lines to compare what
                 breaks vs. how the refactor fixes it.
               </p>
@@ -688,7 +688,7 @@ function ModulePageContent({
                       <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                         <CourseText text={bp.title} />
                       </h3>
-                      <p className="prose-measure mt-1.5 text-sm leading-7 text-slate-600 dark:text-slate-300">
+                      <p className="mt-1.5 text-sm leading-7 text-slate-600 dark:text-slate-300">
                         <CourseText text={bp.detail} />
                       </p>
                     </div>
@@ -712,11 +712,11 @@ function ModulePageContent({
                       <h3 className="text-sm font-bold text-rose-700 dark:text-rose-300">
                         <CourseText text={pf.title} />
                       </h3>
-                      <p className="prose-measure mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                      <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                         <strong>Red flag: </strong>
                         <CourseText text={pf.symptom} />
                       </p>
-                      <p className="prose-measure mt-2.5 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.08] px-3.5 py-2.5 text-sm leading-6 text-emerald-900 dark:text-emerald-200">
+                      <p className="mt-2.5 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.08] px-3.5 py-2.5 text-sm leading-6 text-emerald-900 dark:text-emerald-200">
                         <strong className="text-emerald-700 dark:text-emerald-300">Fix: </strong>
                         <CourseText text={pf.fix} />
                       </p>
@@ -744,7 +744,7 @@ function ModulePageContent({
             <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
               Test Your Intuition
             </h2>
-            <p className="prose-measure mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">
+            <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">
               Quick 30-second gut checks — spot when {mod.shortName} is the right call and when it’s
               a trap.
             </p>
@@ -770,7 +770,7 @@ function ModulePageContent({
             <h2 className="mt-1 text-xl font-extrabold text-slate-900 dark:text-white">
               Self-Paced {mod.shortName} Projects
             </h2>
-            <p className="prose-measure mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">
+            <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">
               Optional weekend blueprints — copy a Markdown brief into a local repo and check off
               milestones whenever you’re ready.
             </p>

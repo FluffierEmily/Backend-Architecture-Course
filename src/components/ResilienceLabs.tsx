@@ -95,7 +95,7 @@ export function CircuitBreakerLab() {
           <h2 className="mt-1 text-xl font-extrabold text-slate-900 dark:text-white">
             Circuit Breaker State Machine (Closed → Open → Half-Open)
           </h2>
-          <p className="prose-measure mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
+          <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
             Inject failures to trip the breaker open, observe fast fallbacks, then fast-forward the
             cooldown to test recovery safely.
           </p>
@@ -295,7 +295,7 @@ export function AvailabilityAndOutboxLab() {
           <h2 className="mt-1 text-xl font-extrabold text-slate-900 dark:text-white">
             Why Long Synchronous Microservice Chains Hurt Uptime
           </h2>
-          <p className="prose-measure mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
+          <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
             Slide the number of synchronous downstream calls required to answer one request and see
             how reliability compounds downward.
           </p>

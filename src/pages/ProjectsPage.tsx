@@ -73,7 +73,7 @@ export function ProjectsPage({
           <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
             Practice Projects Gallery
           </h1>
-          <p className="prose-measure mt-2 text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">
+          <p className="mt-2 text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">
             Simple, realistic projects to build locally on your own time — each with checkable
             milestones, a suggested folder layout, and a one-click Markdown brief.
           </p>

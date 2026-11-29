@@ -63,7 +63,7 @@ export function HomePage({ progress, overallPercent }: HomePageProps) {
         <h1 className="mt-2 max-w-2xl text-2xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-3xl lg:text-4xl dark:text-white">
           Learn How to Choose &amp; Design Backend Architectures
         </h1>
-        <p className="prose-measure mt-3 text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">
+        <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">
           Master <strong>Modular Monoliths</strong>, <strong>Microservices</strong>,{' '}
           <strong>Serverless</strong>, and <strong>Event-Driven Architecture</strong> one calm chunk
           at a time — with visual flow diagrams, highlighted{' '}

@@ -386,7 +386,7 @@ export const CodeComparison = memo(function CodeComparison({
           <h3 className="text-base font-extrabold text-slate-900 sm:text-lg dark:text-white">
             <CourseText text={item.title} />
           </h3>
-          <p className="prose-measure mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">
             <CourseText text={item.subtitle} />
           </p>
         </div>
@@ -420,7 +420,7 @@ export const CodeComparison = memo(function CodeComparison({
       </div>
 
       {/* Scenario Context */}
-      <p className="prose-measure mb-4 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-3 text-sm leading-6 text-slate-700 sm:mb-5 sm:px-4 dark:border-slate-700/80 dark:bg-[#0f172a]/70 dark:text-slate-300">
+      <p className="mb-4 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-3 text-sm leading-6 text-slate-700 sm:mb-5 sm:px-4 dark:border-slate-700/80 dark:bg-[#0f172a]/70 dark:text-slate-300">
         <strong>Scenario: </strong>
         <CourseText text={item.context} />
       </p>
@@ -541,7 +541,7 @@ export const CodeComparison = memo(function CodeComparison({
                   ? 'You spotted every pitfall!'
                   : 'Tap the risky lines in the Problematic code'}
               </h4>
-              <p className="prose-measure mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
+              <p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
                 {allSpotted
                   ? 'Reveal the Refactored code to compare how each issue is fixed cleanly.'
                   : 'Tap any line in the Problematic code that looks risky before peeking at the refactored solution.'}

@@ -98,12 +98,12 @@ export function ArchitectureDiagram({
             <p className="font-bold text-rose-700 dark:text-rose-300">
               <CourseText text={data.failureTitle} />
             </p>
-            <p className="prose-measure mt-0.5 text-sm">
+            <p className="mt-0.5 text-sm">
               <CourseText text={data.failureSummary} />
             </p>
           </>
         ) : (
-          <p className="prose-measure">
+          <p>
             <CourseText text={data.normalSummary} />
           </p>
         )}

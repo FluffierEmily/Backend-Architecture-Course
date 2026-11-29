@@ -198,7 +198,7 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
       <h3 className="mt-2 text-lg font-extrabold text-slate-900 dark:text-white">
         <CourseText text={project.title} />
       </h3>
-      <p className="prose-measure mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
+      <p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
         <CourseText text={project.summary} />
       </p>
 

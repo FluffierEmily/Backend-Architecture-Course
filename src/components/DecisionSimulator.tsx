@@ -263,7 +263,7 @@ export function DecisionSimulator({
         <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl dark:text-white">
           <CourseText text={scenario.title} />
         </h2>
-        <p className="prose-measure mt-3 text-sm leading-7 text-slate-700 dark:text-slate-200">
+        <p className="mt-3 text-sm leading-7 text-slate-700 dark:text-slate-200">
           <CourseText text={scenario.brief} />
         </p>
 
@@ -375,7 +375,7 @@ export function DecisionSimulator({
             <CourseText text={outcome.headline} />
           </h3>
 
-          <p className="prose-measure mt-3 text-sm leading-7 text-slate-700 dark:text-slate-200">
+          <p className="mt-3 text-sm leading-7 text-slate-700 dark:text-slate-200">
             <CourseText text={outcome.sixMonthsLater} />
           </p>
 

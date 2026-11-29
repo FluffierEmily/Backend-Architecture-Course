@@ -59,7 +59,7 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
           <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
             Backend Architecture Foundations
           </h1>
-          <p className="prose-measure mt-2 text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">
+          <p className="mt-2 text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">
             Every backend combines the same core building blocks. Take them one calm step at a time
             before comparing the 4 architectures.
           </p>

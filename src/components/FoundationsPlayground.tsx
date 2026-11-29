@@ -231,7 +231,7 @@ export function FoundationsPlayground({
               </h2>
             </div>
           </div>
-          <p className="prose-measure mt-2.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
+          <p className="mt-2.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
             <CourseText text={activeBlock.oneLiner} />
           </p>
 
@@ -241,7 +241,7 @@ export function FoundationsPlayground({
               <p className="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">
                 Real-World Analogy
               </p>
-              <p className="prose-measure mt-1.5 text-sm leading-7 text-slate-800 dark:text-slate-100">
+              <p className="mt-1.5 text-sm leading-7 text-slate-800 dark:text-slate-100">
                 <CourseText text={activeBlock.realWorldAnalogy} />
               </p>
             </div>
@@ -250,7 +250,7 @@ export function FoundationsPlayground({
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 How It Works in Backends
               </p>
-              <p className="prose-measure mt-1.5 text-sm leading-7 text-slate-700 dark:text-slate-200">
+              <p className="mt-1.5 text-sm leading-7 text-slate-700 dark:text-slate-200">
                 <CourseText text={activeBlock.howItWorks} />
               </p>
             </div>
@@ -264,7 +264,7 @@ export function FoundationsPlayground({
                 <AlertTriangle className="h-3.5 w-3.5" />
                 Beginner Watch-Out
               </p>
-              <p className="prose-measure mt-1.5 text-sm leading-7 text-slate-800 dark:text-slate-100">
+              <p className="mt-1.5 text-sm leading-7 text-slate-800 dark:text-slate-100">
                 <CourseText text={activeBlock.beginnerWatchOut} />
               </p>
             </div>
@@ -364,7 +364,7 @@ export function FoundationsPlayground({
                     <h2 className="mt-1 text-lg font-extrabold text-slate-900 sm:text-xl dark:text-white">
                       Why Queues &amp; Async Matter During Traffic Spikes
                     </h2>
-                    <p className="prose-measure mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                    <p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
                       <CourseText text="Toggle a sudden 10x burst of PDF/image jobs to compare a direct synchronous server against a queue-buffered worker backend." />
                     </p>
                   </div>

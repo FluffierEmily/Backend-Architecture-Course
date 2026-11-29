@@ -72,7 +72,7 @@ export function MiniDecisionCheck({
           </p>
         )}
 
-        <p className="prose-measure text-base font-semibold leading-7 text-slate-900 dark:text-white">
+        <p className="text-base font-semibold leading-7 text-slate-900 dark:text-white">
           <CourseText text={check.prompt} />
         </p>
 
@@ -129,7 +129,7 @@ export function MiniDecisionCheck({
                 </>
               )}
             </div>
-            <p className="prose-measure leading-7 text-slate-700 dark:text-slate-200">
+            <p className="leading-7 text-slate-700 dark:text-slate-200">
               <CourseText text={check.explanation} />
             </p>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">

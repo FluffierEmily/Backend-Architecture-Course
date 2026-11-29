@@ -62,11 +62,6 @@
   }
 }
 
-/* Comfortable reading line length for prose blocks */
-.prose-measure {
-  max-width: 66ch;
-}
-
 /* Clean horizontally-scrollable tab strips on mobile */
 .no-scrollbar {
   -ms-overflow-style: none;

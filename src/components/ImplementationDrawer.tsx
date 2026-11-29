@@ -142,7 +142,7 @@ export const ImplementationDrawer = memo(function ImplementationDrawer({
           )}
 
           {/* Active Recipe Summary */}
-          <p className="prose-measure text-sm leading-6 text-slate-700 dark:text-slate-200">
+          <p className="text-sm leading-6 text-slate-700 dark:text-slate-200">
             <CourseText text={activeRecipe.summary} />
           </p>
 
@@ -156,7 +156,7 @@ export const ImplementationDrawer = memo(function ImplementationDrawer({
                 <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-500/15 font-mono text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
                   {i + 1}
                 </span>
-                <span className="prose-measure">
+                <span>
                   <CourseText text={step} />
                 </span>
               </li>
