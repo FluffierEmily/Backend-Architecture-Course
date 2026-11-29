@@ -15,6 +15,7 @@ import { ArchitectureIcon, ARCHITECTURE_VISUALS } from './ArchitectureIcon';
 import { ImplementationDrawer } from './ImplementationDrawer';
 import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
+import { SurfaceCard } from './SurfaceCard';
 
 interface PracticeProjectCardProps {
   project: PracticeProject;
@@ -150,7 +151,7 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
   };
 
   return (
-    <div className="flex flex-col rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-6 dark:border-slate-700/80 dark:bg-[#162033]">
+    <SurfaceCard padding="md" className="flex flex-col">
       {/* Quiet Eyebrow + Copy Action */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-1.5 font-semibold">
@@ -165,7 +166,7 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
           </span>
           {showArchitectureBadge && (
             <span
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+              className={`inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-[11px] font-semibold ${
                 ARCHITECTURE_VISUALS[project.architectureId].pillClass
               }`}
             >
@@ -219,9 +220,9 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
           </span>
         </div>
 
-        <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-stone-200 dark:bg-slate-800">
+        <div className="mb-3 h-1.5 overflow-hidden rounded-xs bg-stone-200 dark:bg-slate-800">
           <div
-            className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+            className="h-full rounded-xs bg-emerald-500 transition-all duration-300"
             style={{ width: `${percentDone}%` }}
           />
         </div>
@@ -234,7 +235,7 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
                 key={m.id}
                 type="button"
                 onClick={() => onToggleMilestone(m.id)}
-                className="flex w-full items-start gap-2.5 rounded-xl p-2.5 text-left transition hover:bg-stone-50 sm:p-2 dark:hover:bg-[#0f172a]/70"
+                className="flex w-full items-start gap-2.5 rounded-md p-2.5 text-left transition hover:bg-stone-50 sm:p-2 dark:hover:bg-[#0f172a]/70"
               >
                 {isChecked ? (
                   <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
@@ -311,7 +312,7 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
         </div>
 
         {openDrawer === 'folder' && (
-          <pre className="mt-3 overflow-x-auto rounded-xl border border-slate-800 bg-[#0b1120] p-3 font-mono text-[11px] leading-6 text-slate-200 sm:p-3.5 sm:text-xs">
+          <pre className="mt-3 overflow-x-auto rounded-md border border-slate-800 bg-[#0b1120] p-3 font-mono text-[11px] leading-6 text-slate-200 sm:p-3.5 sm:text-xs">
             {project.folderStructure}
           </pre>
         )}
@@ -337,6 +338,6 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
           </div>
         )}
       </div>
-    </div>
+    </SurfaceCard>
   );
 }, areProjectCardPropsEqual);

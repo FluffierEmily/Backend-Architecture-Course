@@ -27,6 +27,7 @@ import { ImplementationDrawer } from '../components/ImplementationDrawer';
 import { CalloutBox } from '../components/CalloutBox';
 import { CourseText } from '../components/CourseText';
 import { PracticeProjectCard } from '../components/PracticeProjectCard';
+import { SurfaceCard } from '../components/SurfaceCard';
 import type { CourseProgressState } from '../hooks/useCourseProgress';
 import { usePersistedState } from '../hooks/usePersistedState';
 import { loadCodeComparison, prefetchCodeComparison } from '../routes/prefetch';
@@ -38,7 +39,7 @@ const CodeComparison = lazy(() =>
 function CodeComparisonFallback() {
   return (
     <div
-      className="h-80 animate-pulse rounded-2xl border border-stone-200 bg-white p-6 dark:border-slate-700/80 dark:bg-[#162033]"
+      className="h-80 animate-pulse rounded-lg border border-stone-200 bg-white p-6 dark:border-slate-700/80 dark:bg-[#162033]"
       role="status"
       aria-label="Loading code comparison"
     />
@@ -262,10 +263,7 @@ function ModulePageContent({
       {isVisible('story') && (
         <div className="space-y-5 sm:space-y-6">
           {/* Unified Core Idea + Real-World Scenario Card */}
-          <section
-            id="scenario"
-            className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-6 lg:p-8 dark:border-slate-700/80 dark:bg-[#162033]"
-          >
+          <SurfaceCard as="section" id="scenario">
             <CalloutBox type="info" title={<CourseText text="TL;DR — The Core Idea" />}>
               <p className="text-sm leading-7 text-slate-800 dark:text-slate-100">
                 <CourseText text={mod.beginnerSummary} />
@@ -297,7 +295,7 @@ function ModulePageContent({
                 <CourseText text={mod.scenario.whyThisArchitecture} />
               </CalloutBox>
             </div>
-          </section>
+          </SurfaceCard>
 
           {/* When to Use / Avoid */}
           <section className="grid gap-4 md:grid-cols-2 md:gap-5">
@@ -364,7 +362,7 @@ function ModulePageContent({
 
             {viewMode === 'guided' && activeConcept ? (
               /* Single Calm Pattern Card (Foundations-style stepper) */
-              <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-6 lg:p-8 dark:border-slate-700/80 dark:bg-[#162033]">
+              <SurfaceCard>
                 <div className="mb-5 space-y-3 sm:mb-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div ref={conceptJumpRef} className="relative">
@@ -372,7 +370,7 @@ function ModulePageContent({
                         type="button"
                         onClick={() => setConceptJumpOpen((o) => !o)}
                         aria-expanded={conceptJumpOpen}
-                        className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-stone-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                        className="inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-stone-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
                       >
                         <span>
                           Pattern {conceptIdx + 1} of {mod.deepDiveConcepts.length}
@@ -381,13 +379,13 @@ function ModulePageContent({
                       </button>
 
                       {conceptJumpOpen && (
-                        <div className="absolute left-0 z-20 mt-1.5 max-h-72 w-[min(18rem,calc(100vw-3rem))] overflow-y-auto rounded-xl border border-stone-200 bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-[#0f172a]">
+                        <div className="absolute left-0 z-20 mt-1.5 max-h-72 w-[min(18rem,calc(100vw-3rem))] overflow-y-auto rounded-md border border-stone-200 bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-[#0f172a]">
                           {mod.deepDiveConcepts.map((c, idx) => (
                             <button
                               key={c.id}
                               type="button"
                               onClick={() => selectConcept(idx)}
-                              className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-medium transition ${
+                              className={`flex w-full items-center justify-between gap-2 rounded-sm px-3 py-2.5 text-left text-xs font-medium transition ${
                                 idx === conceptIdx
                                   ? 'bg-indigo-500/15 font-semibold text-indigo-700 dark:text-indigo-300'
                                   : 'text-slate-700 hover:bg-stone-100 dark:text-slate-300 dark:hover:bg-slate-800'
@@ -411,7 +409,7 @@ function ModulePageContent({
                         disabled={conceptIdx === 0}
                         onClick={() => selectConcept(Math.max(0, conceptIdx - 1))}
                         aria-label="Previous pattern"
-                        className="rounded-lg p-2 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                        className="rounded-sm p-2 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
                       >
                         <ChevronLeft className="h-4 w-4" />
                       </button>
@@ -422,7 +420,7 @@ function ModulePageContent({
                           selectConcept(Math.min(mod.deepDiveConcepts.length - 1, conceptIdx + 1))
                         }
                         aria-label="Next pattern"
-                        className="rounded-lg p-2 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                        className="rounded-sm p-2 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
                       >
                         <ChevronRight className="h-4 w-4" />
                       </button>
@@ -438,7 +436,7 @@ function ModulePageContent({
                         tabIndex={-1}
                         title={`${idx + 1}. ${c.title}`}
                         onClick={() => selectConcept(idx)}
-                        className={`h-1.5 flex-1 rounded-full transition-colors ${
+                        className={`h-1.5 flex-1 rounded-xs transition-colors ${
                           idx === conceptIdx
                             ? 'bg-indigo-500'
                             : visitedConcepts.includes(idx)
@@ -494,7 +492,7 @@ function ModulePageContent({
                     <button
                       type="button"
                       onClick={() => selectConcept(conceptIdx + 1)}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-stone-100 px-4 py-2.5 text-xs font-bold text-slate-800 transition hover:bg-stone-200 sm:w-auto sm:py-2 dark:bg-[#0f172a] dark:text-slate-200 dark:hover:bg-slate-800"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-stone-100 px-4 py-2.5 text-xs font-bold text-slate-800 transition hover:bg-stone-200 sm:w-auto sm:py-2 dark:bg-[#0f172a] dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                       <span className="truncate">
                         Next Pattern: {mod.deepDiveConcepts[conceptIdx + 1].title}
@@ -503,13 +501,14 @@ function ModulePageContent({
                     </button>
                   </div>
                 )}
-              </div>
+              </SurfaceCard>
             ) : (
               <div className="grid gap-5 lg:grid-cols-2">
                 {mod.deepDiveConcepts.map((concept) => (
-                  <div
+                  <SurfaceCard
                     key={concept.id}
-                    className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-6 shadow-xs dark:border-slate-700/80 dark:bg-[#162033]"
+                    padding="md"
+                    className="flex flex-col justify-between"
                   >
                     <div>
                       <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
@@ -551,7 +550,7 @@ function ModulePageContent({
                         className="mt-4"
                       />
                     )}
-                  </div>
+                  </SurfaceCard>
                 ))}
               </div>
             )}
@@ -584,7 +583,7 @@ function ModulePageContent({
                   disabled={codeIdx === 0}
                   onClick={() => setCodeIdx((i) => Math.max(0, i - 1))}
                   aria-label="Previous code example"
-                  className="rounded-lg p-1.5 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                  className="rounded-sm p-1.5 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -598,7 +597,7 @@ function ModulePageContent({
                     setCodeIdx((i) => Math.min(mod.codeComparisons.length - 1, i + 1))
                   }
                   aria-label="Next code example"
-                  className="rounded-lg p-1.5 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                  className="rounded-sm p-1.5 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -616,7 +615,7 @@ function ModulePageContent({
                   tabIndex={-1}
                   title={`Example ${idx + 1}: ${item.title}`}
                   onClick={() => setCodeIdx(idx)}
-                  className={`h-1.5 flex-1 rounded-full transition-colors ${
+                  className={`h-1.5 flex-1 rounded-xs transition-colors ${
                     idx === codeIdx
                       ? 'bg-indigo-500'
                       : 'bg-stone-200 hover:bg-stone-300 dark:bg-slate-700/80 dark:hover:bg-slate-600'
@@ -652,7 +651,7 @@ function ModulePageContent({
               <button
                 type="button"
                 onClick={() => setPracticeTab('do')}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold transition sm:px-4 sm:py-2 ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2.5 text-xs font-bold transition sm:px-4 sm:py-2 ${
                   practiceTab === 'do'
                     ? 'bg-emerald-600 text-white shadow-xs'
                     : 'bg-stone-100 text-slate-600 hover:bg-stone-200 dark:bg-[#162033] dark:text-slate-300 dark:hover:bg-slate-800'
@@ -664,7 +663,7 @@ function ModulePageContent({
               <button
                 type="button"
                 onClick={() => setPracticeTab('avoid')}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold transition sm:px-4 sm:py-2 ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2.5 text-xs font-bold transition sm:px-4 sm:py-2 ${
                   practiceTab === 'avoid'
                     ? 'bg-rose-600 text-white shadow-xs'
                     : 'bg-stone-100 text-slate-600 hover:bg-stone-200 dark:bg-[#162033] dark:text-slate-300 dark:hover:bg-slate-800'
@@ -685,17 +684,14 @@ function ModulePageContent({
                 </h2>
                 <div className="space-y-3.5">
                   {mod.bestPractices.map((bp) => (
-                    <div
-                      key={bp.title}
-                      className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs dark:border-slate-700/80 dark:bg-[#162033]"
-                    >
+                    <SurfaceCard key={bp.title} padding="sm">
                       <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                         <CourseText text={bp.title} />
                       </h3>
                       <p className="mt-1.5 text-sm leading-7 text-slate-600 dark:text-slate-300">
                         <CourseText text={bp.detail} />
                       </p>
-                    </div>
+                    </SurfaceCard>
                   ))}
                 </div>
               </div>
@@ -709,10 +705,7 @@ function ModulePageContent({
                 </h2>
                 <div className="space-y-3.5">
                   {mod.pitfalls.map((pf) => (
-                    <div
-                      key={pf.title}
-                      className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs dark:border-slate-700/80 dark:bg-[#162033]"
-                    >
+                    <SurfaceCard key={pf.title} padding="sm">
                       <h3 className="text-sm font-bold text-rose-700 dark:text-rose-300">
                         <CourseText text={pf.title} />
                       </h3>
@@ -736,7 +729,7 @@ function ModulePageContent({
                           className="mt-3"
                         />
                       )}
-                    </div>
+                    </SurfaceCard>
                   ))}
                 </div>
               </div>
@@ -804,7 +797,7 @@ function ModulePageContent({
             type="button"
             disabled={stepIdx === 0}
             onClick={() => goToStep(stepIdx - 1)}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-stone-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-stone-50 disabled:opacity-35 sm:w-auto dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-stone-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-stone-50 disabled:opacity-35 sm:w-auto dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             <ArrowLeft className="h-4 w-4" />
             Previous Step
@@ -813,7 +806,7 @@ function ModulePageContent({
           <button
             type="button"
             onClick={() => goToStep(stepIdx + 1)}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
           >
             Continue: {MODULE_STEPS[stepIdx + 1].shortLabel}
             <ArrowRight className="h-4 w-4" />
@@ -823,7 +816,11 @@ function ModulePageContent({
 
       {/* Final Completion Card (Last Guided Step or All Sections) */}
       {(viewMode === 'all' || stepIdx === MODULE_STEPS.length - 1) && (
-        <footer className="flex flex-col gap-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-5 dark:border-slate-700/80 dark:bg-[#162033]">
+        <SurfaceCard
+          as="footer"
+          padding="sm"
+          className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
+        >
           <div>
             {viewMode === 'guided' ? (
               <button
@@ -858,7 +855,7 @@ function ModulePageContent({
             <button
               type="button"
               onClick={() => onMarkSectionComplete(mod.id)}
-              className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition sm:w-auto ${
+              className={`inline-flex w-full items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-bold transition sm:w-auto ${
                 isCompleted
                   ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                   : 'bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700'
@@ -872,7 +869,7 @@ function ModulePageContent({
               <Link
                 to={`/modules/${nextMod.id}`}
                 onClick={() => onMarkSectionComplete(mod.id)}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
               >
                 <ArchitectureIcon architectureId={nextMod.id} className="h-4 w-4" />
                 Next: {nextMod.order}. {nextMod.shortName}
@@ -882,14 +879,14 @@ function ModulePageContent({
               <Link
                 to="/simulator"
                 onClick={() => onMarkSectionComplete(mod.id)}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
               >
                 Launch Decision Simulator
                 <ArrowRight className="h-4 w-4" />
               </Link>
             )}
           </div>
-        </footer>
+        </SurfaceCard>
       )}
     </div>
   );

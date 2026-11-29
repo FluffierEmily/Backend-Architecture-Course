@@ -57,90 +57,157 @@ export const ImplementationDrawer = memo(function ImplementationDrawer({
   };
 
   const previewLabels = recipes.map((r) => r.label).join(' · ');
+  const isSingleRecipe = recipes.length === 1;
+  const hasMultipleRecipes = recipes.length > 1;
+
+  const renderTabs = (extraClassName = '') => (
+    <div
+      className={`no-scrollbar flex flex-nowrap items-center gap-1 overflow-x-auto ${extraClassName}`.trim()}
+      role="tablist"
+      aria-label="Implementation guides"
+    >
+      {recipes.map((recipe, idx) => {
+        const isSelected = idx === activeIdx;
+        return (
+          <button
+            key={recipe.id}
+            type="button"
+            role="tab"
+            aria-selected={isSelected}
+            onClick={() => {
+              setActiveIdx(idx);
+              setCopied(false);
+            }}
+            className={`shrink-0 whitespace-nowrap rounded-sm px-2.5 py-1 text-xs transition ${
+              isSelected
+                ? 'bg-white font-semibold text-slate-900 shadow-2xs ring-1 ring-inset ring-stone-200/80 dark:bg-slate-800/90 dark:text-slate-100 dark:ring-slate-700/80'
+                : 'font-medium text-slate-500 hover:bg-stone-200/50 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800/50 dark:hover:text-slate-200'
+            }`}
+          >
+            <span className="opacity-55">{idx + 1}.</span> {recipe.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const isTintedPanel = variant === 'card' || variant === 'inline';
 
   return (
-    <div className={className}>
-      {variant === 'inline' ? null : variant === 'compact' ? (
+    <div
+      className={`${
+        isTintedPanel
+          ? '@container overflow-hidden rounded-md border border-stone-200/80 bg-slate-900/[0.025] dark:border-slate-700/60 dark:bg-slate-800/35 '
+          : ''
+      }${className}`}
+    >
+      {variant === 'inline' ? (
+        hasMultipleRecipes && (
+          <div className="border-b border-stone-200/65 px-3.5 py-2 sm:px-4 dark:border-slate-700/45">
+            {renderTabs()}
+          </div>
+        )
+      ) : variant === 'compact' ? (
         <button
           type="button"
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 transition hover:text-indigo-500 dark:text-indigo-300 dark:hover:text-indigo-200"
         >
-          <Wrench className="h-3.5 w-3.5" />
-          <span>{open ? 'Hide implementation steps' : `${triggerLabel}: ${activeRecipe.label}`}</span>
-          {open ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+          <Wrench className="h-3.5 w-3.5 shrink-0" />
+          <span>
+            {open
+              ? isSingleRecipe
+                ? `${triggerLabel}: ${activeRecipe.label}`
+                : triggerLabel
+              : `${triggerLabel}: ${activeRecipe.label}`}
+          </span>
+          {open ? (
+            <ChevronUp className="h-3.5 w-3.5 shrink-0" />
+          ) : (
+            <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+          )}
         </button>
       ) : (
-        <button
-          type="button"
-          onClick={() => setOpen((prev) => !prev)}
-          aria-expanded={open}
-          className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left transition sm:px-4 ${
-            open
-              ? 'border-indigo-500/35 bg-indigo-500/[0.08] text-slate-900 dark:text-white'
-              : 'border-stone-200 bg-stone-50/90 text-slate-700 hover:border-indigo-400/50 hover:bg-indigo-500/[0.04] dark:border-slate-700/80 dark:bg-[#0f172a]/70 dark:text-slate-200 dark:hover:border-indigo-400/40'
-          }`}
+        <div
+          className={`flex flex-wrap items-center gap-x-3 gap-y-2 ${
+            open ? 'border-b border-stone-200/65 dark:border-slate-700/45' : ''
+          } ${open && hasMultipleRecipes ? 'px-3.5 py-2 sm:px-4' : ''}`}
         >
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
-              <Wrench className="h-3.5 w-3.5" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-slate-900 dark:text-white">
-                {triggerLabel}
-                {recipes.length > 1 ? ` (${recipes.length} quick guides)` : ''}
-              </p>
-              <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-                {previewLabels}
-              </p>
+          <button
+            type="button"
+            onClick={() => setOpen((prev) => !prev)}
+            aria-expanded={open}
+            className={`group min-w-0 items-center justify-between gap-3 text-left transition ${
+              open && hasMultipleRecipes
+                ? 'hidden shrink-0 py-1 sm:flex'
+                : 'flex w-full px-3.5 py-2.5 hover:bg-stone-100/70 sm:px-4 dark:hover:bg-slate-800/35'
+            }`}
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <Wrench className="h-3.5 w-3.5 shrink-0 text-indigo-500/80 dark:text-indigo-400/80" />
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-slate-700 transition group-hover:text-indigo-600 dark:text-slate-200 dark:group-hover:text-indigo-300">
+                  <span className={open ? 'hidden sm:inline' : undefined}>{triggerLabel}</span>
+                  {!open && hasMultipleRecipes && (
+                    <span className="ml-1.5 font-normal text-slate-500 dark:text-slate-400">
+                      ({recipes.length})
+                    </span>
+                  )}
+                  {open && isSingleRecipe && (
+                    <span className="font-semibold text-slate-700 sm:ml-1.5 sm:font-normal sm:text-slate-500 dark:text-slate-200 dark:sm:text-slate-400">
+                      <span className="hidden sm:inline">· </span>
+                      {activeRecipe.label}
+                    </span>
+                  )}
+                </p>
+                {!open && (
+                  <p className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">
+                    {previewLabels}
+                  </p>
+                )}
+              </div>
             </div>
-          </div>
 
-          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-300">
-            {open ? 'Hide' : 'Open'}
-            {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-          </span>
-        </button>
+            {(!open || isSingleRecipe) && (
+              <span className="inline-flex shrink-0 items-center text-xs font-medium text-slate-500 transition group-hover:text-slate-800 sm:gap-1 dark:text-slate-400 dark:group-hover:text-slate-200">
+                <span className="sr-only sm:not-sr-only">{open ? 'Hide' : 'Show'}</span>
+                {open ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+              </span>
+            )}
+          </button>
+
+          {open && hasMultipleRecipes && (
+            <>
+              <span
+                aria-hidden="true"
+                className="hidden h-3.5 w-px shrink-0 bg-stone-300/75 @xl:block dark:bg-slate-700/75"
+              />
+              {renderTabs(
+                'min-w-0 flex-1 sm:order-3 sm:w-full sm:flex-none @xl:order-none @xl:w-auto @xl:flex-1',
+              )}
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="ml-auto inline-flex shrink-0 items-center rounded-sm p-1 text-xs font-medium text-slate-500 transition hover:text-slate-800 sm:gap-1 sm:px-1.5 dark:text-slate-400 dark:hover:text-slate-200"
+              >
+                <span className="sr-only sm:not-sr-only">Hide</span>
+                <ChevronUp className="h-3.5 w-3.5" />
+              </button>
+            </>
+          )}
+        </div>
       )}
 
       {open && (
         <div
-          className={`${
-            variant === 'inline' ? '' : 'mt-3 '
-          }space-y-4 rounded-xl border border-indigo-500/20 bg-stone-50/90 p-4 sm:p-5 dark:border-indigo-500/25 dark:bg-[#0f172a]/85`}
+          className={
+            isTintedPanel
+              ? 'space-y-3.5 px-3.5 py-3.5 sm:px-4 sm:py-4'
+              : 'mt-3 space-y-3 border-l-2 border-indigo-500/30 pl-3.5 dark:border-indigo-400/30'
+          }
         >
-          {/* Calm 1-at-a-time pill switcher when multiple recipes exist */}
-          {recipes.length > 1 && (
-            <div
-              className="flex flex-wrap gap-1.5 border-b border-stone-200 pb-3 dark:border-slate-700/80"
-              role="tablist"
-              aria-label="Implementation guides"
-            >
-              {recipes.map((recipe, idx) => {
-                const isSelected = idx === activeIdx;
-                return (
-                  <button
-                    key={recipe.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => {
-                      setActiveIdx(idx);
-                      setCopied(false);
-                    }}
-                    className={`rounded-lg px-3 py-2 text-xs font-semibold transition sm:py-1.5 ${
-                      isSelected
-                        ? 'bg-indigo-600 text-white shadow-xs'
-                        : 'bg-white text-slate-600 hover:bg-stone-200/70 dark:bg-[#162033] dark:text-slate-300 dark:hover:bg-slate-800'
-                    }`}
-                  >
-                    {idx + 1}. {recipe.label}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+          {variant === 'compact' && hasMultipleRecipes && renderTabs()}
 
           {/* Active Recipe Summary */}
           <p className="text-sm leading-6 text-slate-700 dark:text-slate-200">
@@ -154,8 +221,8 @@ export const ImplementationDrawer = memo(function ImplementationDrawer({
                 key={step}
                 className="flex items-start gap-2.5 text-xs leading-6 text-slate-700 sm:text-[13px] dark:text-slate-200"
               >
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-500/15 font-mono text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
-                  {i + 1}
+                <span className="w-4 shrink-0 text-right font-mono text-xs font-semibold tabular-nums text-indigo-600 dark:text-indigo-400">
+                  {i + 1}.
                 </span>
                 <span>
                   <CourseText text={step} />
@@ -166,15 +233,15 @@ export const ImplementationDrawer = memo(function ImplementationDrawer({
 
           {/* Optional Copyable Starter Snippet */}
           {activeRecipe.code && (
-            <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#0b1120]">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-800 px-3 py-2 sm:px-3.5">
+            <div className="overflow-hidden rounded-md border border-slate-800/80 bg-[#0b1120]">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 px-3 py-1.5 sm:px-3.5">
                 <span className="truncate font-mono text-[11px] font-medium text-slate-400">
                   {activeRecipe.code.filename}
                 </span>
                 <button
                   type="button"
                   onClick={() => handleCopy(activeRecipe.code!.snippet)}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1.5 text-[11px] font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white sm:px-2 sm:py-1"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-sm px-2 py-1 text-[11px] font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white"
                 >
                   {copied ? (
                     <>

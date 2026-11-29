@@ -13,6 +13,8 @@ import { usePersistedState } from '../hooks/usePersistedState';
 import { ImplementationDrawer } from './ImplementationDrawer';
 import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
+import { SegmentedControl } from './SegmentedControl';
+import { SubPanel, SurfaceCard } from './SurfaceCard';
 
 interface CodeComparisonProps {
   item: CodeComparisonItem;
@@ -167,7 +169,7 @@ const CodePane = memo(function CodePane({
 
   return (
     <div
-      className={`flex flex-col overflow-hidden rounded-2xl border bg-[#0b1120] ${
+      className={`flex flex-col overflow-hidden rounded-md border bg-[#0b1120] ${
         isProblem ? 'border-rose-500/25' : 'border-emerald-500/25'
       }`}
     >
@@ -380,7 +382,7 @@ export const CodeComparison = memo(function CodeComparison({
   };
 
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-6 dark:border-slate-700/80 dark:bg-[#162033]">
+    <SurfaceCard padding="md">
       {/* Header */}
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
@@ -449,7 +451,7 @@ export const CodeComparison = memo(function CodeComparison({
                       setShowAllExplainers(false);
                       handleSelect(ann.id);
                     }}
-                    className={`rounded-lg px-3 py-2 text-xs font-semibold transition sm:py-1.5 ${
+                    className={`rounded-sm px-3 py-2 text-xs font-semibold transition sm:py-1.5 ${
                       isSelected
                         ? 'bg-indigo-600 text-white shadow-xs'
                         : 'bg-stone-100 text-slate-600 hover:bg-stone-200 dark:bg-[#0f172a] dark:text-slate-300 dark:hover:bg-slate-800'
@@ -467,7 +469,7 @@ export const CodeComparison = memo(function CodeComparison({
                   type="button"
                   aria-label="Previous highlight"
                   onClick={() => stepAnnotation(-1)}
-                  className="rounded-lg p-2 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 sm:p-1.5 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                  className="rounded-sm p-2 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 sm:p-1.5 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -475,7 +477,7 @@ export const CodeComparison = memo(function CodeComparison({
                   type="button"
                   aria-label="Next highlight"
                   onClick={() => stepAnnotation(1)}
-                  className="rounded-lg p-2 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 sm:p-1.5 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                  className="rounded-sm p-2 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 sm:p-1.5 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -484,22 +486,29 @@ export const CodeComparison = memo(function CodeComparison({
           </div>
 
           {/* Mobile & Tablet pane switcher */}
-          <div className="grid w-full grid-cols-3 rounded-xl border border-stone-200 bg-stone-100 p-1 text-xs sm:inline-grid sm:w-auto lg:hidden dark:border-slate-700 dark:bg-[#0f172a]">
-            {(['split', 'problem', 'refactored'] as const).map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setMobileTab(tab)}
-                className={`rounded-lg px-3 py-1.5 font-semibold transition ${
-                  mobileTab === tab
-                    ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white'
-                    : 'text-slate-600 dark:text-slate-400'
-                }`}
-              >
-                {tab === 'split' ? 'Both' : tab === 'problem' ? 'Problematic' : 'Refactored'}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            value={mobileTab}
+            onChange={setMobileTab}
+            className="grid w-full grid-cols-3 sm:inline-grid sm:w-auto lg:hidden"
+            buttonClassName="py-1.5"
+            options={[
+              {
+                value: 'split',
+                label: 'Both',
+                activeClassName: 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white',
+              },
+              {
+                value: 'problem',
+                label: 'Problematic',
+                activeClassName: 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white',
+              },
+              {
+                value: 'refactored',
+                label: 'Refactored',
+                activeClassName: 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white',
+              },
+            ]}
+          />
         </div>
       )}
 
@@ -525,7 +534,7 @@ export const CodeComparison = memo(function CodeComparison({
         )}
 
         {quizMode ? (
-          <div className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-stone-50 p-4 sm:p-6 dark:border-slate-700/80 dark:bg-[#0f172a]/70">
+          <SubPanel padding="md" className="flex flex-col justify-between">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
                 <span className="text-indigo-600 dark:text-indigo-400">
@@ -552,7 +561,7 @@ export const CodeComparison = memo(function CodeComparison({
                 {item.annotations.map((ann) => (
                   <div
                     key={ann.id}
-                    className={`h-1.5 flex-1 rounded-full transition-colors ${
+                    className={`h-1.5 flex-1 rounded-xs transition-colors ${
                       spottedSet.has(ann.id)
                         ? 'bg-emerald-500'
                         : 'bg-stone-200 dark:bg-slate-700/80'
@@ -601,13 +610,13 @@ export const CodeComparison = memo(function CodeComparison({
                   setQuizMode(false);
                   onInspect?.(item.id);
                 }}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
               >
                 <Eye className="h-4 w-4" />
                 Reveal Refactored Code
               </button>
             </div>
-          </div>
+          </SubPanel>
         ) : (
           (mobileTab === 'split' || mobileTab === 'refactored') && (
             <CodePane
@@ -630,9 +639,9 @@ export const CodeComparison = memo(function CodeComparison({
       {!quizMode && showAllExplainers && (
         <div className="mt-5 space-y-3.5">
           {item.annotations.map((ann) => (
-            <div
+            <SubPanel
               key={ann.id}
-              className="grid gap-3.5 rounded-2xl border border-stone-200 bg-stone-50 p-4 lg:grid-cols-2 dark:border-slate-700/80 dark:bg-[#0f172a]/70"
+              className="grid gap-3.5 lg:grid-cols-2"
             >
               <CalloutBox
                 type="danger"
@@ -660,7 +669,7 @@ export const CodeComparison = memo(function CodeComparison({
                   <CourseText text={ann.refactoredExplanation} />
                 </p>
               </CalloutBox>
-            </div>
+            </SubPanel>
           ))}
         </div>
       )}
@@ -672,6 +681,6 @@ export const CodeComparison = memo(function CodeComparison({
           className="mt-5"
         />
       )}
-    </div>
+    </SurfaceCard>
   );
 });

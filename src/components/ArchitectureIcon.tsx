@@ -307,10 +307,10 @@ export function ArchitectureIcon({
 }
 
 const BADGE_SIZE_CLASSES = {
-  xs: { container: 'h-6 w-6 rounded-lg', icon: 'h-4 w-4' },
-  sm: { container: 'h-8 w-8 rounded-lg', icon: 'h-[18px] w-[18px]' },
-  md: { container: 'h-10 w-10 rounded-xl', icon: 'h-6 w-6' },
-  lg: { container: 'h-12 w-12 rounded-2xl', icon: 'h-7 w-7' },
+  xs: { container: 'h-6 w-6 rounded-sm', icon: 'h-4 w-4' },
+  sm: { container: 'h-8 w-8 rounded-sm', icon: 'h-[18px] w-[18px]' },
+  md: { container: 'h-10 w-10 rounded-md', icon: 'h-6 w-6' },
+  lg: { container: 'h-12 w-12 rounded-md', icon: 'h-7 w-7' },
 } as const;
 
 interface ArchitectureIconBadgeProps {

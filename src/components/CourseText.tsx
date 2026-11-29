@@ -123,7 +123,7 @@ const AbbreviationToken = memo(function AbbreviationToken({
               bottom: coords.bottom !== undefined ? `${coords.bottom}px` : undefined,
               width: `${coords.width}px`,
             }}
-            className="pointer-events-none z-[100] rounded-xl border border-slate-700/90 bg-[#0f172a] p-3 text-left text-xs font-normal normal-case tracking-normal text-slate-100 shadow-2xl"
+            className="pointer-events-none z-[100] rounded-md border border-slate-700/90 bg-[#0f172a] p-3 text-left text-xs font-normal normal-case tracking-normal text-slate-100 shadow-2xl"
           >
             <span className="block font-bold text-white">
               <span className="font-mono text-indigo-300">{entry.term}</span>
@@ -182,10 +182,39 @@ const AbbreviationToken = memo(function AbbreviationToken({
   );
 });
 
-type Segment =
+type InlineSegment =
   | { kind: 'text'; value: string }
-  | { kind: 'code'; value: string }
   | { kind: 'abbr'; value: string; entry: AbbreviationEntry };
+
+type Segment =
+  | InlineSegment
+  | { kind: 'code'; value: string }
+  | { kind: 'bold'; children: InlineSegment[] };
+
+function parseInlineAbbreviations(input: string): InlineSegment[] {
+  const result: InlineSegment[] = [];
+  ABBREVIATION_REGEX.lastIndex = 0;
+  let lastIdx = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = ABBREVIATION_REGEX.exec(input)) !== null) {
+    const token = match[1];
+    const entry = ABBREVIATION_BY_TOKEN[token];
+    if (!entry) continue;
+
+    if (match.index > lastIdx) {
+      result.push({ kind: 'text', value: input.slice(lastIdx, match.index) });
+    }
+    result.push({ kind: 'abbr', value: token, entry });
+    lastIdx = match.index + token.length;
+  }
+
+  if (lastIdx < input.length) {
+    result.push({ kind: 'text', value: input.slice(lastIdx) });
+  }
+
+  return result;
+}
 
 function parseSegments(text: string): Segment[] {
   const segments: Segment[] = [];
@@ -199,28 +228,37 @@ function parseSegments(text: string): Segment[] {
       continue;
     }
 
-    ABBREVIATION_REGEX.lastIndex = 0;
-    let lastIdx = 0;
-    let match: RegExpExecArray | null;
-
-    while ((match = ABBREVIATION_REGEX.exec(part)) !== null) {
-      const token = match[1];
-      const entry = ABBREVIATION_BY_TOKEN[token];
-      if (!entry) continue;
-
-      if (match.index > lastIdx) {
-        segments.push({ kind: 'text', value: part.slice(lastIdx, match.index) });
+    const boldParts = part.split(/(\*\*[^*]+\*\*)/g);
+    for (const boldPart of boldParts) {
+      if (!boldPart) continue;
+      if (boldPart.startsWith('**') && boldPart.endsWith('**') && boldPart.length > 4) {
+        segments.push({
+          kind: 'bold',
+          children: parseInlineAbbreviations(boldPart.slice(2, -2)),
+        });
+      } else {
+        segments.push(...parseInlineAbbreviations(boldPart));
       }
-      segments.push({ kind: 'abbr', value: token, entry });
-      lastIdx = match.index + token.length;
-    }
-
-    if (lastIdx < part.length) {
-      segments.push({ kind: 'text', value: part.slice(lastIdx) });
     }
   }
 
   return segments;
+}
+
+function renderInlineSegments(segments: InlineSegment[], interactive: boolean) {
+  return segments.map((seg, idx) => {
+    if (seg.kind === 'text') {
+      return <Fragment key={idx}>{seg.value}</Fragment>;
+    }
+    return (
+      <AbbreviationToken
+        key={`${seg.entry.id}-${idx}`}
+        matchedText={seg.value}
+        entry={seg.entry}
+        interactive={interactive}
+      />
+    );
+  });
 }
 
 interface CourseTextProps {
@@ -244,10 +282,17 @@ export const CourseText = memo(function CourseText({
           return (
             <code
               key={idx}
-              className="break-words rounded-md bg-stone-200/75 px-1.5 py-0.5 font-mono text-[0.9em] text-slate-800 dark:bg-slate-800/90 dark:text-indigo-200"
+              className="break-words rounded-sm bg-stone-200/75 px-1.5 py-0.5 font-mono text-[0.9em] text-slate-800 dark:bg-slate-800/90 dark:text-indigo-200"
             >
               {seg.value}
             </code>
+          );
+        }
+        if (seg.kind === 'bold') {
+          return (
+            <strong key={idx} className="font-semibold text-slate-900 dark:text-white">
+              {renderInlineSegments(seg.children, interactive)}
+            </strong>
           );
         }
         return (

@@ -38,9 +38,9 @@ interface LayoutProps {
 const AUTO_HIDE_DELAY_MS = 200;
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `flex items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
+  `flex items-center justify-between gap-2.5 rounded-md px-3.5 py-2.5 text-sm font-medium transition ${
     isActive
-      ? 'bg-indigo-600 text-white shadow-sm'
+      ? 'bg-indigo-600 text-white shadow-xs'
       : 'text-slate-700 hover:bg-stone-100 dark:text-slate-300 dark:hover:bg-slate-800/80'
   }`;
 
@@ -99,7 +99,7 @@ const CourseSidebar = memo(function CourseSidebar({
             onFocus={() => prefetchRoute('/')}
             className="flex min-w-0 items-center gap-3"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-indigo-600 text-white shadow-xs">
               <Layers className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -116,7 +116,7 @@ const CourseSidebar = memo(function CourseSidebar({
             type="button"
             onClick={onCloseNow}
             aria-label="Close navigation menu"
-            className="rounded-lg p-2 text-slate-500 hover:bg-stone-100 dark:text-slate-400 dark:hover:bg-slate-800"
+            className="rounded-sm p-2 text-slate-500 hover:bg-stone-100 dark:text-slate-400 dark:hover:bg-slate-800"
           >
             <X className="h-5 w-5" />
           </button>
@@ -132,9 +132,9 @@ const CourseSidebar = memo(function CourseSidebar({
               {overallPercent}%
             </span>
           </div>
-          <div className="h-2.5 overflow-hidden rounded-full bg-stone-200 dark:bg-slate-800">
+          <div className="h-2 overflow-hidden rounded-xs bg-stone-200 dark:bg-slate-800">
             <div
-              className="h-full rounded-full bg-indigo-500 transition-all duration-500"
+              className="h-full rounded-xs bg-indigo-500 transition-all duration-500"
               style={{ width: `${overallPercent}%` }}
             />
           </div>
@@ -244,7 +244,7 @@ const CourseSidebar = memo(function CourseSidebar({
                   <Compass className="h-4 w-4" />
                   Decision Simulator
                 </span>
-                <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 font-mono text-[11px] font-bold">
+                <span className="rounded-sm bg-indigo-500/20 px-2 py-0.5 font-mono text-[11px] font-bold">
                   {simulatorAttemptCount}/{COURSE_COUNTS.simulatorScenarios}
                 </span>
               </NavLink>
@@ -259,7 +259,7 @@ const CourseSidebar = memo(function CourseSidebar({
                   <FolderGit2 className="h-4 w-4" />
                   Practice Projects
                 </span>
-                <span className="rounded-full bg-stone-200 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <span className="rounded-sm bg-stone-200 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                   {COURSE_COUNTS.practiceProjects}
                 </span>
               </NavLink>
@@ -275,7 +275,7 @@ const CourseSidebar = memo(function CourseSidebar({
               onClick={onToggleCalmMotion}
               aria-pressed={calmMotion}
               title="Pause animated flow lines and transitions"
-              className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+              className={`flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition ${
                 calmMotion
                   ? 'border-emerald-500/60 bg-emerald-500/20 text-emerald-700 dark:text-emerald-200'
                   : 'border-stone-200 bg-stone-50 text-slate-700 hover:bg-stone-100 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:bg-slate-800'
@@ -293,7 +293,7 @@ const CourseSidebar = memo(function CourseSidebar({
               type="button"
               onClick={onToggleTheme}
               title={theme === 'dark' ? 'Switch to Warm Light Mode' : 'Switch to Calm Dark Mode'}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-stone-100 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="flex items-center justify-center gap-1.5 rounded-md border border-stone-200 bg-stone-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-stone-100 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:bg-slate-800"
             >
               {theme === 'dark' ? (
                 <Sun className="h-3.5 w-3.5 text-amber-400" />
@@ -312,14 +312,14 @@ const CourseSidebar = memo(function CourseSidebar({
                   onResetProgress();
                   onSetConfirmReset(false);
                 }}
-                className="flex-1 rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-rose-500"
+                className="flex-1 rounded-sm bg-rose-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-rose-500"
               >
                 Confirm Reset
               </button>
               <button
                 type="button"
                 onClick={() => onSetConfirmReset(false)}
-                className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:text-slate-300"
+                className="rounded-sm border border-stone-300 px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:text-slate-300"
               >
                 Cancel
               </button>
@@ -328,7 +328,7 @@ const CourseSidebar = memo(function CourseSidebar({
             <button
               type="button"
               onClick={() => onSetConfirmReset(true)}
-              className="flex w-full items-center justify-center gap-1.5 rounded-lg py-1 text-[11px] font-medium text-slate-500 transition hover:bg-stone-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800/80 dark:hover:text-slate-200"
+              className="flex w-full items-center justify-center gap-1.5 rounded-sm py-1 text-[11px] font-medium text-slate-500 transition hover:bg-stone-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800/80 dark:hover:text-slate-200"
             >
               <RotateCcw className="h-3 w-3" />
               Reset Progress
@@ -416,7 +416,7 @@ export function Layout({
         title="Hover or click to open navigation"
         className="group fixed inset-y-0 left-0 z-30 hidden w-7 cursor-pointer items-center justify-center border-r border-stone-200/80 bg-stone-100/50 transition-all duration-150 hover:w-8 hover:border-indigo-400/50 hover:bg-indigo-500/[0.08] focus-visible:w-8 lg:flex dark:border-slate-800/90 dark:bg-[#0c1322]/60 dark:hover:border-indigo-400/40 dark:hover:bg-indigo-500/[0.12]"
       >
-        <span className="flex h-14 w-4 items-center justify-center rounded-full bg-stone-200/80 text-slate-500 transition group-hover:bg-indigo-600 group-hover:text-white dark:bg-slate-800 dark:text-slate-400 dark:group-hover:bg-indigo-500 dark:group-hover:text-white">
+        <span className="flex h-14 w-4 items-center justify-center rounded-sm bg-stone-200/80 text-slate-500 transition group-hover:bg-indigo-600 group-hover:text-white dark:bg-slate-800 dark:text-slate-400 dark:group-hover:bg-indigo-500 dark:group-hover:text-white">
           <ChevronRight className="h-3.5 w-3.5" />
         </span>
       </button>
@@ -428,7 +428,7 @@ export function Layout({
             type="button"
             onClick={openSidebar}
             aria-label="Open navigation menu"
-            className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-2.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-stone-50 sm:px-3 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-2 rounded-md border border-stone-200 bg-white px-2.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-stone-50 sm:px-3 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             <Menu className="h-4 w-4" />
             <span className="hidden sm:inline">Menu</span>
@@ -448,7 +448,7 @@ export function Layout({
             type="button"
             onClick={openSidebar}
             aria-label={`Course progress ${overallPercent}%`}
-            className="rounded-full bg-indigo-500/15 px-2.5 py-1 font-mono text-[11px] font-bold text-indigo-700 dark:text-indigo-300"
+            className="rounded-sm bg-indigo-500/15 px-2.5 py-1 font-mono text-[11px] font-bold text-indigo-700 dark:text-indigo-300"
           >
             {overallPercent}%
           </button>
@@ -456,7 +456,7 @@ export function Layout({
             type="button"
             onClick={onToggleTheme}
             aria-label="Toggle color theme"
-            className="flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-stone-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200"
+            className="flex min-h-10 min-w-10 items-center justify-center rounded-md border border-stone-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200"
           >
             {theme === 'dark' ? (
               <Sun className="h-4 w-4 text-amber-400" />

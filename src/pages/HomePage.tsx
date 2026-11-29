@@ -6,10 +6,10 @@ import type { CourseProgressState } from '../hooks/useCourseProgress';
 import type { ArchitectureId } from '../types/course';
 import {
   ArchitectureIcon,
-  ArchitectureIconBadge,
   ARCHITECTURE_VISUALS,
 } from '../components/ArchitectureIcon';
 import { CourseText } from '../components/CourseText';
+import { SurfaceCard } from '../components/SurfaceCard';
 
 interface HomePageProps {
   progress: CourseProgressState;
@@ -37,7 +37,7 @@ function getNextRecommendedStep(progress: CourseProgressState): {
     return {
       label: `Continue: ${nextMod.order}. ${nextMod.shortName}`,
       to: `/modules/${nextMod.id}`,
-      note: `Up next · ${nextMod.company} (${nextMod.domain})`,
+      note: `Up next · ${nextMod.tagline}`,
       architectureId: nextMod.id,
     };
   }
@@ -56,7 +56,7 @@ export function HomePage({ progress, overallPercent }: HomePageProps) {
   return (
     <div className="space-y-8 sm:space-y-10">
       {/* Focused Single-CTA Header Card */}
-      <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:p-8 lg:p-9 dark:border-slate-700/80 dark:bg-[#162033]">
+      <SurfaceCard as="section" className="p-5 sm:p-8 lg:p-9">
         <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
           Beginner-Friendly · Bite-Sized Steps · Zero Coding Exams
         </p>
@@ -79,7 +79,7 @@ export function HomePage({ progress, overallPercent }: HomePageProps) {
             to={nextStep.to}
             onMouseEnter={() => prefetchRoute(nextStep.to)}
             onFocus={() => prefetchRoute(nextStep.to)}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
           >
             {nextStep.architectureId && (
               <ArchitectureIcon architectureId={nextStep.architectureId} className="h-4 w-4" />
@@ -112,15 +112,15 @@ export function HomePage({ progress, overallPercent }: HomePageProps) {
         </div>
 
         <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">{nextStep.note}</p>
-      </section>
+      </SurfaceCard>
 
       {/* Calm Course Roadmap */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 pb-0.5">
           <h2 className="text-lg font-extrabold text-slate-900 sm:text-xl dark:text-white">
             Course Roadmap
           </h2>
-          <span className="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400">
+          <span className="font-mono text-xs font-medium text-slate-500 dark:text-slate-400">
             {overallPercent}% complete
           </span>
         </div>
@@ -130,35 +130,31 @@ export function HomePage({ progress, overallPercent }: HomePageProps) {
           to="/foundations"
           onMouseEnter={() => prefetchRoute('/foundations')}
           onFocus={() => prefetchRoute('/foundations')}
-          className="group flex items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs transition hover:border-indigo-500/50 sm:gap-4 sm:p-5 dark:border-slate-700/80 dark:bg-[#162033] dark:hover:border-indigo-400/50"
+          className="group block rounded-lg border border-stone-200/80 bg-white px-4 py-4 transition hover:border-indigo-500/40 hover:bg-stone-50/50 sm:px-5 sm:py-5 dark:border-slate-800 dark:bg-[#162033]/75 dark:hover:border-indigo-400/40 dark:hover:bg-[#162033]"
         >
-          <div className="flex items-start gap-3 sm:gap-4">
-            <div className="mt-0.5 shrink-0 rounded-xl bg-indigo-500/15 p-2.5 text-indigo-600 dark:text-indigo-300">
-              <BookOpen className="h-5 w-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                <span>Module 0 · Foundations</span>
-                {foundationsDone && (
-                  <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                    · <CheckCircle2 className="h-3.5 w-3.5" /> Done
-                  </span>
-                )}
-              </div>
-              <h3 className="mt-1 text-base font-bold text-slate-900 transition group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-300">
-                Backend Building Blocks: Gateways, Concurrency, Databases &amp; Resilience
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 items-start gap-2.5">
+              <BookOpen className="mt-1 h-[18px] w-[18px] shrink-0 text-indigo-500 dark:text-indigo-400" />
+              <h3 className="text-base font-bold tracking-tight tabular-nums text-slate-900 transition group-hover:text-indigo-600 sm:text-[17px] dark:text-white dark:group-hover:text-indigo-300">
+                0. Foundations
               </h3>
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                {COURSE_COUNTS.foundationBlocks} plain-English building blocks, 3 interactive resilience
-                labs, and a {COURSE_COUNTS.beginnerGlossary}-term pocket glossary.
-              </p>
             </div>
+            {foundationsDone ? (
+              <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="h-3.5 w-3.5" /> Done
+              </span>
+            ) : (
+              <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-400/70 transition group-hover:translate-x-0.5 group-hover:text-indigo-500 dark:text-slate-500 dark:group-hover:text-indigo-300" />
+            )}
           </div>
-          <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-indigo-500 dark:text-slate-500 dark:group-hover:text-indigo-300" />
+          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            {COURSE_COUNTS.foundationBlocks} plain-English building blocks, 3 interactive resilience
+            labs, and a {COURSE_COUNTS.beginnerGlossary}-term pocket glossary.
+          </p>
         </Link>
 
         {/* 4 Core Architecture Modules */}
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-2">
           {ARCHITECTURE_META.map((mod) => {
             const isDone = progress.completedSections.includes(mod.id);
             const visual = ARCHITECTURE_VISUALS[mod.id];
@@ -169,37 +165,31 @@ export function HomePage({ progress, overallPercent }: HomePageProps) {
                 to={modPath}
                 onMouseEnter={() => prefetchRoute(modPath)}
                 onFocus={() => prefetchRoute(modPath)}
-                className={`group flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 shadow-xs transition sm:p-6 dark:border-slate-700/80 dark:bg-[#162033] ${visual.hoverBorder}`}
+                className={`group flex flex-col rounded-lg border border-stone-200/80 bg-white px-4 py-4 transition hover:bg-stone-50/50 sm:px-5 sm:py-5 dark:border-slate-800 dark:bg-[#162033]/75 dark:hover:bg-[#162033] ${visual.hoverBorder}`}
               >
-                <div className="flex items-start gap-3.5 sm:gap-4">
-                  <ArchitectureIconBadge architectureId={mod.id} size="md" className="mt-0.5" />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2 text-xs font-semibold">
-                      <span className={visual.eyebrowColor}>
-                        Module {mod.order} · {mod.company}
-                      </span>
-                      {isDone && (
-                        <span className="inline-flex shrink-0 items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                          <CheckCircle2 className="h-3.5 w-3.5" /> Done
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="mt-1.5 text-lg font-extrabold text-slate-900 transition group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-300">
-                      <CourseText text={mod.name} interactive={false} />
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="flex min-w-0 items-start gap-2.5">
+                    <ArchitectureIcon
+                      architectureId={mod.id}
+                      className="mt-1 h-[18px] w-[18px]"
+                      colored
+                    />
+                    <h3 className="text-base font-bold tracking-tight tabular-nums text-slate-900 transition group-hover:text-indigo-600 sm:text-[17px] dark:text-white dark:group-hover:text-indigo-300">
+                      {mod.order}. <CourseText text={mod.name} interactive={false} />
                     </h3>
-                    <p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-400">
-                      <CourseText text={mod.tagline} interactive={false} />
-                    </p>
                   </div>
+                  {isDone ? (
+                    <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                      <CheckCircle2 className="h-3.5 w-3.5" /> Done
+                    </span>
+                  ) : (
+                    <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-400/70 transition group-hover:translate-x-0.5 group-hover:text-indigo-500 dark:text-slate-500 dark:group-hover:text-indigo-300" />
+                  )}
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-stone-100 pt-3.5 text-xs font-medium text-slate-500 dark:border-slate-700/60 dark:text-slate-400">
-                  <span>
-                    {mod.codeComparisonsCount} code comparisons · {mod.practiceProjectsCount}{' '}
-                    projects
-                  </span>
-                  <ArrowRight className="h-3.5 w-3.5 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-indigo-500 dark:text-slate-500 dark:group-hover:text-indigo-300" />
-                </div>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                  <CourseText text={mod.tagline} interactive={false} />
+                </p>
               </Link>
             );
           })}

@@ -9,6 +9,8 @@ import { ArchitectureDecisionFlowchart, StranglerFigDiagram } from '../component
 import { ArchitectureIconBadge } from '../components/ArchitectureIcon';
 import { CalloutBox } from '../components/CalloutBox';
 import { CourseText } from '../components/CourseText';
+import { SegmentedControl } from '../components/SegmentedControl';
+import { SubPanel, SurfaceCard } from '../components/SurfaceCard';
 
 interface PriorityFilter {
   id: string;
@@ -295,7 +297,7 @@ const SizingEstimator = memo(function SizingEstimator() {
         : 'High sustained throughput! Plan for caching/CDN layers, read replicas or specialized stores, event-driven buffering for bursts, and independent scaling of hot services.';
 
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-6 lg:p-8 dark:border-slate-700/80 dark:bg-[#162033]">
+    <SurfaceCard>
       <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
         Quantify Before You Architect
       </p>
@@ -307,7 +309,7 @@ const SizingEstimator = memo(function SizingEstimator() {
       </p>
 
       <div className="mt-5 grid gap-4 sm:mt-6 sm:gap-5 lg:grid-cols-2">
-        <div className="space-y-4 rounded-xl border border-stone-200 bg-stone-50 p-4 sm:p-5 dark:border-slate-700/80 dark:bg-[#0f172a]/70">
+        <SubPanel className="space-y-4">
           <div>
             <div className="flex justify-between text-xs font-semibold">
               <label htmlFor="dau-slider" className="text-slate-700 dark:text-slate-200">
@@ -392,11 +394,11 @@ const SizingEstimator = memo(function SizingEstimator() {
               />
             </div>
           </div>
-        </div>
+        </SubPanel>
 
-        <div className="flex flex-col justify-between rounded-xl border border-stone-200 bg-stone-50 p-5 dark:border-slate-700/80 dark:bg-[#0f172a]/70">
+        <SubPanel className="flex flex-col justify-between">
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-lg border border-stone-200 bg-white p-3 dark:border-slate-700 dark:bg-[#162033]">
+            <div className="rounded-sm border border-stone-200 bg-white p-3 dark:border-slate-700 dark:bg-[#162033]">
               <p className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">
                 Average QPS
               </p>
@@ -404,7 +406,7 @@ const SizingEstimator = memo(function SizingEstimator() {
                 {avgQps < 10 ? avgQps.toFixed(1) : Math.round(avgQps).toLocaleString()} req/s
               </p>
             </div>
-            <div className="rounded-lg border border-stone-200 bg-white p-3 dark:border-slate-700 dark:bg-[#162033]">
+            <div className="rounded-sm border border-stone-200 bg-white p-3 dark:border-slate-700 dark:bg-[#162033]">
               <p className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">
                 Peak QPS
               </p>
@@ -413,7 +415,7 @@ const SizingEstimator = memo(function SizingEstimator() {
                 req/s
               </p>
             </div>
-            <div className="rounded-lg border border-stone-200 bg-white p-3 dark:border-slate-700 dark:bg-[#162033]">
+            <div className="rounded-sm border border-stone-200 bg-white p-3 dark:border-slate-700 dark:bg-[#162033]">
               <p className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">
                 Monthly Volume
               </p>
@@ -421,7 +423,7 @@ const SizingEstimator = memo(function SizingEstimator() {
                 {(monthlyRequests / 1_000_000).toFixed(1)}M req/mo
               </p>
             </div>
-            <div className="rounded-lg border border-stone-200 bg-white p-3 dark:border-slate-700 dark:bg-[#162033]">
+            <div className="rounded-sm border border-stone-200 bg-white p-3 dark:border-slate-700 dark:bg-[#162033]">
               <p className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">
                 Daily Egress
               </p>
@@ -440,9 +442,9 @@ const SizingEstimator = memo(function SizingEstimator() {
           >
             <CourseText text={sizingVerdict} />
           </CalloutBox>
-        </div>
+        </SubPanel>
       </div>
-    </div>
+    </SurfaceCard>
   );
 });
 
@@ -475,7 +477,7 @@ const AdrTemplateCard = memo(function AdrTemplateCard() {
   };
 
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-6 lg:p-8 dark:border-slate-700/80 dark:bg-[#162033]">
+    <SurfaceCard>
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
@@ -493,7 +495,7 @@ const AdrTemplateCard = memo(function AdrTemplateCard() {
         <button
           type="button"
           onClick={handleCopyAdr}
-          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto sm:py-2"
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto sm:py-2"
         >
           {adrCopied ? (
             <>
@@ -509,10 +511,10 @@ const AdrTemplateCard = memo(function AdrTemplateCard() {
         </button>
       </div>
 
-      <pre className="mt-5 overflow-x-auto rounded-xl border border-slate-800 bg-[#0b1120] p-3.5 font-mono text-[11px] leading-6 text-slate-200 sm:p-4 sm:text-xs">
+      <pre className="mt-5 overflow-x-auto rounded-md border border-slate-800 bg-[#0b1120] p-3.5 font-mono text-[11px] leading-6 text-slate-200 sm:p-4 sm:text-xs">
         {ADR_TEMPLATE_MD}
       </pre>
-    </div>
+    </SurfaceCard>
   );
 });
 
@@ -613,7 +615,7 @@ export function ComparePage() {
       {isVisible('matrix') && (
         <section className="space-y-5">
           {/* Calm Priority Highlighter */}
-          <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-6 dark:border-slate-700/80 dark:bg-[#162033]">
+          <SurfaceCard padding="md">
             <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Highlight by Primary Constraint
             </p>
@@ -623,7 +625,7 @@ export function ComparePage() {
                   key={filter.id}
                   type="button"
                   onClick={() => setActivePriority(filter.id)}
-                  className={`rounded-xl px-3 py-2 text-xs font-semibold transition sm:px-3.5 ${activePriority === filter.id
+                  className={`rounded-md px-3 py-2 text-xs font-semibold transition sm:px-3.5 ${activePriority === filter.id
                     ? 'bg-indigo-600 text-white shadow-xs'
                     : 'bg-stone-100 text-slate-700 hover:bg-stone-200 dark:bg-[#0f172a] dark:text-slate-300 dark:hover:bg-slate-800'
                     }`}
@@ -635,14 +637,14 @@ export function ComparePage() {
             <p className="mt-4 text-sm leading-6 text-slate-600 dark:text-slate-300">
               <CourseText text={currentFilter.tip} />
             </p>
-          </div>
+          </SurfaceCard>
 
           {/* Comparison Table */}
           <div className="space-y-1.5">
             <p className="px-1 text-[11px] font-medium text-slate-500 md:hidden dark:text-slate-400">
               Swipe horizontally to compare all 4 architectures ↔
             </p>
-            <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-xs dark:border-slate-700/80 dark:bg-[#162033]">
+            <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white shadow-xs dark:border-slate-700/80 dark:bg-[#162033]">
               <table className="w-full min-w-[680px] border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-stone-200 dark:border-slate-700/80">
@@ -734,10 +736,7 @@ export function ComparePage() {
           {/* Common Hybrid Combos */}
           <div className="grid gap-4 md:grid-cols-3">
             {HYBRID_COMBOS.map((combo) => (
-              <div
-                key={combo.title}
-                className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs dark:border-slate-700/80 dark:bg-[#162033]"
-              >
+              <SurfaceCard key={combo.title} padding="sm">
                 <div className="mb-3 flex items-center gap-2">
                   <ArchitectureIconBadge architectureId={combo.architectures[0]} size="sm" />
                   <span className="text-xs font-bold text-slate-400 dark:text-slate-500">+</span>
@@ -752,12 +751,12 @@ export function ComparePage() {
                 <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                   <CourseText text={combo.detail} />
                 </p>
-              </div>
+              </SurfaceCard>
             ))}
           </div>
 
           {/* Strangler Fig Pattern Card */}
-          <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-6 lg:p-7 dark:border-slate-700/80 dark:bg-[#162033]">
+          <SurfaceCard padding="md" className="lg:p-7">
             <div className="flex items-start gap-3">
               <ArchitectureIconBadge architectureId="hybrid" size="md" className="mt-0.5" />
               <div>
@@ -776,7 +775,7 @@ export function ComparePage() {
               {STRANGLER_STEPS.map((s) => (
                 <div
                   key={s.step}
-                  className="rounded-xl border border-stone-200 bg-stone-50 p-4 dark:border-slate-700/80 dark:bg-[#0f172a]/70"
+                  className="rounded-md border border-stone-200 bg-stone-50 p-4 dark:border-slate-700/80 dark:bg-[#0f172a]/70"
                 >
                   <p className="text-xs font-bold text-indigo-600 dark:text-indigo-300">{s.step}</p>
                   <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-300">
@@ -799,7 +798,7 @@ export function ComparePage() {
                 {DB_SPLIT_STEPS.map((item) => (
                   <div
                     key={item.step}
-                    className="rounded-xl border border-stone-200 bg-stone-50 p-3.5 dark:border-slate-700/80 dark:bg-[#0f172a]/70"
+                    className="rounded-md border border-stone-200 bg-stone-50 p-3.5 dark:border-slate-700/80 dark:bg-[#0f172a]/70"
                   >
                     <p className="text-xs font-bold text-slate-900 dark:text-white">
                       <CourseText text={item.step} />
@@ -811,14 +810,14 @@ export function ComparePage() {
                 ))}
               </div>
             </div>
-          </div>
+          </SurfaceCard>
         </section>
       )}
 
       {/* STEP 3: Order-of-Magnitude Cost Intuition */}
       {isVisible('cost') && (
         <section className="space-y-5">
-          <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-6 lg:p-8 dark:border-slate-700/80 dark:bg-[#162033]">
+          <SurfaceCard>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
@@ -829,28 +828,16 @@ export function ComparePage() {
                 </h2>
               </div>
 
-              <div className="grid grid-cols-2 rounded-xl border border-stone-200 bg-stone-100 p-1 text-xs font-semibold sm:inline-flex dark:border-slate-700 dark:bg-[#0f172a]">
-                <button
-                  type="button"
-                  onClick={() => setTrafficTier('10k')}
-                  className={`rounded-lg px-3.5 py-2 transition sm:py-1.5 ${trafficTier === '10k'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                    }`}
-                >
-                  10k req / mo
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTrafficTier('10m')}
-                  className={`rounded-lg px-3.5 py-2 transition sm:py-1.5 ${trafficTier === '10m'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                    }`}
-                >
-                  10M req / mo
-                </button>
-              </div>
+              <SegmentedControl
+                value={trafficTier}
+                onChange={setTrafficTier}
+                className="grid grid-cols-2 sm:inline-flex"
+                buttonClassName="px-3.5"
+                options={[
+                  { value: '10k', label: '10k req / mo' },
+                  { value: '10m', label: '10M req / mo' },
+                ]}
+              />
             </div>
 
             <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
@@ -859,10 +846,7 @@ export function ComparePage() {
 
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {activeCostTier.items.map((item) => (
-                <div
-                  key={item.id}
-                  className="rounded-xl border border-stone-200 bg-stone-50 p-4 sm:p-5 dark:border-slate-700/80 dark:bg-[#0f172a]/70"
-                >
+                <SubPanel key={item.id}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Link
                       to={`/modules/${item.id}`}
@@ -888,7 +872,7 @@ export function ComparePage() {
                   <p className="mt-2.5 text-sm leading-6 text-slate-700 dark:text-slate-200">
                     <CourseText text={item.note} />
                   </p>
-                </div>
+                </SubPanel>
               ))}
             </div>
 
@@ -900,7 +884,7 @@ export function ComparePage() {
             >
               <CourseText text={activeCostTier.takeaway} />
             </CalloutBox>
-          </div>
+          </SurfaceCard>
         </section>
       )}
 
@@ -919,7 +903,7 @@ export function ComparePage() {
             <button
               type="button"
               onClick={() => goToStep(stepIdx - 1)}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-stone-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-stone-50 sm:w-auto dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-stone-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-stone-50 sm:w-auto dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <ArrowLeft className="h-4 w-4" />
               Previous: {COMPARE_STEPS[stepIdx - 1].label}
@@ -931,7 +915,7 @@ export function ComparePage() {
           <button
             type="button"
             onClick={() => goToStep(stepIdx + 1)}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
           >
             Continue: {COMPARE_STEPS[stepIdx + 1].label}
             <ArrowRight className="h-4 w-4" />
@@ -945,7 +929,7 @@ export function ComparePage() {
             <button
               type="button"
               onClick={() => goToStep(stepIdx - 1)}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-stone-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-stone-50 sm:w-auto dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-stone-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-stone-50 sm:w-auto dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <ArrowLeft className="h-4 w-4" />
               Back to Cost Intuition
@@ -958,7 +942,7 @@ export function ComparePage() {
 
           <Link
             to="/simulator"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
           >
             <Compass className="h-4 w-4" />
             Open Decision Simulator

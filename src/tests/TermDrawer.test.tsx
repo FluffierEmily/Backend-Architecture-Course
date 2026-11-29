@@ -78,6 +78,17 @@ describe('Abbreviation tooltips and right-side TermDrawer', () => {
     expect(screen.getByRole('button', { name: 'UUID' })).toBeInTheDocument();
   });
 
+  it('renders **bold** prose spans (including nested abbreviations) without breaking exponentiation in code', () => {
+    renderWithDrawer(
+      'Capture the **raw request buffer** and pick **SQL** before computing `500 * 2 ** attempt`.'
+    );
+
+    const rawBuffer = screen.getByText('raw request buffer');
+    expect(rawBuffer.tagName).toBe('STRONG');
+    expect(screen.getByRole('button', { name: 'SQL' }).closest('strong')).not.toBeNull();
+    expect(screen.getByText('500 * 2 ** attempt').tagName).toBe('CODE');
+  });
+
   it('shows tooltips and drawers with official links for frameworks and technologies', () => {
     renderWithDrawer(
       'Run Fastify on Node.js with PostgreSQL, BullMQ, and Cloudflare Workers via Docker Compose.'

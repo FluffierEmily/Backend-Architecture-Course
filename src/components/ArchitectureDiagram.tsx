@@ -4,6 +4,8 @@ import { usePersistedState } from '../hooks/usePersistedState';
 import { ArchitectureIconBadge } from './ArchitectureIcon';
 import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
+import { SegmentedControl } from './SegmentedControl';
+import { SubPanel, SurfaceCard } from './SurfaceCard';
 
 interface ArchitectureDiagramProps {
   data: ArchitectureDiagramData;
@@ -43,7 +45,7 @@ export function ArchitectureDiagram({
   const selectedNode = nodeMap.get(selectedNodeId) ?? data.nodes[0];
 
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-6 dark:border-slate-700/80 dark:bg-[#162033]">
+    <SurfaceCard padding="md">
       {/* Top Controls */}
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
@@ -58,32 +60,26 @@ export function ArchitectureDiagram({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 rounded-xl border border-stone-200 bg-stone-100 p-1 text-xs font-semibold sm:inline-flex dark:border-slate-700 dark:bg-[#0f172a]">
-          <button
-            type="button"
-            onClick={() => setFailureMode(false)}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 transition sm:px-3 sm:py-1.5 ${
-              !failureMode
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-            }`}
-          >
-            <Activity className="h-3.5 w-3.5 shrink-0" />
-            <span>Normal Flow</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setFailureMode(true)}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 transition sm:px-3 sm:py-1.5 ${
-              failureMode
-                ? 'bg-rose-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-            }`}
-          >
-            <AlertOctagon className="h-3.5 w-3.5 shrink-0" />
-            <span>Simulate Failure / Spike</span>
-          </button>
-        </div>
+        <SegmentedControl
+          value={failureMode ? 'failure' : 'normal'}
+          onChange={(mode) => setFailureMode(mode === 'failure')}
+          className="grid grid-cols-2 sm:inline-flex"
+          buttonClassName="px-2.5 sm:px-3"
+          options={[
+            {
+              value: 'normal',
+              label: 'Normal Flow',
+              icon: <Activity className="h-3.5 w-3.5 shrink-0" />,
+              activeClassName: 'bg-emerald-600 text-white shadow-xs',
+            },
+            {
+              value: 'failure',
+              label: 'Simulate Failure / Spike',
+              icon: <AlertOctagon className="h-3.5 w-3.5 shrink-0" />,
+              activeClassName: 'bg-rose-600 text-white shadow-xs',
+            },
+          ]}
+        />
       </div>
 
       {/* Mode Summary */}
@@ -109,7 +105,7 @@ export function ArchitectureDiagram({
           <p className="px-0.5 text-[11px] font-medium text-slate-500 sm:hidden dark:text-slate-400">
             Swipe diagram ↔ or pick a component below
           </p>
-          <div className="overflow-x-auto rounded-xl border border-slate-800 bg-[#0b1120] p-2.5 sm:p-3">
+          <div className="overflow-x-auto rounded-md border border-slate-800 bg-[#0b1120] p-2.5 sm:p-3">
           <svg
             viewBox="0 0 800 340"
             className="h-auto w-full min-w-[540px]"
@@ -156,7 +152,7 @@ export function ArchitectureDiagram({
             <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
               <circle cx="2" cy="2" r="1" fill="#1e293b" />
             </pattern>
-            <rect width="800" height="340" fill="url(#dot-grid)" rx="12" />
+            <rect width="800" height="340" fill="url(#dot-grid)" rx="4" />
 
             {/* Edges */}
             {data.edges.map((edge, idx) => {
@@ -216,7 +212,7 @@ export function ArchitectureDiagram({
                     y={my - 10}
                     width="72"
                     height="17"
-                    rx="5"
+                    rx="3"
                     fill="#0f172a"
                     stroke={isFailing ? '#f43f5e' : isBuffering ? '#10b981' : '#334155'}
                     strokeWidth="0.8"
@@ -264,7 +260,7 @@ export function ArchitectureDiagram({
                     y={node.y - 28}
                     width="116"
                     height="56"
-                    rx="12"
+                    rx="5"
                     fill={palette.fill}
                     stroke={
                       isSelected
@@ -337,7 +333,7 @@ export function ArchitectureDiagram({
                   key={node.id}
                   type="button"
                   onClick={() => setSelectedNodeId(node.id)}
-                  className={`shrink-0 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`shrink-0 whitespace-nowrap rounded-sm border px-3 py-1.5 text-xs font-semibold transition ${
                     isSelected
                       ? 'border-indigo-500 bg-indigo-600 text-white shadow-xs'
                       : 'border-stone-200 bg-stone-50 text-slate-700 hover:bg-stone-100 dark:border-slate-700 dark:bg-[#0f172a] dark:text-slate-300'
@@ -352,7 +348,7 @@ export function ArchitectureDiagram({
 
         {/* Calm Component Inspector */}
         {selectedNode && (
-          <div className="flex flex-col justify-between rounded-xl border border-stone-200 bg-stone-50 p-4 sm:p-5 dark:border-slate-700/80 dark:bg-[#0f172a]/70">
+          <SubPanel className="flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="font-semibold text-indigo-600 dark:text-indigo-400">
@@ -397,9 +393,9 @@ export function ArchitectureDiagram({
             <p className="mt-4 text-[11px] text-slate-500 dark:text-slate-400">
               Tap any other box on the diagram to inspect it.
             </p>
-          </div>
+          </SubPanel>
         )}
       </div>
-    </div>
+    </SurfaceCard>
   );
 }

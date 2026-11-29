@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Activity, AlertTriangle, CheckCircle2, RefreshCw, ShieldAlert, Zap } from 'lucide-react';
 import { CourseText } from './CourseText';
+import { DiagramFrame, SubPanel } from './SurfaceCard';
 
 type BreakerState = 'closed' | 'open' | 'half-open';
 
@@ -101,17 +102,13 @@ export function CircuitBreakerLab() {
           </p>
         </div>
 
-        <span className={`rounded-full px-3 py-1 text-xs font-bold ${stateBadge.classes}`}>
+        <span className={`rounded-sm px-2.5 py-1 text-xs font-bold ${stateBadge.classes}`}>
           {stateBadge.label}
         </span>
       </div>
 
       {/* Live State-Machine SVG Diagram */}
-      <div className="rounded-xl border border-slate-800 bg-[#0b1120] p-2.5 sm:p-3.5">
-        <div className="mb-1.5 flex items-center justify-end px-1 text-[10px] font-medium text-slate-400 sm:hidden">
-          Swipe diagram ↔
-        </div>
-        <div className="overflow-x-auto">
+      <DiagramFrame>
           <svg
             viewBox="0 0 720 175"
             className="h-auto w-full min-w-[500px]"
@@ -174,7 +171,7 @@ export function CircuitBreakerLab() {
             y="62"
             width="148"
             height="56"
-            rx="12"
+            rx="5"
             fill={state === 'closed' ? '#064e3b' : '#0f172a'}
             stroke={state === 'closed' ? '#10b981' : '#334155'}
             strokeWidth={state === 'closed' ? 2.6 : 1.4}
@@ -192,7 +189,7 @@ export function CircuitBreakerLab() {
             y="62"
             width="148"
             height="56"
-            rx="12"
+            rx="5"
             fill={state === 'open' ? '#4c0519' : '#0f172a'}
             stroke={state === 'open' ? '#f43f5e' : '#334155'}
             strokeWidth={state === 'open' ? 2.6 : 1.4}
@@ -210,7 +207,7 @@ export function CircuitBreakerLab() {
             y="62"
             width="148"
             height="56"
-            rx="12"
+            rx="5"
             fill={state === 'half-open' ? '#451a03' : '#0f172a'}
             stroke={state === 'half-open' ? '#f59e0b' : '#334155'}
             strokeWidth={state === 'half-open' ? 2.6 : 1.4}
@@ -222,15 +219,14 @@ export function CircuitBreakerLab() {
             1 Probe Request
           </text>
         </svg>
-        </div>
-      </div>
+      </DiagramFrame>
 
       {/* Controls */}
       <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
         <button
           type="button"
           onClick={handleInjectFailure}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-rose-500 sm:py-2"
+          className="inline-flex items-center justify-center gap-1.5 rounded-md bg-rose-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-rose-500 sm:py-2"
         >
           <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
           Inject Downstream Failure ({consecutiveFailures}/{BREAKER_FAILURE_THRESHOLD})
@@ -239,7 +235,7 @@ export function CircuitBreakerLab() {
         <button
           type="button"
           onClick={handleHealthyCall}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-500 sm:py-2"
+          className="inline-flex items-center justify-center gap-1.5 rounded-md bg-emerald-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-500 sm:py-2"
         >
           <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
           Send Healthy Request
@@ -249,7 +245,7 @@ export function CircuitBreakerLab() {
           type="button"
           disabled={state !== 'open'}
           onClick={handleAdvanceCooldown}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-amber-500 disabled:cursor-not-allowed disabled:opacity-40 sm:py-2"
+          className="inline-flex items-center justify-center gap-1.5 rounded-md bg-amber-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-amber-500 disabled:cursor-not-allowed disabled:opacity-40 sm:py-2"
         >
           <Zap className="h-3.5 w-3.5 shrink-0" />
           Fast-Forward 30s Cooldown
@@ -258,17 +254,17 @@ export function CircuitBreakerLab() {
         <button
           type="button"
           onClick={handleReset}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-300 px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-stone-100 sm:py-2 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="inline-flex items-center justify-center gap-1.5 rounded-md border border-stone-300 px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-stone-100 sm:py-2 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
         >
           <RefreshCw className="h-3.5 w-3.5 shrink-0" />
           Reset
         </button>
       </div>
 
-      <div className="rounded-xl border border-stone-200 bg-stone-50 p-4 text-xs leading-6 text-slate-700 dark:border-slate-700/80 dark:bg-[#0f172a]/70 dark:text-slate-200">
+      <SubPanel className="text-xs leading-6 text-slate-700 dark:text-slate-200">
         <strong>Latest Request Log: </strong>
         {lastEvent}
-      </div>
+      </SubPanel>
     </div>
   );
 }
@@ -302,7 +298,7 @@ export function AvailabilityAndOutboxLab() {
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="space-y-4 rounded-xl border border-stone-200 bg-stone-50 p-4 dark:border-slate-700/80 dark:bg-[#0f172a]/70">
+          <SubPanel className="space-y-4">
             <div>
               <div className="flex items-center justify-between text-xs font-semibold">
                 <label htmlFor="sync-hops-slider" className="text-slate-700 dark:text-slate-200">
@@ -333,7 +329,7 @@ export function AvailabilityAndOutboxLab() {
                     key={slo}
                     type="button"
                     onClick={() => setPerServiceSlo(slo)}
-                    className={`rounded-lg px-3 py-1.5 font-mono text-xs font-bold transition ${
+                    className={`rounded-sm px-3 py-1.5 font-mono text-xs font-bold transition ${
                       perServiceSlo === slo
                         ? 'bg-indigo-600 text-white'
                         : 'bg-white text-slate-700 hover:bg-stone-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
@@ -344,9 +340,9 @@ export function AvailabilityAndOutboxLab() {
                 ))}
               </div>
             </div>
-          </div>
+          </SubPanel>
 
-          <div className="flex flex-col justify-between rounded-xl border border-indigo-500/20 bg-indigo-500/[0.06] p-4">
+          <div className="flex flex-col justify-between rounded-md border border-indigo-500/20 bg-indigo-500/[0.06] p-4">
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Combined Endpoint Uptime
@@ -386,7 +382,7 @@ export function AvailabilityAndOutboxLab() {
           <button
             type="button"
             onClick={() => setCrashInjected((prev) => !prev)}
-            className={`w-full shrink-0 rounded-xl px-4 py-2.5 text-xs font-bold text-white shadow-xs transition sm:w-auto sm:py-2 ${
+            className={`w-full shrink-0 rounded-md px-4 py-2.5 text-xs font-bold text-white shadow-xs transition sm:w-auto sm:py-2 ${
               crashInjected
                 ? 'bg-emerald-600 hover:bg-emerald-500'
                 : 'bg-rose-600 hover:bg-rose-500'
@@ -398,11 +394,7 @@ export function AvailabilityAndOutboxLab() {
           </button>
         </div>
 
-        <div className="mt-4 rounded-xl border border-slate-800 bg-[#0b1120] p-2.5 sm:p-3.5">
-          <div className="mb-1.5 flex items-center justify-end px-1 text-[10px] font-medium text-slate-400 sm:hidden">
-            Swipe diagram ↔
-          </div>
-          <div className="overflow-x-auto">
+        <DiagramFrame className="mt-4">
           <svg
             viewBox="0 0 720 155"
             className="h-auto w-full min-w-[500px]"
@@ -413,11 +405,11 @@ export function AvailabilityAndOutboxLab() {
             <text x="16" y="22" fontSize="10.5" fontWeight="800" fill={crashInjected ? '#fda4af' : '#cbd5e1'}>
               1. DUAL-WRITE (Two separate operations)
             </text>
-            <rect x="16" y="32" width="118" height="36" rx="8" fill="#1e1b4b" stroke="#818cf8" strokeWidth="1.4" />
+            <rect x="16" y="32" width="118" height="36" rx="4" fill="#1e1b4b" stroke="#818cf8" strokeWidth="1.4" />
             <text x="75" y="54" textAnchor="middle" fontSize="11" fontWeight="700" fill="#f8fafc">Trip Service</text>
 
             <line x1="134" y1="50" x2="210" y2="50" stroke="#10b981" strokeWidth="2" />
-            <rect x="214" y="32" width="144" height="36" rx="8" fill="#312e81" stroke="#10b981" strokeWidth="1.4" />
+            <rect x="214" y="32" width="144" height="36" rx="4" fill="#312e81" stroke="#10b981" strokeWidth="1.4" />
             <text x="286" y="54" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#ecfdf5">DB Commit ✓</text>
 
             <line
@@ -432,7 +424,7 @@ export function AvailabilityAndOutboxLab() {
             />
             {crashInjected && (
               <g>
-                <rect x="384" y="36" width="84" height="26" rx="6" fill="#4c0519" stroke="#f43f5e" strokeWidth="1.4" />
+                <rect x="384" y="36" width="84" height="26" rx="3" fill="#4c0519" stroke="#f43f5e" strokeWidth="1.4" />
                 <text x="426" y="53" textAnchor="middle" fontSize="10" fontWeight="800" fill="#fda4af">✕ CRASH!</text>
               </g>
             )}
@@ -442,7 +434,7 @@ export function AvailabilityAndOutboxLab() {
               y="32"
               width="206"
               height="36"
-              rx="8"
+              rx="4"
               fill={crashInjected ? '#1f0a12' : '#064e3b'}
               stroke={crashInjected ? '#f43f5e' : '#10b981'}
               strokeWidth="1.4"
@@ -455,12 +447,12 @@ export function AvailabilityAndOutboxLab() {
             <text x="16" y="96" fontSize="10.5" fontWeight="800" fill="#6ee7b7">
               2. TRANSACTIONAL OUTBOX (Atomic DB Write + Relay)
             </text>
-            <rect x="16" y="106" width="118" height="36" rx="8" fill="#1e1b4b" stroke="#818cf8" strokeWidth="1.4" />
+            <rect x="16" y="106" width="118" height="36" rx="4" fill="#1e1b4b" stroke="#818cf8" strokeWidth="1.4" />
             <text x="75" y="128" textAnchor="middle" fontSize="11" fontWeight="700" fill="#f8fafc">Trip Service</text>
 
             <line x1="134" y1="124" x2="174" y2="124" stroke="#10b981" strokeWidth="2" />
 
-            <rect x="178" y="102" width="234" height="44" rx="10" fill="#052e16" stroke="#10b981" strokeWidth="1.8" />
+            <rect x="178" y="102" width="234" height="44" rx="4" fill="#052e16" stroke="#10b981" strokeWidth="1.8" />
             <text x="295" y="120" textAnchor="middle" fontSize="10" fontWeight="800" fill="#6ee7b7">
               1 Atomic SQL Transaction ✓
             </text>
@@ -473,17 +465,16 @@ export function AvailabilityAndOutboxLab() {
               {crashInjected ? 'Relay recovers' : 'Relay / CDC'}
             </text>
 
-            <rect x="494" y="106" width="206" height="36" rx="8" fill="#064e3b" stroke="#10b981" strokeWidth="1.6" />
+            <rect x="494" y="106" width="206" height="36" rx="4" fill="#064e3b" stroke="#10b981" strokeWidth="1.6" />
             <text x="597" y="128" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#ecfdf5">
               Broker: Guaranteed Delivery ✓
             </text>
           </svg>
-          </div>
-        </div>
+        </DiagramFrame>
 
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <div
-            className={`rounded-xl border p-4 transition ${
+            className={`rounded-md border p-4 transition ${
               crashInjected
                 ? 'border-rose-500/40 bg-rose-500/10'
                 : 'border-stone-200 bg-stone-50 dark:border-slate-700/80 dark:bg-[#0f172a]/70'
@@ -505,7 +496,7 @@ export function AvailabilityAndOutboxLab() {
           </div>
 
           <div
-            className={`rounded-xl border p-4 transition ${
+            className={`rounded-md border p-4 transition ${
               crashInjected
                 ? 'border-emerald-500/40 bg-emerald-500/10'
                 : 'border-stone-200 bg-stone-50 dark:border-slate-700/80 dark:bg-[#0f172a]/70'

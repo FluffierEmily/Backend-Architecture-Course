@@ -5,6 +5,11 @@
 @theme inline {
   --color-secondary: var(--accent-secondary);
   --color-secondary-soft: var(--accent-secondary-soft);
+  /* Disciplined technical border-radius scale (concentric outer -> inner -> micro) */
+  --radius-card: 0.5rem;
+  --radius-panel: 0.375rem;
+  --radius-control: 0.375rem;
+  --radius-inner: 0.25rem;
 }
 
 @layer base {

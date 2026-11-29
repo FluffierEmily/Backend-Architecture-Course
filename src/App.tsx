@@ -61,9 +61,9 @@ function RouteFallback() {
       aria-live="polite"
       aria-label="Loading section"
     >
-      <div className="h-8 w-64 animate-pulse rounded-xl bg-stone-200 dark:bg-slate-800" />
-      <div className="h-4 w-96 max-w-full animate-pulse rounded-lg bg-stone-200/80 dark:bg-slate-800/80" />
-      <div className="h-56 w-full animate-pulse rounded-2xl border border-stone-200 bg-white dark:border-slate-700/80 dark:bg-[#162033]" />
+      <div className="h-8 w-64 animate-pulse rounded-md bg-stone-200 dark:bg-slate-800" />
+      <div className="h-4 w-96 max-w-full animate-pulse rounded-sm bg-stone-200/80 dark:bg-slate-800/80" />
+      <div className="h-56 w-full animate-pulse rounded-lg border border-stone-200 bg-white dark:border-slate-700/80 dark:bg-[#162033]" />
     </div>
   );
 }

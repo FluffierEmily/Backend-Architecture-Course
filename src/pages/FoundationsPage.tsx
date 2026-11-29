@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { FoundationsPlayground } from '../components/FoundationsPlayground';
 import { ArchitectureIcon } from '../components/ArchitectureIcon';
 import { CourseText } from '../components/CourseText';
+import { SurfaceCard } from '../components/SurfaceCard';
 import { BEGINNER_GLOSSARY } from '../data/foundations';
 import { usePersistedState } from '../hooks/usePersistedState';
 
@@ -45,7 +46,7 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
   };
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div>
       <header className="space-y-4 sm:space-y-5">
         <div>
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
@@ -124,7 +125,9 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
 
       {/* Step 3: Beginner Glossary */}
       {isVisible('glossary') && (
-        <section className="space-y-4">
+        <section
+          className={`space-y-4 ${viewMode === 'all' ? 'pt-8 sm:pt-10' : 'pt-6 sm:pt-7'}`}
+        >
           <div>
             <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
               {BEGINNER_GLOSSARY.length} Architecture Terms You’ll Hear Everywhere
@@ -135,29 +138,26 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
           </div>
           <div className="grid gap-3.5 sm:grid-cols-2 sm:gap-4">
             {BEGINNER_GLOSSARY.map((item) => (
-              <div
-                key={item.term}
-                className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5 dark:border-slate-700/80 dark:bg-[#162033]"
-              >
+              <SurfaceCard key={item.term} padding="sm">
                 <h3 className="text-sm font-bold text-indigo-600 dark:text-indigo-300">
                   <CourseText text={item.term} />
                 </h3>
                 <p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
                   <CourseText text={item.meaning} />
                 </p>
-              </div>
+              </SurfaceCard>
             ))}
           </div>
         </section>
       )}
 
-      {/* Quiet Step Footer (Only shown when needed — Step 1 already has Next Block inside card) */}
+      {/* Quiet Step Footer (Only shown when needed — Step 1 already has Next Block inside panel) */}
       {viewMode === 'guided' && stepIdx === 1 && (
-        <footer className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
+        <footer className="mt-6 flex flex-col-reverse gap-3 sm:mt-8 sm:flex-row sm:items-center sm:justify-between">
           <button
             type="button"
             onClick={() => goToStep(0)}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-stone-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-stone-50 sm:w-auto dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-stone-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-stone-50 sm:w-auto dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Building Blocks
@@ -166,7 +166,7 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
           <button
             type="button"
             onClick={() => goToStep(2)}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
           >
             Continue: 3. Quick Glossary
             <ArrowRight className="h-4 w-4" />
@@ -175,11 +175,15 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
       )}
 
       {(viewMode === 'all' || stepIdx === 2) && (
-        <footer className="flex flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:p-5 dark:border-slate-700/80 dark:bg-[#162033]">
+        <SurfaceCard
+          as="footer"
+          padding="sm"
+          className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4"
+        >
           <button
             type="button"
             onClick={onMarkComplete}
-            className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition sm:w-auto ${
+            className={`inline-flex w-full items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-bold transition sm:w-auto ${
               isCompleted
                 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                 : 'bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700'
@@ -192,13 +196,13 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
           <Link
             to="/modules/modular-monolith"
             onClick={onMarkComplete}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
           >
             <ArchitectureIcon architectureId="modular-monolith" className="h-4 w-4" />
             Next: 1. Modular Monolith
             <ArrowRight className="h-4 w-4" />
           </Link>
-        </footer>
+        </SurfaceCard>
       )}
     </div>
   );
