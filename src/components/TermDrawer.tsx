@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { ABBREVIATION_BY_ID, type TermCategory } from '../data/abbreviations';
 import { useTermDrawer } from '../context/TermDrawerContext';
+import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
 
 const CATEGORY_META: Record<TermCategory, { label: string; pillClass: string }> = {
@@ -172,15 +173,15 @@ export function TermDrawer() {
             {/* Calm Scrollable Body */}
             <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5 sm:py-5">
               {/* Plain English Summary */}
-              <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/[0.07] p-4">
-                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-                  <BookOpen className="h-3.5 w-3.5" />
-                  In Plain English
-                </p>
-                <p className="mt-1.5 text-sm leading-6 text-slate-800 dark:text-slate-100">
+              <CalloutBox
+                type="insight"
+                title="In Plain English"
+                icon={<BookOpen className="h-3.5 w-3.5" />}
+              >
+                <p className="text-sm leading-6 text-slate-800 dark:text-slate-100">
                   <CourseText text={drawer.plainEnglish} />
                 </p>
-              </div>
+              </CalloutBox>
 
               {/* How It's Used */}
               <div>
@@ -244,13 +245,15 @@ export function TermDrawer() {
 
               {/* Optional Watch-Out */}
               {drawer.watchOut && (
-                <div className="flex items-start gap-2 rounded-xl border border-amber-500/25 bg-amber-500/[0.08] p-3.5 text-xs leading-5 text-amber-950 dark:text-amber-100">
-                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
-                  <span>
-                    <strong className="text-amber-800 dark:text-amber-300">Watch out: </strong>
-                    <CourseText text={drawer.watchOut} />
-                  </span>
-                </div>
+                <CalloutBox
+                  type="warning"
+                  title="Watch out:"
+                  inlineTitle
+                  compact
+                  icon={<AlertTriangle className="h-3.5 w-3.5" />}
+                >
+                  <CourseText text={drawer.watchOut} />
+                </CalloutBox>
               )}
 
               {/* Official Docs & Further Reading */}

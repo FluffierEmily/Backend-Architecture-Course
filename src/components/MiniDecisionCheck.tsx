@@ -4,6 +4,7 @@ import type { ArchitectureId, MiniDecisionCheckItem } from '../types/course';
 import { ARCHITECTURE_META_BY_ID } from '../data/courseMeta';
 import { usePersistedState } from '../hooks/usePersistedState';
 import { ArchitectureIcon } from './ArchitectureIcon';
+import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
 
 interface MiniDecisionCheckProps {
@@ -109,26 +110,18 @@ export function MiniDecisionCheck({
         </div>
 
         {hasAnswered && (
-          <div
-            className={`mt-5 rounded-xl border p-4 text-sm sm:p-5 ${
-              isCorrect
-                ? 'border-emerald-500/25 bg-emerald-500/[0.08] text-emerald-950 dark:text-emerald-100'
-                : 'border-amber-500/25 bg-amber-500/[0.08] text-amber-950 dark:text-amber-100'
-            }`}
-          >
-            <div className="mb-1.5 flex items-center gap-2 font-bold">
-              {isCorrect ? (
-                <>
-                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                  Spot on!
-                </>
+          <CalloutBox
+            type={isCorrect ? 'success' : 'warning'}
+            title={isCorrect ? 'Spot on!' : 'Not quite — here’s why:'}
+            icon={
+              isCorrect ? (
+                <CheckCircle2 className="h-4 w-4" />
               ) : (
-                <>
-                  <XCircle className="h-4 w-4 text-amber-500" />
-                  Not quite — here’s why:
-                </>
-              )}
-            </div>
+                <XCircle className="h-4 w-4" />
+              )
+            }
+            className="mt-5 text-sm"
+          >
             <p className="leading-7 text-slate-700 dark:text-slate-200">
               <CourseText text={check.explanation} />
             </p>
@@ -156,7 +149,7 @@ export function MiniDecisionCheck({
                 </button>
               )}
             </div>
-          </div>
+          </CalloutBox>
         )}
       </div>
     );

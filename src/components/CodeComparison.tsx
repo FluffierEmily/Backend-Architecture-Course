@@ -11,6 +11,7 @@ import {
 import type { CodeAnnotation, CodeComparisonItem } from '../types/course';
 import { usePersistedState } from '../hooks/usePersistedState';
 import { ImplementationDrawer } from './ImplementationDrawer';
+import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
 
 interface CodeComparisonProps {
@@ -420,10 +421,9 @@ export const CodeComparison = memo(function CodeComparison({
       </div>
 
       {/* Scenario Context */}
-      <p className="mb-4 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-3 text-sm leading-6 text-slate-700 sm:mb-5 sm:px-4 dark:border-slate-700/80 dark:bg-[#0f172a]/70 dark:text-slate-300">
-        <strong>Scenario: </strong>
+      <CalloutBox type="neutral" title="Scenario:" inlineTitle className="mb-4 sm:mb-5">
         <CourseText text={item.context} />
-      </p>
+      </CalloutBox>
 
       {/* Quiet Highlight Selector Bar (Hidden during Quiz Mode so pitfalls aren't spoiled) */}
       {!quizMode && (
@@ -562,9 +562,9 @@ export const CodeComparison = memo(function CodeComparison({
               </div>
 
               {quizHint && (
-                <p className="mt-4 rounded-xl border border-amber-500/25 bg-amber-500/[0.08] px-3.5 py-2.5 text-xs leading-5 text-amber-900 dark:text-amber-200">
-                  {quizHint}
-                </p>
+                <CalloutBox type="warning" compact className="mt-4">
+                  <p className="text-xs leading-5">{quizHint}</p>
+                </CalloutBox>
               )}
 
               {/* Revealed Explanations for Spotted Pitfalls */}
@@ -573,23 +573,22 @@ export const CodeComparison = memo(function CodeComparison({
                   {item.annotations
                     .filter((a) => spottedSet.has(a.id))
                     .map((ann) => (
-                      <div
+                      <CalloutBox
                         key={ann.id}
-                        className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] p-3.5 text-sm"
-                      >
-                        <div className="flex items-center justify-between gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                          <span className="inline-flex items-center gap-1.5">
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            Spotted: {ann.label}
-                          </span>
-                          <span className="font-mono">
+                        type="success"
+                        compact
+                        title={`Spotted: ${ann.label}`}
+                        icon={<CheckCircle2 className="h-3.5 w-3.5" />}
+                        titleRight={
+                          <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">
                             L{ann.problemLines[0]}–{ann.problemLines[1]}
                           </span>
-                        </div>
-                        <p className="mt-1.5 text-xs leading-6 text-slate-700 dark:text-slate-200">
+                        }
+                      >
+                        <p className="text-xs leading-6 text-slate-700 dark:text-slate-200">
                           <CourseText text={ann.problemExplanation} />
                         </p>
-                      </div>
+                      </CalloutBox>
                     ))}
                 </div>
               )}
@@ -635,28 +634,32 @@ export const CodeComparison = memo(function CodeComparison({
               key={ann.id}
               className="grid gap-3.5 rounded-2xl border border-stone-200 bg-stone-50 p-4 lg:grid-cols-2 dark:border-slate-700/80 dark:bg-[#0f172a]/70"
             >
-              <div className="rounded-xl border border-rose-500/20 bg-rose-500/[0.08] p-4">
-                <div className="mb-1.5 flex items-center justify-between text-xs font-bold text-rose-700 dark:text-rose-300">
-                  <span>Problematic · {ann.label}</span>
-                  <span className="font-mono">
+              <CalloutBox
+                type="danger"
+                title={`Problematic · ${ann.label}`}
+                titleRight={
+                  <span className="font-mono text-xs font-bold text-rose-700 dark:text-rose-300">
                     L{ann.problemLines[0]}–{ann.problemLines[1]}
                   </span>
-                </div>
+                }
+              >
                 <p className="text-sm leading-6 text-slate-700 dark:text-slate-200">
                   <CourseText text={ann.problemExplanation} />
                 </p>
-              </div>
-              <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.08] p-4">
-                <div className="mb-1.5 flex items-center justify-between text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                  <span>Refactored · {ann.label}</span>
-                  <span className="font-mono">
+              </CalloutBox>
+              <CalloutBox
+                type="success"
+                title={`Refactored · ${ann.label}`}
+                titleRight={
+                  <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">
                     L{ann.refactoredLines[0]}–{ann.refactoredLines[1]}
                   </span>
-                </div>
+                }
+              >
                 <p className="text-sm leading-6 text-slate-700 dark:text-slate-200">
                   <CourseText text={ann.refactoredExplanation} />
                 </p>
-              </div>
+              </CalloutBox>
             </div>
           ))}
         </div>

@@ -7,6 +7,7 @@ import type { ArchitectureId } from '../types/course';
 import { usePersistedState } from '../hooks/usePersistedState';
 import { ArchitectureDecisionFlowchart, StranglerFigDiagram } from '../components/CompareVisuals';
 import { ArchitectureIconBadge } from '../components/ArchitectureIcon';
+import { CalloutBox } from '../components/CalloutBox';
 import { CourseText } from '../components/CourseText';
 
 interface PriorityFilter {
@@ -430,10 +431,15 @@ const SizingEstimator = memo(function SizingEstimator() {
             </div>
           </div>
 
-          <div className="mt-4 rounded-xl border border-indigo-500/20 bg-indigo-500/[0.08] p-3.5 text-xs leading-6 text-slate-800 dark:text-slate-100">
-            <strong>Architecture Intuition: </strong>
+          <CalloutBox
+            type="insight"
+            title="Architecture Intuition:"
+            inlineTitle
+            compact
+            className="mt-4 leading-6"
+          >
             <CourseText text={sizingVerdict} />
-          </div>
+          </CalloutBox>
         </div>
       </div>
     </div>
@@ -886,10 +892,14 @@ export function ComparePage() {
               ))}
             </div>
 
-            <div className="mt-6 rounded-xl border border-indigo-500/20 bg-indigo-500/[0.08] p-4 text-sm leading-7 text-slate-800 dark:text-slate-100">
-              <strong>Key Takeaway: </strong>
+            <CalloutBox
+              type="insight"
+              title="Key Takeaway:"
+              inlineTitle
+              className="mt-6 leading-7"
+            >
               <CourseText text={activeCostTier.takeaway} />
-            </div>
+            </CalloutBox>
           </div>
         </section>
       )}

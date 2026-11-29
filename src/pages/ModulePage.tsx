@@ -24,6 +24,7 @@ import {
 import { MiniDecisionCheck } from '../components/MiniDecisionCheck';
 import { PatternDiagram, hasPatternDiagram } from '../components/PatternDiagram';
 import { ImplementationDrawer } from '../components/ImplementationDrawer';
+import { CalloutBox } from '../components/CalloutBox';
 import { CourseText } from '../components/CourseText';
 import { PracticeProjectCard } from '../components/PracticeProjectCard';
 import type { CourseProgressState } from '../hooks/useCourseProgress';
@@ -265,14 +266,11 @@ function ModulePageContent({
             id="scenario"
             className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-6 lg:p-8 dark:border-slate-700/80 dark:bg-[#162033]"
           >
-            <div className="rounded-xl border border-sky-500/20 bg-sky-500/[0.08] p-4 sm:p-5">
-              <p className="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">
-                <CourseText text="TL;DR — The Core Idea" />
-              </p>
-              <p className="mt-1.5 text-sm leading-7 text-slate-800 dark:text-slate-100">
+            <CalloutBox type="info" title={<CourseText text="TL;DR — The Core Idea" />}>
+              <p className="text-sm leading-7 text-slate-800 dark:text-slate-100">
                 <CourseText text={mod.beginnerSummary} />
               </p>
-            </div>
+            </CalloutBox>
 
             <div className="mt-6">
               <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
@@ -290,20 +288,26 @@ function ModulePageContent({
                 <CourseText text={mod.scenario.story} />
               </p>
 
-              <div className="mt-5 rounded-xl border border-indigo-500/20 bg-indigo-500/[0.08] p-4 text-sm leading-7 text-slate-800 dark:text-slate-100">
-                <strong>Why this fits: </strong>
+              <CalloutBox
+                type="insight"
+                title="Why this fits:"
+                inlineTitle
+                className="mt-5 leading-7"
+              >
                 <CourseText text={mod.scenario.whyThisArchitecture} />
-              </div>
+              </CalloutBox>
             </div>
           </section>
 
           {/* When to Use / Avoid */}
           <section className="grid gap-4 md:grid-cols-2 md:gap-5">
-            <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.06] p-4 sm:p-6">
-              <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                <ThumbsUp className="h-4 w-4" /> Use {mod.shortName} When
-              </h2>
-              <ul className="mt-3.5 space-y-2.5 text-sm leading-6 text-slate-700 dark:text-slate-200">
+            <CalloutBox
+              type="success"
+              title={`Use ${mod.shortName} When`}
+              icon={<ThumbsUp className="h-4 w-4" />}
+              className="p-4 sm:p-6"
+            >
+              <ul className="mt-3 space-y-2.5 text-sm leading-6 text-slate-700 dark:text-slate-200">
                 {mod.whenToUse.map((item) => (
                   <li key={item} className="flex gap-2.5">
                     <span className="font-bold text-emerald-500">✓</span>
@@ -313,13 +317,15 @@ function ModulePageContent({
                   </li>
                 ))}
               </ul>
-            </div>
+            </CalloutBox>
 
-            <div className="rounded-2xl border border-rose-500/25 bg-rose-500/[0.06] p-4 sm:p-6">
-              <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
-                <ThumbsDown className="h-4 w-4" /> Avoid It When
-              </h2>
-              <ul className="mt-3.5 space-y-2.5 text-sm leading-6 text-slate-700 dark:text-slate-200">
+            <CalloutBox
+              type="danger"
+              title="Avoid It When"
+              icon={<ThumbsDown className="h-4 w-4" />}
+              className="p-4 sm:p-6"
+            >
+              <ul className="mt-3 space-y-2.5 text-sm leading-6 text-slate-700 dark:text-slate-200">
                 {mod.whenToAvoid.map((item) => (
                   <li key={item} className="flex gap-2.5">
                     <span className="font-bold text-rose-500">✕</span>
@@ -329,7 +335,7 @@ function ModulePageContent({
                   </li>
                 ))}
               </ul>
-            </div>
+            </CalloutBox>
           </section>
         </div>
       )}
@@ -471,10 +477,9 @@ function ModulePageContent({
                   <PatternDiagram conceptId={activeConcept.id} />
                 )}
 
-                <div className="mt-5 rounded-xl border border-indigo-500/20 bg-indigo-500/[0.08] p-4 text-sm leading-6 text-slate-800 dark:text-slate-100">
-                  <strong>Key Takeaway: </strong>
+                <CalloutBox type="insight" title="Key Takeaway:" inlineTitle className="mt-5">
                   <CourseText text={activeConcept.keyTakeaway} />
-                </div>
+                </CalloutBox>
 
                 {activeConcept.howToImplement && activeConcept.howToImplement.length > 0 && (
                   <ImplementationDrawer
@@ -535,10 +540,9 @@ function ModulePageContent({
                       )}
                     </div>
 
-                    <div className="mt-5 rounded-xl border border-indigo-500/20 bg-indigo-500/[0.08] p-3.5 text-sm leading-6 text-slate-800 dark:text-slate-100">
-                      <strong>Key Takeaway: </strong>
+                    <CalloutBox type="insight" title="Key Takeaway:" inlineTitle className="mt-5">
                       <CourseText text={concept.keyTakeaway} />
-                    </div>
+                    </CalloutBox>
 
                     {concept.howToImplement && concept.howToImplement.length > 0 && (
                       <ImplementationDrawer
@@ -716,10 +720,14 @@ function ModulePageContent({
                         <strong>Red flag: </strong>
                         <CourseText text={pf.symptom} />
                       </p>
-                      <p className="mt-2.5 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.08] px-3.5 py-2.5 text-sm leading-6 text-emerald-900 dark:text-emerald-200">
-                        <strong className="text-emerald-700 dark:text-emerald-300">Fix: </strong>
+                      <CalloutBox
+                        type="success"
+                        title="Fix:"
+                        inlineTitle
+                        className="mt-2.5"
+                      >
                         <CourseText text={pf.fix} />
-                      </p>
+                      </CalloutBox>
                       {pf.howToImplement && (
                         <ImplementationDrawer
                           recipes={[pf.howToImplement]}

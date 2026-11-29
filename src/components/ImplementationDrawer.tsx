@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Check, ChevronDown, ChevronUp, Copy, Wrench } from 'lucide-react';
 import type { ImplementationRecipe } from '../types/course';
+import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
 
 interface ImplementationDrawerProps {
@@ -196,13 +197,15 @@ export const ImplementationDrawer = memo(function ImplementationDrawer({
 
           {/* Optional Single-Line Gotcha */}
           {activeRecipe.watchOut && (
-            <div className="flex items-start gap-2 rounded-lg border border-amber-500/25 bg-amber-500/[0.08] px-3.5 py-2.5 text-xs leading-5 text-amber-950 dark:text-amber-100">
-              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
-              <span>
-                <strong className="text-amber-800 dark:text-amber-300">Gotcha: </strong>
-                <CourseText text={activeRecipe.watchOut} />
-              </span>
-            </div>
+            <CalloutBox
+              type="warning"
+              title="Gotcha:"
+              inlineTitle
+              compact
+              icon={<AlertTriangle className="h-3.5 w-3.5" />}
+            >
+              <CourseText text={activeRecipe.watchOut} />
+            </CalloutBox>
           )}
         </div>
       )}

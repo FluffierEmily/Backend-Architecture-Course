@@ -24,6 +24,7 @@ import {
   ArchitectureIconBadge,
   ARCHITECTURE_VISUALS,
 } from './ArchitectureIcon';
+import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
 
 interface DecisionSimulatorProps {
@@ -432,16 +433,18 @@ export function DecisionSimulator({
                     </button>
 
                     {showMitigations && (
-                      <ul className="mt-2.5 space-y-2 rounded-xl border border-indigo-500/20 bg-indigo-500/[0.06] p-3 text-xs leading-6 text-slate-700 dark:text-slate-200">
-                        {outcome.howToMitigate.map((fix) => (
-                          <li key={fix} className="flex gap-2">
-                            <span className="font-bold text-indigo-500">→</span>
-                            <span>
-                              <CourseText text={fix} />
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
+                      <CalloutBox type="insight" compact className="mt-2.5">
+                        <ul className="space-y-2 text-xs leading-6 text-slate-700 dark:text-slate-200">
+                          {outcome.howToMitigate.map((fix) => (
+                            <li key={fix} className="flex gap-2">
+                              <span className="font-bold text-indigo-500">→</span>
+                              <span>
+                                <CourseText text={fix} />
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </CalloutBox>
                     )}
                   </div>
                 )}
@@ -492,26 +495,34 @@ export function DecisionSimulator({
               </div>
 
               {simulatedArch !== scenario.bestFit && (
-                <p className="mt-5 flex items-start gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] p-3.5 text-xs leading-5 text-emerald-900 dark:text-emerald-200">
-                  <ArchitectureIcon
-                    architectureId={scenario.bestFit}
-                    className="mt-0.5 h-4 w-4 shrink-0"
-                    colored
-                  />
-                  <span>
-                    <strong className="text-emerald-700 dark:text-emerald-300">
-                      Recommended Best Fit:
-                    </strong>{' '}
-                    {bestFitModule.name} — {bestFitOutcome.headline}
-                  </span>
-                </p>
+                <CalloutBox
+                  type="success"
+                  title="Recommended Best Fit:"
+                  inlineTitle
+                  compact
+                  icon={
+                    <ArchitectureIcon
+                      architectureId={scenario.bestFit}
+                      className="h-4 w-4"
+                      colored
+                    />
+                  }
+                  className="mt-5"
+                >
+                  {bestFitModule.name} — {bestFitOutcome.headline}
+                </CalloutBox>
               )}
 
               {scenario.hybridNote && (
-                <p className="mt-3 rounded-xl border border-indigo-500/25 bg-indigo-500/[0.08] p-3.5 text-xs leading-5 text-slate-800 dark:text-slate-100">
-                  <strong>Pragmatic Hybrid Pairing: </strong>
+                <CalloutBox
+                  type="insight"
+                  title="Pragmatic Hybrid Pairing:"
+                  inlineTitle
+                  compact
+                  className="mt-3"
+                >
                   <CourseText text={scenario.hybridNote} />
-                </p>
+                </CalloutBox>
               )}
             </div>
           </div>

@@ -31,6 +31,7 @@ import type { FoundationBlock } from '../types/course';
 import { AvailabilityAndOutboxLab, CircuitBreakerLab } from './ResilienceLabs';
 import { FoundationDiagram, hasFoundationDiagram } from './FoundationDiagram';
 import { ImplementationDrawer } from './ImplementationDrawer';
+import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
 import { ArchitectureIcon } from './ArchitectureIcon';
 import { usePersistedState } from '../hooks/usePersistedState';
@@ -237,14 +238,11 @@ export function FoundationsPlayground({
 
           {/* Content Blocks */}
           <div className="mt-6 space-y-5">
-            <div className="rounded-xl border border-sky-500/20 bg-sky-500/[0.08] p-4 sm:p-5">
-              <p className="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">
-                Real-World Analogy
-              </p>
-              <p className="mt-1.5 text-sm leading-7 text-slate-800 dark:text-slate-100">
+            <CalloutBox type="info" title="Real-World Analogy">
+              <p className="text-sm leading-7 text-slate-800 dark:text-slate-100">
                 <CourseText text={activeBlock.realWorldAnalogy} />
               </p>
-            </div>
+            </CalloutBox>
 
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -259,15 +257,15 @@ export function FoundationsPlayground({
               <FoundationDiagram blockId={activeBlock.id} />
             )}
 
-            <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.08] p-4 sm:p-5">
-              <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-                <AlertTriangle className="h-3.5 w-3.5" />
-                Beginner Watch-Out
-              </p>
-              <p className="mt-1.5 text-sm leading-7 text-slate-800 dark:text-slate-100">
+            <CalloutBox
+              type="warning"
+              title="Beginner Watch-Out"
+              icon={<AlertTriangle className="h-3.5 w-3.5" />}
+            >
+              <p className="text-sm leading-7 text-slate-800 dark:text-slate-100">
                 <CourseText text={activeBlock.beginnerWatchOut} />
               </p>
-            </div>
+            </CalloutBox>
 
             {activeBlock.howToImplement && activeBlock.howToImplement.length > 0 && (
               <ImplementationDrawer

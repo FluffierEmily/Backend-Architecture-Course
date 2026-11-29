@@ -13,6 +13,7 @@ import { ARCHITECTURE_META_BY_ID } from '../data/courseMeta';
 import { usePersistedState } from '../hooks/usePersistedState';
 import { ArchitectureIcon, ARCHITECTURE_VISUALS } from './ArchitectureIcon';
 import { ImplementationDrawer } from './ImplementationDrawer';
+import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
 
 interface PracticeProjectCardProps {
@@ -316,7 +317,7 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
         )}
 
         {openDrawer === 'rules' && (
-          <div className="mt-3 rounded-xl border border-amber-500/25 bg-amber-500/[0.08] p-3.5">
+          <CalloutBox type="warning" compact className="mt-3">
             <ul className="space-y-1.5 text-xs leading-6 text-slate-700 dark:text-slate-200">
               {project.architectureRules.map((rule) => (
                 <li key={rule} className="flex gap-2">
@@ -327,7 +328,7 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
                 </li>
               ))}
             </ul>
-          </div>
+          </CalloutBox>
         )}
 
         {openDrawer === 'hints' && project.starterHints && project.starterHints.length > 0 && (

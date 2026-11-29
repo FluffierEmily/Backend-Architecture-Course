@@ -2,6 +2,7 @@ import { Activity, AlertOctagon } from 'lucide-react';
 import type { ArchitectureDiagramData, ArchitectureId, DiagramNode } from '../types/course';
 import { usePersistedState } from '../hooks/usePersistedState';
 import { ArchitectureIconBadge } from './ArchitectureIcon';
+import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
 
 interface ArchitectureDiagramProps {
@@ -86,28 +87,21 @@ export function ArchitectureDiagram({
       </div>
 
       {/* Mode Summary */}
-      <div
-        className={`mb-5 rounded-xl border px-4 py-3 text-sm leading-6 ${
-          failureMode
-            ? 'border-rose-500/25 bg-rose-500/[0.08] text-rose-900 dark:text-rose-100'
-            : 'border-stone-200 bg-stone-50 text-slate-700 dark:border-slate-700/80 dark:bg-[#0f172a]/70 dark:text-slate-300'
-        }`}
+      <CalloutBox
+        type={failureMode ? 'danger' : 'neutral'}
+        title={failureMode ? <CourseText text={data.failureTitle} /> : undefined}
+        className="mb-5 text-sm leading-6"
       >
         {failureMode ? (
-          <>
-            <p className="font-bold text-rose-700 dark:text-rose-300">
-              <CourseText text={data.failureTitle} />
-            </p>
-            <p className="mt-0.5 text-sm">
-              <CourseText text={data.failureSummary} />
-            </p>
-          </>
+          <p className="text-sm text-rose-900 dark:text-rose-100">
+            <CourseText text={data.failureSummary} />
+          </p>
         ) : (
           <p>
             <CourseText text={data.normalSummary} />
           </p>
         )}
-      </div>
+      </CalloutBox>
 
       {/* Diagram + Inspector Grid */}
       <div className="grid gap-4 sm:gap-5 lg:grid-cols-3">
@@ -388,20 +382,15 @@ export function ArchitectureDiagram({
                   </p>
                 </div>
 
-                <div
-                  className={`rounded-xl border p-3.5 transition ${
-                    failureMode
-                      ? 'border-rose-500/30 bg-rose-500/[0.08]'
-                      : 'border-stone-200 bg-white dark:border-slate-700/80 dark:bg-[#162033]'
-                  }`}
+                <CalloutBox
+                  type={failureMode ? 'danger' : 'neutral'}
+                  title="Under Failure / Spike"
+                  compact
                 >
-                  <p className="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
-                    Under Failure / Spike
-                  </p>
-                  <p className="mt-1 leading-6 text-slate-700 dark:text-slate-200">
+                  <p className="text-sm leading-6 text-slate-700 dark:text-slate-200">
                     <CourseText text={selectedNode.failureNote} />
                   </p>
-                </div>
+                </CalloutBox>
               </div>
             </div>
 
