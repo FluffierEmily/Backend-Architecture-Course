@@ -260,20 +260,21 @@ export function TermDrawer() {
                     <ExternalLink className="h-3.5 w-3.5 text-indigo-500" />
                     Official Docs &amp; Further Reading
                   </p>
-                  <div className="space-y-2">
+                  <ul className="space-y-1.5">
                     {drawer.officialLinks.map((link) => (
-                      <a
-                        key={link.url}
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group flex items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-400/60 hover:bg-indigo-500/[0.06] hover:text-indigo-700 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:border-indigo-400/50 dark:hover:text-indigo-300"
-                      >
-                        <span className="truncate">{link.label}</span>
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400 transition group-hover:text-indigo-500 dark:text-slate-500 dark:group-hover:text-indigo-300" />
-                      </a>
+                      <li key={link.url}>
+                        <a
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group inline-flex items-center gap-1.5 py-0.5 text-sm font-medium text-indigo-600 underline decoration-indigo-400/50 underline-offset-4 transition hover:text-indigo-500 hover:decoration-indigo-500 dark:text-indigo-300 dark:decoration-indigo-400/40 dark:hover:text-indigo-200 dark:hover:decoration-indigo-300"
+                        >
+                          <span>{link.label}</span>
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-70 transition group-hover:opacity-100" />
+                        </a>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
               )}
 
