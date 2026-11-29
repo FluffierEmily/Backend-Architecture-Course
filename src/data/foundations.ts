@@ -7,22 +7,22 @@ export const FOUNDATION_BLOCKS: FoundationBlock[] = [
     icon: 'globe',
     oneLiner: 'A browser or mobile app sends a request and waits for the backend to reply.',
     realWorldAnalogy:
-      'Like ordering at a coffee counter and standing there until the barista hands you your cup.',
+      'You order at a coffee counter and stand there until the barista hands you your cup.',
     howItWorks:
-      'Synchronous HTTP (REST/JSON) is simple, predictable, and easy to debug. For production scale, validate payloads at the boundary, cap list page sizes using cursor/keyset pagination (instead of slow `OFFSET 100000`), and accept an `Idempotency-Key` header on mutating `POST` requests (like checkout) so mobile retries never double-charge.',
+      'Synchronous HTTP with REST and JSON is predictable and easy to debug. At production scale, validate request payloads at the API edge and cap list page sizes with cursor pagination instead of slow `OFFSET 100000` queries. Accept an `Idempotency-Key` header on mutating `POST` requests such as checkout so mobile retries never charge a customer twice.',
     beginnerWatchOut:
-      'Doing slow work (like generating a PDF or resizing a video) synchronously inside an HTTP request causes timeouts — and auto-retrying a `POST` request without an `Idempotency-Key` creates duplicate orders.',
+      'Running slow work such as PDF generation or video resizing synchronously inside an HTTP request causes timeouts. Retrying a `POST` request without an `Idempotency-Key` creates duplicate orders.',
     relevantArchitectures: ['modular-monolith', 'microservices', 'serverless'],
     howToImplement: [
       {
         id: 'http-server-idempotency',
         label: 'Server-Side Idempotency-Key',
         summary:
-          'Store each client-generated Idempotency-Key in your database so retried POST requests replay the original result instead of executing twice.',
+          'Store each client-generated `Idempotency-Key` in your database so retried `POST` requests replay the saved result instead of running twice.',
         steps: [
-          'Create an `idempotency_keys` table with a `UNIQUE (user_id, key)` constraint plus `status` (`IN_PROGRESS` | `DONE`) and `response_json` columns.',
-          'At request start, insert the key with `ON CONFLICT DO NOTHING`; if a row already exists and is `DONE`, return the saved JSON immediately.',
-          'If an identical key is still `IN_PROGRESS`, return `409 Conflict` (telling the client to retry shortly); once finished, save the response and expire old keys after 24 hours.',
+          'Create an `idempotency_keys` table with a `UNIQUE (user_id, key)` constraint, a `status` column set to `IN_PROGRESS` or `DONE`, and a `response_json` column.',
+          'At request start, insert the key with `ON CONFLICT DO NOTHING`. If a row already exists with status `DONE`, return the saved JSON.',
+          'If an identical key is still `IN_PROGRESS`, return `409 Conflict` so the client retries shortly. Once the mutation finishes, save the response and expire old keys after 24 hours.',
         ],
         code: {
           filename: 'src/middleware/idempotency.ts',
@@ -43,17 +43,17 @@ if (!claimed) {
 // 2. Run mutation once, then persist response_body + status = 'DONE'`,
         },
         watchOut:
-          'Also hash the request body and reject reuse if the same Idempotency-Key is sent with a different payload (prevents accidental cross-order replays).',
+          'Hash the request body and reject reuse if a client sends the same `Idempotency-Key` with a different payload. That check stops accidental replays across different orders.',
       },
       {
         id: 'http-cursor-pagination',
         label: 'Cursor Pagination',
         summary:
-          'Replace slow `OFFSET` queries with a composite `(created_at, id)` cursor so page 500 is just as fast as page 1.',
+          'Replace slow `OFFSET` queries with a composite `(created_at, id)` cursor so page 500 runs as fast as page 1.',
         steps: [
-          'Always include a unique tie-breaker column (`id`) alongside `created_at` so two rows created in the exact same millisecond are never skipped or duplicated.',
-          'Fetch `limit + 1` rows; if you get an extra row, encode the last returned item as `nextCursor` (Base64 JSON).',
-          'Enforce a strict server-side cap (e.g., `Math.min(reqLimit, 100)`) on every list endpoint.',
+          'Include a unique `id` tie-breaker column alongside `created_at` so rows created in the same millisecond are never skipped or duplicated.',
+          'Fetch `limit + 1` rows. If the database returns that extra row, encode the last returned item as Base64 JSON in `nextCursor`.',
+          'Enforce a server-side cap, for example `Math.min(reqLimit, 100)`, on every list endpoint.',
         ],
         code: {
           filename: 'src/repos/listTasks.sql',
@@ -71,78 +71,78 @@ LIMIT 51; -- request 50 + 1 to check if another page exists`,
     id: 'api-gateway',
     name: 'API Gateway',
     icon: 'shield',
-    oneLiner: 'One front door that routes requests, checks auth tokens, and applies rate limits.',
+    oneLiner: 'An API Gateway is a single entry point that routes requests, checks auth tokens, and enforces rate limits.',
     realWorldAnalogy:
-      'A hotel concierge who checks your keycard and directs you to the right elevator without making you memorize floor layouts.',
+      'A hotel concierge checks your keycard and directs you to the right elevator so you do not have to memorize floor layouts.',
     howItWorks:
-      'Instead of making frontend apps talk directly to 12 internal services or 30 functions, an API Gateway exposes one clean URL, validates JWTs, enforces rate limits, and forwards requests to the right backend target.',
+      'Instead of connecting frontend apps directly to 12 internal services or 30 functions, an API Gateway exposes one URL. It validates JWTs, enforces rate limits, and forwards each request to the right backend target.',
     beginnerWatchOut:
-      'Do not put heavy business logic inside your API Gateway. Keep it focused on routing, authentication, and request protection.',
+      'Do not put business logic inside your API Gateway. Limit it to routing, authentication, and rate limiting.',
     relevantArchitectures: ['microservices', 'serverless'],
   },
   {
     id: 'databases',
     name: 'Databases & Data Ownership',
     icon: 'database',
-    oneLiner: 'Where persistent state lives — and who is allowed to read or modify each table.',
+    oneLiner: 'Databases store persistent application state and define which service or module may read and write each table.',
     realWorldAnalogy:
-      'Shared whiteboards work fine for a 4-person startup, but 10 teams erasing each other’s columns causes chaos.',
+      'A shared whiteboard works for a 4-person team, but 10 teams erasing each other\'s columns breaks everyone\'s work.',
     howItWorks:
-      'In a Modular Monolith, modules share one database engine while keeping table ownership separate. In Microservices, each service owns its own private database so teams can change schemas without breaking neighbors.',
+      'In a Modular Monolith, modules share one database engine while keeping table ownership separate. In Microservices, each service owns a private database so teams can change schemas without breaking other services.',
     beginnerWatchOut:
-      'Letting two independent services read and write the exact same database tables creates a "distributed monolith" — all the operational pain of microservices with none of the independence.',
+      'Letting two services read and write the same database tables creates a distributed monolith. You pay the operational cost of microservices without independent deployments.',
     relevantArchitectures: ['modular-monolith', 'microservices', 'event-driven'],
   },
   {
     id: 'queues-brokers',
     name: 'Message Queues & Event Brokers',
     icon: 'layers',
-    oneLiner: 'A shock absorber that holds work or broadcasts facts so services do not block each other.',
+    oneLiner: 'Queues hold background work and event brokers broadcast facts so services do not block each other.',
     realWorldAnalogy:
-      'A restaurant ticket rail: waiters clip orders up quickly and the kitchen cooks them at a steady pace, even during the dinner rush.',
+      'A restaurant ticket rail lets waiters clip orders as they arrive while the kitchen cooks them at a steady pace during the dinner rush.',
     howItWorks:
-      'A queue (like SQS or BullMQ) buffers tasks for workers to process asynchronously. An event broker (like Kafka, RabbitMQ, or EventBridge) broadcasts events like "OrderPlaced" so multiple independent consumers can react simultaneously.',
+      'A queue such as SQS or BullMQ buffers tasks for workers to process asynchronously. An event broker such as Kafka, RabbitMQ, or EventBridge broadcasts events like "OrderPlaced" so multiple consumers can react on their own schedules.',
     beginnerWatchOut:
-      'Queues usually deliver messages "at least once" — meaning the same message can arrive twice! Consumers must be idempotent so retries never double-charge a user.',
+      'Queues deliver messages at least once, so the same message can arrive twice. Make every consumer idempotent so retries never charge a user twice.',
     relevantArchitectures: ['event-driven', 'serverless', 'microservices'],
   },
   {
     id: 'sync-vs-async',
-    name: 'Synchronous vs. Asynchronous',
+    name: 'Synchronous versus Asynchronous',
     icon: 'zap',
-    oneLiner: 'Deciding whether the caller needs an answer right now or just confirmation that work is queued.',
+    oneLiner: 'Choose synchronous calls when the caller needs a result now, and asynchronous work when confirmation of queuing is enough.',
     realWorldAnalogy:
-      'Checking if a seat is available is synchronous (you wait). Receiving your boarding pass email is asynchronous (it arrives seconds later).',
+      'Checking seat availability at the counter is synchronous because you wait for the answer. Receiving your boarding pass by email is asynchronous because it arrives seconds later.',
     howItWorks:
-      'Use synchronous calls when the user immediately needs the result (login, payment authorization). Use asynchronous workflows for side effects (emails, analytics, thumbnails, fraud checks) so failures in secondary features never break the main action.',
+      'Use synchronous calls for login and payment authorization when the user needs the result right away. Use asynchronous workflows for side effects such as emails, analytics, thumbnails, and fraud checks so secondary failures do not break the main action.',
     beginnerWatchOut:
-      'Asynchronous systems introduce "eventual consistency" — your UI should handle temporary states like "Processing..." rather than assuming instant completion.',
+      'Asynchronous systems introduce eventual consistency. Design your UI to show temporary states like "Processing" instead of assuming instant completion.',
     relevantArchitectures: ['event-driven', 'serverless', 'microservices', 'modular-monolith'],
   },
   {
     id: 'stateless-scaling',
     name: 'Statelessness & Scaling',
     icon: 'scale',
-    oneLiner: 'Growing by buying a bigger machine (vertical) or running more copies (horizontal).',
+    oneLiner: 'Backends scale vertically by running on a larger machine or horizontally by running more stateless copies.',
     realWorldAnalogy:
-      'Hiring a faster cashier is vertical scaling; opening 5 identical checkout lanes is horizontal scaling.',
+      'Hiring a faster cashier is vertical scaling. Opening 5 identical checkout lanes is horizontal scaling.',
     howItWorks:
-      'To run multiple copies of your backend behind a load balancer (or auto-scale serverless functions), your server code must be stateless — store sessions, files, and caches in external stores (Redis, S3, DB), never in server memory.',
+      'To run multiple backend instances behind a load balancer or auto-scale serverless functions, keep server code stateless. Store sessions, files, and caches in external services such as Redis, S3, and your DB rather than in server memory.',
     beginnerWatchOut:
-      'Saving uploaded files to local disk or storing login sessions in an in-memory JS Map works on localhost, then randomly fails as soon as you deploy 2 instances or a serverless function restarts.',
+      'Saving uploaded files to local disk or storing login sessions in an in-memory JS Map works on localhost. It fails once you deploy 2 instances or a serverless function restarts.',
     relevantArchitectures: ['serverless', 'microservices', 'modular-monolith'],
   },
   {
     id: 'caching',
     name: 'Caching (CDN & Redis Cache-Aside)',
     icon: 'cpu',
-    oneLiner: 'Storing frequent read results in fast memory or at the network edge so your database does less work.',
+    oneLiner: 'Caching stores frequent read results in fast memory or at the network edge so your database handles fewer queries.',
     realWorldAnalogy:
-      'Keeping the most popular menu items written on a chalkboard behind the register instead of walking to the storeroom every time someone asks.',
+      'A cafe writes popular menu prices on a chalkboard behind the register instead of walking to the back office each time a customer asks.',
     howItWorks:
-      'With the Cache-Aside pattern, your backend checks Redis first; on a cache miss, it queries the database, saves the result in Redis with a TTL (expiration time), and returns it. CDNs and browsers honor HTTP caching headers (`Cache-Control`, `ETag`, `stale-while-revalidate`) to serve public GET responses geographically close to users.',
+      'With the Cache-Aside pattern, your backend checks Redis first. On a cache miss, it queries the database, saves the result in Redis with a TTL expiration, and returns the value. CDNs and browsers use HTTP caching headers such as `Cache-Control`, `ETag`, and `stale-while-revalidate` to serve public GET responses closer to users.',
     beginnerWatchOut:
-      'Watch for Cache Stampedes (a popular key expires and 500 requests hit the DB at once — add small random TTL jitter), stale data after writes, and NEVER cache private user data in a shared public CDN key!',
+      'A Cache Stampede happens when a hot key expires and 500 requests hit the DB at once, so add random TTL jitter. Delete stale keys after writes, and never store private user data under a shared public CDN key.',
     relevantArchitectures: ['modular-monolith', 'microservices', 'serverless'],
     howToImplement: [
       {
@@ -151,9 +151,9 @@ LIMIT 51; -- request 50 + 1 to check if another page exists`,
         summary:
           'Keep Redis accurate after updates by deleting the affected cache key right after the database commit succeeds.',
         steps: [
-          'Write to your primary database first — never update Redis before the SQL transaction commits.',
-          'Immediately `DEL` (invalidate) the affected key after commit so the next read repopulates fresh data cleanly (deleting avoids race conditions better than overwriting Redis).',
-          'Always keep a reasonable fallback TTL (e.g., 5 minutes) so even if a delete fails during a network blip, stale data self-heals automatically.',
+          'Write to your primary database first. Never update Redis before the SQL transaction commits.',
+          'Run `DEL` on the affected key after commit so the next read loads fresh data. Deleting avoids write races that occur when two writers overwrite Redis out of order.',
+          'Keep a fallback TTL, for example 5 minutes, so stale data expires even if a delete fails during a network blip.',
         ],
         code: {
           filename: 'src/modules/catalog/updatePrice.ts',
@@ -168,11 +168,11 @@ LIMIT 51; -- request 50 + 1 to check if another page exists`,
         id: 'cache-cdn-headers',
         label: 'Safe CDN Headers',
         summary:
-          'Explicitly label authenticated responses as `private, no-store` so a CDN edge node never serves User A’s invoice to User B.',
+          'Mark authenticated responses as `private, no-store` so a CDN edge node never serves User A\'s invoice to User B.',
         steps: [
           'Set `Cache-Control: private, no-store` by default on any route that reads `Authorization` headers or session cookies.',
-          'Only enable `public, s-maxage=...` on truly anonymous/shared endpoints (e.g., public catalog pages, blog posts, static assets).',
-          'Add `stale-while-revalidate=30` on public GETs so the CDN serves fast cached content while refreshing quietly in the background.',
+          'Enable `public, s-maxage=...` only on anonymous shared endpoints such as public catalog pages, blog posts, and static assets.',
+          'Add `stale-while-revalidate=30` on public GET routes so the CDN serves cached content while refreshing in the background.',
         ],
         code: {
           filename: 'src/middleware/cacheHeaders.ts',
@@ -187,11 +187,11 @@ res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=60, stale-while-rev
         id: 'cache-stampede-singleflight',
         label: 'Hot-Key Stampede Guard',
         summary:
-          'TTL jitter spreads out *many* keys expiring together, while request coalescing (singleflight) stops 500 requests from rebuilding the *same* hot key at once.',
+          'TTL jitter spreads out many keys expiring together. Singleflight request coalescing stops 500 requests from rebuilding the same hot key at once.',
         steps: [
-          'For an in-process Node server, store the in-flight DB promise in a `Map<key, Promise>` so 50 concurrent misses await the exact same single SQL query.',
-          'Across multiple server replicas, acquire a short Redis mutex (`SET lock:key 1 NX PX 3000`) or use `stale-while-revalidate` so only 1 replica queries Postgres.',
-          'Pair with random TTL jitter (`300 + Math.random() * 30`) so bulk-loaded keys expire smoothly over time.',
+          'In a single Node process, store the in-flight DB promise in a `Map<key, Promise>` so 50 concurrent misses await one SQL query.',
+          'Across multiple server replicas, acquire a short Redis mutex with `SET lock:key 1 NX PX 3000` or use `stale-while-revalidate` so only 1 replica queries Postgres.',
+          'Add random TTL jitter with `300 + Math.random() * 30` so bulk-loaded keys expire at staggered times.',
         ],
         code: {
           filename: 'src/shared/singleflightCache.ts',
@@ -218,24 +218,24 @@ export async function getOrLoad<T>(key: string, loader: () => Promise<T>): Promi
     id: 'rate-limiting-backpressure',
     name: 'Rate Limiting & Backpressure',
     icon: 'gauge',
-    oneLiner: 'Protecting backends from traffic floods and stopping fast producers from overwhelming slow consumers.',
+    oneLiner: 'Rate limiting protects backends from traffic floods, and backpressure stops fast producers from overwhelming slow consumers.',
     realWorldAnalogy:
-      'A bouncer letting people into a club at a steady pace (rate limiting) and pausing entry when the room is full (backpressure).',
+      'A bouncer lets guests into a club at a steady pace for rate limiting and pauses entry when the room reaches capacity for backpressure.',
     howItWorks:
-      'Rate limiters cap requests per user/IP (e.g., 100 req/min via a token bucket) to block scrapers, accidental infinite loops, and noisy neighbors. Backpressure ensures that when workers fall behind, upstream queues bound their size, slow intake, or shed non-critical load instead of running out of memory.',
+      'Rate limiters cap requests per user or IP, for example 100 requests per minute with a token bucket, to block scrapers, accidental retry loops, and noisy neighbors. When workers fall behind, backpressure bounds queue depth, slows intake, or drops low-priority load before servers run out of memory.',
     beginnerWatchOut:
-      'A queue absorbs temporary spikes, NOT permanent overload! If producers push 500 jobs/sec forever while workers only process 100/sec, the queue grows unbounded until delays hit hours or brokers crash.',
+      'A queue absorbs temporary spikes, not permanent overload. If producers push 500 jobs per second while workers process 100 jobs per second, the queue grows until delays reach hours or the broker crashes.',
     relevantArchitectures: ['serverless', 'microservices', 'event-driven', 'modular-monolith'],
     howToImplement: [
       {
         id: 'rl-backpressure-shedding',
         label: 'Bounded Queue & Load Shedding',
         summary:
-          'Cap queue depth before enqueuing so sustained overload degrades gracefully with HTTP 503 instead of crashing your broker.',
+          'Cap queue depth before enqueuing so sustained overload returns HTTP 503 instead of crashing your broker.',
         steps: [
-          'For sustained overload (inflow > outflow), autoscale worker replicas first or batch work more efficiently.',
-          'Set a hard max queue depth (e.g., 5,000 waiting jobs) and reject low-priority requests fast with `503 Service Unavailable` + `Retry-After`.',
-          'Alert when queue age/depth climbs for >5 minutes so you spot permanent capacity shortages early.',
+          'For sustained overload where inflow exceeds outflow, autoscale worker replicas first or batch work more efficiently.',
+          'Set a maximum queue depth, for example 5,000 waiting jobs, and reject low-priority requests with `503 Service Unavailable` and a `Retry-After` header.',
+          'Alert when queue age or depth rises for more than 5 minutes so you spot permanent capacity shortages early.',
         ],
         code: {
           filename: 'src/routes/enqueueExport.ts',
@@ -252,11 +252,11 @@ return res.status(202).json({ status: 'queued' });`,
         id: 'rl-outbound-429',
         label: 'Outbound 429 Throttling',
         summary:
-          'When workers call rate-limited external APIs (Stripe, HubSpot, OpenAI), throttle concurrency and respect `Retry-After` so valid jobs do not burn through retries.',
+          'When workers call rate-limited external APIs such as Stripe, HubSpot, or OpenAI, throttle concurrency and honor `Retry-After` so valid jobs do not exhaust retries.',
         steps: [
-          'Configure a strict concurrency / rate limiter on the worker queue matching the vendor’s RPM quota (e.g., BullMQ `limiter: { max: 50, duration: 1000 }` or SQS reserved concurrency).',
-          'Check for HTTP `429 Too Many Requests` explicitly and read the `Retry-After` header (in seconds) instead of throwing a normal fatal error.',
-          'Re-schedule the job with the requested delay + small random jitter without counting it as a poison-pill failure.',
+          'Configure a concurrency or rate limiter on the worker queue to match the vendor RPM quota, for example BullMQ `limiter: { max: 50, duration: 1000 }` or SQS reserved concurrency.',
+          'Check for HTTP `429 Too Many Requests` and read the `Retry-After` header in seconds instead of throwing a fatal error.',
+          'Reschedule the job with the requested delay plus random jitter without counting the throttle as a poison-pill failure.',
         ],
         code: {
           filename: 'src/workers/callExternalApi.ts',
@@ -277,24 +277,24 @@ if (resp.status === 429) {
     id: 'observability',
     name: 'Observability, Health Checks & Graceful Shutdown',
     icon: 'activity',
-    oneLiner: 'Seeing what your backend is doing in production — and shutting down safely without dropping live requests.',
+    oneLiner: 'Observability shows what your backend is doing in production, and graceful shutdown stops instances without dropping live requests.',
     realWorldAnalogy:
-      'An airplane cockpit combines black-box logs, live speed/altitude gauges, and flight-path radar so pilots spot trouble before an engine stalls.',
+      'An airplane cockpit combines black-box logs, speed and altitude gauges, and flight-path radar so pilots spot problems before an engine stalls.',
     howItWorks:
-      'Production observability rests on 3 pillars: Structured JSON Logs (searchable events with a correlationId), Metrics (request rate, error rate, and p50/p95/p99 latency), and Distributed Traces (following one request across services). Expose separate Liveness ("is the process alive?") and Readiness ("can it take traffic?") health checks, and listen for SIGTERM to drain in-flight HTTP requests and queue jobs before exiting.',
+      'Production observability combines three signals: structured JSON logs with a `correlationId`, distributed traces across services, and metrics covering request rate, error rate, and p50, p95, and p99 latency. Expose a Liveness check to confirm the process responds and a Readiness check to confirm it can accept traffic. Handle `SIGTERM` to finish in-flight HTTP requests and queue jobs before exiting.',
     beginnerWatchOut:
-      'Never rely on average latency! An "80ms average" can hide a miserable p99 of 4.2 seconds for your slowest 1% of users. And killing containers abruptly on deploy drops active payments and half-finished queue jobs.',
+      'Do not rely on average latency alone. An 80 millisecond average can hide a p99 latency of 4.2 seconds for your slowest 1% of users. Killing containers abruptly during a deploy also drops active payments and half-finished queue jobs.',
     relevantArchitectures: ['modular-monolith', 'microservices', 'serverless', 'event-driven'],
     howToImplement: [
       {
         id: 'obs-health-shutdown',
         label: 'Health Checks & SIGTERM Drain',
         summary:
-          'Expose separate `/healthz` and `/readyz` routes and drain in-flight HTTP requests & DB pools cleanly on `SIGTERM`.',
+          'Expose separate `/healthz` and `/readyz` routes, then drain in-flight HTTP requests and DB pools on `SIGTERM`.',
         steps: [
-          '`/healthz` (Liveness) checks only that the event loop responds — never query Postgres inside Liveness, or a brief DB blip will restart every container in a death loop.',
-          '`/readyz` (Readiness) returns `503` while shutting down or if the DB ping fails, telling the load balancer to stop sending new traffic immediately.',
-          'On `SIGTERM`, mark `isShuttingDown = true`, wait briefly for the load balancer to drain, call `server.close()`, close worker & DB pools, and exit `0`.',
+          'Make `/healthz` check only that the event loop responds. Never query Postgres inside a Liveness check, or a brief DB blip will restart every container in a loop.',
+          'Make `/readyz` return `503` during shutdown or when the DB ping fails so the load balancer stops routing new traffic.',
+          'On `SIGTERM`, set `isShuttingDown = true`, wait briefly for the load balancer to drain, call `server.close()`, close worker and DB pools, and exit with code `0`.',
         ],
         code: {
           filename: 'src/serverLifecycle.ts',
@@ -320,10 +320,10 @@ process.on('SIGTERM', async () => {
         id: 'obs-correlation-id',
         label: 'Propagate x-request-id',
         summary:
-          'Generate or forward one `x-request-id` across every log line and downstream HTTP/event call so you can trace a request end-to-end.',
+          'Generate or forward one `x-request-id` across every log line and downstream HTTP or event call so you can trace a request end to end.',
         steps: [
-          'In entry middleware, read `req.headers["x-request-id"]` or create a fresh `crypto.randomUUID()`.',
-          'Store it in `AsyncLocalStorage` (or attach to `req.log`) so every structured JSON log line automatically includes `requestId` and `durationMs`.',
+          'In entry middleware, read `req.headers["x-request-id"]` or create a new `crypto.randomUUID()`.',
+          'Store the identifier in `AsyncLocalStorage` or attach it to `req.log` so every structured JSON log line includes `requestId` and `durationMs`.',
           'Pass `headers: { "x-request-id": requestId }` on every outbound `fetch` and include `correlationId` in every emitted event envelope.',
         ],
         code: {
@@ -349,24 +349,24 @@ export function requestIdMiddleware(req, res, next) {
     id: 'security-auth',
     name: 'Auth, Trust Boundaries & Webhook Security',
     icon: 'lock',
-    oneLiner: 'How user identity, internal service calls, secrets, and external webhooks stay trustworthy across architectures.',
+    oneLiner: 'Auth and trust boundaries verify user identity, internal service calls, secrets, and external webhooks.',
     realWorldAnalogy:
-      'A concert checks your ticket at the front gate (edge auth), gives staff backstage badges for restricted rooms (service auth), and verifies sealed VIP deliveries (webhook signatures).',
+      'A concert venue checks tickets at the front gate for edge auth, issues staff badges for restricted rooms for service auth, and inspects sealed VIP deliveries for webhook signatures.',
     howItWorks:
-      'Separate Authentication ("who are you?") from Authorization ("can you touch this record?"). Monoliths often use server-side sessions (easy instant logout via Redis/DB), while Microservices and Serverless favor short-lived signed JWTs verified at the API Gateway paired with RBAC/ABAC permission checks on every resource query. Verify internal callers with mTLS or service tokens, load keys from a Secrets Manager (never Git), and verify external webhooks via HMAC signatures + timestamp replay checks.',
+      'Separate authentication, which verifies who the caller is, from authorization, which checks whether the caller may access a record. Monoliths often use server-side sessions stored in Redis or a DB for instant logout. Microservices and Serverless systems often use short-lived signed JWTs verified at the API Gateway, paired with RBAC or ABAC permission checks on every resource query. Authenticate internal callers with mTLS or service tokens, and load keys from a secrets manager instead of Git. Validate external webhooks with HMAC signatures and timestamp checks.',
     beginnerWatchOut:
-      'Checking only "is the user logged in?" without verifying resource ownership causes IDOR vulnerabilities (User A reading User B’s invoice by changing `/invoices/42` to `/invoices/43`). On public webhooks, skipping HMAC verification lets anyone forge payment events.',
+      'Checking only whether a user is logged in without verifying resource ownership creates IDOR vulnerabilities. User A can then read User B\'s invoice by changing `/invoices/42` to `/invoices/43`. Skipping HMAC verification on public webhooks lets anyone forge payment events.',
     relevantArchitectures: ['modular-monolith', 'microservices', 'serverless', 'event-driven'],
     howToImplement: [
       {
         id: 'sec-webhook-hmac',
         label: 'Webhook HMAC & Replay Check',
         summary:
-          'Verify incoming Stripe/GitHub webhooks using the exact raw request bytes, a timing-safe comparison, and a 5-minute timestamp window.',
+          'Verify incoming Stripe or GitHub webhooks using the raw request bytes, a timing-safe comparison, and a 5-minute timestamp window.',
         steps: [
-          'Capture the **raw request buffer** before any JSON body parser runs (re-stringifying parsed JSON can change whitespace/key order and break signatures).',
+          'Capture the raw request buffer before any JSON body parser runs. Re-stringifying parsed JSON can change whitespace or key order and break the signature.',
           'Reject requests whose signed timestamp header is older than 5 minutes to block captured replay attacks.',
-          'Compute `HMAC-SHA256` with your webhook secret and compare using `crypto.timingSafeEqual` (never `===`).',
+          'Compute `HMAC-SHA256` with your webhook secret and compare signatures with `crypto.timingSafeEqual` instead of `===`.',
         ],
         code: {
           filename: 'src/shared/verifyWebhook.ts',
@@ -388,17 +388,17 @@ export function verifyWebhook(rawBody: Buffer, sigHex: string, timestampSec: num
 }`,
         },
         watchOut:
-          'Always verify the signature BEFORE parsing JSON or enqueueing the job — and still deduplicate by webhook event ID because providers retry valid deliveries.',
+          'Verify the signature before parsing JSON or enqueuing the job. Deduplicate by webhook event ID because providers retry valid deliveries.',
       },
       {
         id: 'sec-jwt-revocation',
         label: 'Instant JWT Revocation',
         summary:
-          'Stateless JWTs cannot be "deleted" until they expire — combine short access TTLs with a lightweight revocation check for instant logout/offboarding.',
+          'Stateless JWTs remain valid until they expire. Pair short access TTLs with a lightweight revocation check for instant logout or offboarding.',
         steps: [
-          'Issue short-lived access JWTs (5–15 minutes) paired with revocable refresh tokens stored in Postgres or Redis.',
-          'When an admin revokes a terminated employee or a user clicks "Log out all devices," delete their refresh tokens AND set a tiny Redis key `revoked:user:{id}` (with TTL = access token lifetime).',
-          'Check that fast Redis key (or a `tokenVersion` integer) at the API Gateway or on sensitive endpoints so access stops immediately.',
+          'Issue short-lived access JWTs that expire in 5 to 15 minutes, paired with revocable refresh tokens stored in Postgres or Redis.',
+          'When an admin revokes a terminated employee or a user logs out of all devices, delete their refresh tokens and set a Redis key `revoked:user:{id}` whose TTL matches the access token lifetime.',
+          'Check that Redis key or a `tokenVersion` integer at the API Gateway or on sensitive endpoints so revoked tokens stop working right away.',
         ],
         code: {
           filename: 'src/auth/verifyAccess.ts',
@@ -416,50 +416,50 @@ if (revokedBefore && payload.iat < Number(revokedBefore)) {
     id: 'zero-downtime-migrations',
     name: 'Zero-Downtime Database Migrations',
     icon: 'git-branch',
-    oneLiner: 'Evolving live database schemas safely while old and new backend instances run side-by-side.',
+    oneLiner: 'Zero-downtime migrations change live database schemas while old and new backend instances run side by side.',
     realWorldAnalogy:
-      'Building a new bridge lane next to the old one, routing cars over gradually, and demolishing the old lane only after zero cars use it.',
+      'Engineers build a new bridge lane next to the old one, move traffic over, and demolish the old lane only after zero cars use it.',
     howItWorks:
-      'Use the Expand-and-Contract pattern across rolling deploys: (1) Expand — add the new nullable column or table first; (2) Dual-write & backfill existing rows while old code still works; (3) Switch reads to the new column in the next deploy; (4) Contract — drop the obsolete column only after every old server instance is gone.',
+      'Use the Expand-and-Contract pattern across rolling deploys. First, expand the schema by adding the new nullable column or table. Second, dual-write new changes and backfill existing rows while old code still runs. Third, switch reads to the new column in the next deploy. Fourth, drop the obsolete column only after every old server instance has stopped.',
     beginnerWatchOut:
-      'Renaming or dropping a live column in a single deployment immediately breaks every still-running server container before the rollout finishes, causing instant 500 errors.',
+      'Renaming or dropping a live column in one deployment breaks every running server container before the rollout finishes and triggers 500 errors.',
     relevantArchitectures: ['modular-monolith', 'microservices', 'serverless'],
   },
   {
     id: 'testing-strategies',
     name: 'Testing Strategies by Architecture',
     icon: 'flask-conical',
-    oneLiner: 'How testing shifts from fast in-process suites to contract tests and failure drills as systems become distributed.',
+    oneLiner: 'Testing shifts from fast in-process suites to contract tests and failure drills as systems become distributed.',
     realWorldAnalogy:
-      'Testing a bicycle takes one ride down the block; testing an airline means inspecting each engine separately AND verifying the cockpit instruments agree on the exact same signals.',
+      'Testing a bicycle takes one ride down the block. Testing an airliner requires inspecting each engine on its own and verifying that the cockpit instruments agree on every signal.',
     howItWorks:
-      'In a Modular Monolith, fast in-process integration tests against a real local Postgres/SQLite container verify whole workflows in seconds. In Microservices and Event-Driven systems, spinning up 15 services locally is slow and flaky — teams rely on Consumer-Driven Contract Tests (OpenAPI / Pact / JSON Schema) to guarantee producer and consumer payloads match, paired with focused unit tests on pure domain logic.',
+      'In a Modular Monolith, in-process integration tests against a local Postgres or SQLite container verify complete workflows in seconds. In Microservices and Event-Driven systems, running 15 services locally is slow and flaky. Teams instead use Consumer-Driven Contract Tests with OpenAPI, Pact, or JSON Schema to verify producer and consumer payloads alongside unit tests for domain logic.',
     beginnerWatchOut:
-      'Mocking every network call and database query makes tests pass with 100% green checkmarks while hiding real JSON serialization bugs, broken SQL queries, missing timeouts, and duplicate-message crashes!',
+      'Mocking every network call and database query produces passing test suites that hide JSON serialization bugs, broken SQL queries, missing timeouts, and duplicate-message crashes.',
     relevantArchitectures: ['modular-monolith', 'microservices', 'serverless', 'event-driven'],
   },
   {
     id: 'concurrency-locking',
     name: 'Concurrency Control & Race Conditions',
     icon: 'key-round',
-    oneLiner: 'Stopping two simultaneous users from booking the last seat or double-spending the same balance.',
+    oneLiner: 'Concurrency control stops two users at the same time from booking the last seat or spending the same balance twice.',
     realWorldAnalogy:
-      'Two travel agents reading "1 seat left" on a whiteboard at the same time and both selling it — unless the booking desk locks the row or checks the version number before writing.',
+      'Two travel agents see "1 seat left" on a whiteboard at the same time and both sell it unless the booking desk locks the row or checks a version number before writing.',
     howItWorks:
-      'Idempotency stops retries of the SAME request, but Concurrency Control handles TWO DIFFERENT users colliding on the same record. Prefer atomic conditional SQL updates (`UPDATE stock SET qty = qty - 1 WHERE id = $1 AND qty >= 1`), Optimistic Locking (include `WHERE version = $expected` and retry on conflict), or Pessimistic Locking (`SELECT ... FOR UPDATE`) for short high-contention rows.',
+      'Idempotency stops retries of the same request, while concurrency control handles two different users updating the same record. Start with atomic conditional SQL updates such as `UPDATE stock SET qty = qty - 1 WHERE id = $1 AND qty >= 1`. Use Optimistic Locking with `WHERE version = $expected` and retries for multi-field edits, or Pessimistic Locking with `SELECT ... FOR UPDATE` on short high-contention rows.',
     beginnerWatchOut:
-      'Reading a balance in JavaScript (`if (balance >= 50)`), doing work, and then writing `balance - 50` is a classic read-modify-write race condition! And avoid Redis distributed locks unless you truly need cross-system coordination — clock drift and GC pauses can let two workers hold the "lock" simultaneously.',
+      'Reading a balance in JavaScript with `if (balance >= 50)`, doing work, and writing `balance - 50` creates a read-modify-write race condition. Avoid Redis distributed locks unless you need cross-system coordination, because clock drift and GC pauses can let two workers hold the lock at the same time.',
     relevantArchitectures: ['modular-monolith', 'microservices', 'serverless'],
     howToImplement: [
       {
         id: 'conc-optimistic-locking',
         label: 'Optimistic Locking Retry / 409',
         summary:
-          'For multi-field edits, guard your SQL `UPDATE` with `WHERE version = $expected` and handle 0 updated rows explicitly.',
+          'For multi-field edits, guard your SQL `UPDATE` with `WHERE version = $expected` and handle zero updated rows.',
         steps: [
-          'Add an integer `version` column (default `1`) to mutable records.',
-          'Include `AND version = $expectedVersion` in your `UPDATE` and increment `version = version + 1`.',
-          'If `rowCount === 0`, another writer beat you — either return `409 Conflict` so the UI refreshes, or automatically re-read & retry up to 3 times.',
+          'Add an integer `version` column with default `1` to mutable records.',
+          'Include `AND version = $expectedVersion` in your `UPDATE` and set `version = version + 1`.',
+          'If `rowCount === 0`, another writer updated the row first. Return `409 Conflict` so the UI refreshes, or re-read and retry up to 3 times.',
         ],
         code: {
           filename: 'src/repos/updateInvoice.ts',
@@ -479,11 +479,11 @@ if (!updated) {
         id: 'conc-fencing-tokens',
         label: 'Fencing Tokens (Distributed Locks)',
         summary:
-          'When you truly need a cross-system distributed lock, pair it with a monotonically increasing fencing token checked by storage.',
+          'When you need a cross-system distributed lock, pair it with a monotonically increasing fencing token checked by storage.',
         steps: [
-          'Prefer a single database row lock or unique constraint first — most apps never need Redis locks.',
-          'If a lock service (e.g., etcd / Postgres lease table) grants Worker A a lock, it also returns an ever-increasing number (`fencingToken = 33`).',
-          'Pass `fencingToken` on every downstream write (`WHERE last_token < $token`); if Worker A pauses for GC and Worker B acquires token `34`, Worker A’s stale write `33` is safely rejected!',
+          'Use a single database row lock or unique constraint first, because most apps do not need Redis locks.',
+          'When a lock service such as etcd or a Postgres lease table grants Worker A a lock, have it return an increasing number such as `fencingToken = 33`.',
+          'Pass `fencingToken` on every downstream write with `WHERE last_token < $token`. If Worker A pauses for GC and Worker B gets token `34`, storage rejects Worker A\'s stale write with token `33`.',
         ],
         code: {
           filename: 'src/workers/fencedWrite.sql',
@@ -499,24 +499,24 @@ WHERE id = $3 AND last_fencing_token < $2;`,
     id: 'realtime-push',
     name: 'Real-Time Delivery: Polling, SSE & WebSockets',
     icon: 'radio',
-    oneLiner: 'How clients get updates after a `202 Accepted` response — or stream live maps, chat, and AI tokens.',
+    oneLiner: 'Real-time delivery sends clients updates after a `202 Accepted` response or streams live maps, chat messages, and AI tokens.',
     realWorldAnalogy:
-      'Short polling is repeatedly asking "is dinner ready?"; SSE is a one-way kitchen pager that buzzes you when ready; WebSockets is an open two-way phone call.',
+      'Short polling is asking whether dinner is ready every few seconds. SSE is a one-way kitchen pager that buzzes when food is ready, and WebSockets is an open two-way phone call.',
     howItWorks:
-      'Match complexity to your update frequency: Short Polling (simple `GET /jobs/:id` every 2s) works great for PDF exports; Server-Sent Events (SSE) streams one-way server updates over plain HTTP (ideal for LLM token streaming & live notifications); WebSockets enable full two-way low-latency traffic (chat, live collaboration); Webhooks push server-to-server events to external partners.',
+      'Match the transport to your update pattern. Short polling calls `GET /jobs/:id` every 2 seconds and fits tasks like PDF exports. Server-Sent Events, or SSE, stream one-way updates over HTTP for LLM token streaming and live notifications. WebSockets provide two-way low-latency connections for chat and live collaboration, and webhooks push server-to-server events to external partners.',
     beginnerWatchOut:
-      'Persistent WebSocket connections are stateful! When you scale to 4 backend servers, User A on Server 1 cannot message User B on Server 2 unless servers broadcast via Redis Pub/Sub or a broker — and standard stateless Serverless functions cannot hold long-lived WebSockets directly without a managed gateway.',
+      'Persistent WebSocket connections are stateful. When you run 4 backend servers, User A on Server 1 cannot message User B on Server 2 unless servers broadcast through Redis Pub/Sub or an event broker. Stateless serverless functions also cannot hold long-lived WebSockets without a managed gateway.',
     relevantArchitectures: ['modular-monolith', 'microservices', 'serverless', 'event-driven'],
     howToImplement: [
       {
         id: 'rt-ws-drain-jitter',
         label: 'Graceful WS Drain & Jittered Reconnect',
         summary:
-          'Prevent massive reconnect storms during deploys by closing sockets in staggered batches on the server and reconnecting with jittered backoff on the client.',
+          'Avoid reconnect storms during deploys by closing sockets in staggered batches on the server and reconnecting with jittered backoff on the client.',
         steps: [
-          'Server-side on `SIGTERM`: stop accepting new WebSockets, then close existing sockets in small staggered batches over 15–30 seconds with close code `1012` (Service Restart).',
-          'Client-side on `onclose`: never reconnect immediately in a tight loop — compute `Math.min(30_000, 500 * 2 ** attempt)` plus random jitter.',
-          'Reset `attempt = 0` once the connection stays healthy for a few seconds, and fetch missed messages since `lastEventId`.',
+          'On `SIGTERM`, stop accepting new WebSockets and close existing sockets in staggered batches over 15 to 30 seconds with close code `1012` for Service Restart.',
+          'On `onclose`, do not reconnect in a tight loop. Compute `Math.min(30_000, 500 * 2 ** attempt)` and add random jitter.',
+          'Reset `attempt` to `0` once the connection stays open for a few seconds, then fetch missed messages since `lastEventId`.',
         ],
         code: {
           filename: 'src/client/reconnectSocket.ts',
@@ -534,24 +534,24 @@ WHERE id = $3 AND last_fencing_token < $2;`,
     id: 'db-choice-scaling',
     name: 'Choosing & Scaling Databases (SQL, NoSQL & Lag)',
     icon: 'hard-drive',
-    oneLiner: 'Why databases bottleneck before app servers — and how to pick and scale storage without premature sharding.',
+    oneLiner: 'Databases bottleneck before app servers, so pick the right storage engine and scale in stages before sharding.',
     realWorldAnalogy:
-      'A well-organized filing cabinet (Postgres) handles almost any office until you need a specialized index desk (Search), a high-speed ticker tape (Time-Series), or separate branch offices (Sharding).',
+      'A well-organized filing cabinet like Postgres handles most offices until you need a dedicated index desk for search, a ticker tape for time-series data, or separate branch offices for sharding.',
     howItWorks:
-      'Start with relational SQL (PostgreSQL) for strong ACID consistency and flexible queries; adopt specialized stores (Polyglot Persistence: Redis for KV/cache, OpenSearch for full-text search, DynamoDB/Cassandra for massive predictable key lookups) only when access patterns demand it. Scale in order: fix indexes & N+1 queries → scale vertically + add caching → add Read Replicas → partition large tables → shard only as a last resort.',
+      'Start with relational SQL such as PostgreSQL for ACID consistency and flexible queries. Add specialized stores such as Redis for KV caching, OpenSearch for full-text search, or DynamoDB and Cassandra for high-volume key lookups only when access patterns require them. Scale in order by fixing indexes and N+1 queries first, scaling vertically and adding caching second, adding Read Replicas third, partitioning large tables fourth, and sharding last.',
     beginnerWatchOut:
-      'Read Replicas lag behind the primary by milliseconds to seconds! If a user saves their profile and immediately reloads from a replica, they may see stale data ("read-your-own-writes" bug) unless post-write reads route to the primary. Under CAP trade-offs during a network split, distributed stores must choose between strict consistency and accepting writes.',
+      'Read Replicas lag behind the primary by milliseconds to seconds. If a user saves a profile and reloads from a replica right away, they may see stale data unless post-write reads route to the primary. Under CAP trade-offs during a network split, distributed stores must choose between consistency and accepting writes.',
     relevantArchitectures: ['modular-monolith', 'microservices', 'serverless', 'event-driven'],
     howToImplement: [
       {
         id: 'db-read-your-writes',
         label: 'Read-Your-Own-Writes Routing',
         summary:
-          'Avoid stale post-write reads without sending 100% of traffic to your primary database.',
+          'Prevent stale post-write reads without routing 100% of read traffic to your primary database.',
         steps: [
-          'Easiest win: return the updated record directly in the `POST`/`PATCH` response so the frontend updates state without an immediate `GET`.',
-          'Route user-critical flows (checkout, settings, RBAC permissions) strictly to the primary, and send only analytics, search, and public feeds to Read Replicas.',
-          'If a user redirects right after a write, set a tiny 5-second `read_primary_until` cookie/timestamp so only that user’s next few `GET` requests hit the primary.',
+          'Return the updated record directly in the `POST` or `PATCH` response so the frontend updates state without an extra `GET` request.',
+          'Route user-critical flows such as checkout, settings, and RBAC permissions to the primary, and send analytics, search, and public feeds to Read Replicas.',
+          'If the app redirects right after a write, set a 5-second `read_primary_until` cookie or timestamp so that user\'s next `GET` requests hit the primary.',
         ],
         code: {
           filename: 'src/shared/dbRouter.ts',
@@ -566,11 +566,11 @@ WHERE id = $3 AND last_fencing_token < $2;`,
         id: 'db-cap-guide',
         label: 'Practical CAP Trade-Off Guide',
         summary:
-          'When a network partition splits two database nodes, pick CP (reject stale writes) or AP (stay writable, reconcile later) per business feature.',
+          'When a network partition splits two database nodes, pick CP to reject stale writes or AP to stay writable and reconcile later.',
         steps: [
-          'Choose **CP (Consistency over Availability)** for money, seat/inventory counts, and security permissions — better to show a temporary retry error than double-spend or grant revoked access.',
-          'Choose **AP (Availability over Consistency)** for social feeds, view counters, shopping carts, and read caches — brief staleness is harmless compared to downtime.',
-          'Most beginner apps start with a single primary Postgres (strong consistency) + Multi-AZ failover, avoiding multi-primary split-brain conflicts altogether.',
+          'Choose CP, which favors consistency over availability, for money, inventory counts, and security permissions. Showing a temporary retry error is safer than double-spending or granting revoked access.',
+          'Choose AP, which favors availability over consistency, for social feeds, view counters, shopping carts, and read caches where brief staleness is acceptable.',
+          'Start most applications with a single primary Postgres instance for strong consistency and Multi-AZ failover. That setup avoids multi-primary split-brain conflicts.',
         ],
       },
     ],
@@ -579,37 +579,37 @@ WHERE id = $3 AND last_fencing_token < $2;`,
     id: 'safe-deployments',
     name: 'Safe Deployments & Feature Flags',
     icon: 'rocket',
-    oneLiner: 'Releasing new code gradually with instant rollback — and separating code deployment from feature launch.',
+    oneLiner: 'Safe deployments release code gradually with fast rollback and separate code deployment from feature launch.',
     realWorldAnalogy:
-      'Opening a new restaurant menu to 5% of tables first (Canary) or keeping the old kitchen warm until the new kitchen proves steady (Blue-Green).',
+      'A restaurant tests a new menu on 5% of tables first in a Canary release, or keeps the old kitchen running until the new kitchen is ready in a Blue-Green deploy.',
     howItWorks:
-      'Rolling deploys replace containers a few at a time; Blue-Green deploys stand up a full new environment and flip load-balancer traffic instantly for fast rollback; Canary releases route 1% → 10% → 100% of live traffic while watching error/p99 metrics. Feature Flags decouple deployment (pushing safe dark code to production) from release (toggling a feature on for beta users without redeploying).',
+      'Rolling deploys replace containers a few at a time. Blue-Green deploys run a full new environment and switch load-balancer traffic at once for fast rollback. Canary releases shift live traffic from 1% to 10% and then to 100% while monitoring error rates and p99 latency. Feature Flags separate deployment from release. You push inactive code to production and turn the feature on for selected users without redeploying.',
     beginnerWatchOut:
-      'Remember that during Rolling and Canary deploys, old and new versions of your backend run simultaneously — so database schemas and internal JSON/event payloads must stay backward-compatible across at least two releases!',
+      'During Rolling and Canary deploys, old and new backend versions run at the same time. Keep database schemas and internal JSON or event payloads backward-compatible across at least two releases.',
     relevantArchitectures: ['modular-monolith', 'microservices', 'serverless', 'event-driven'],
   },
   {
     id: 'multi-tenancy',
     name: 'Multi-Tenancy & Tenant Isolation (B2B SaaS)',
     icon: 'building',
-    oneLiner: 'Safely serving hundreds of customer organizations on shared infrastructure without cross-tenant leaks or noisy neighbors.',
+    oneLiner: 'Multi-tenancy serves multiple customer organizations on shared infrastructure while preventing cross-tenant leaks and noisy neighbors.',
     realWorldAnalogy:
-      'Apartments in one building (shared DB + `tenant_id`), separate wings with locked doors (schema-per-tenant), or standalone houses for VIPs (database-per-tenant).',
+      'Shared databases with a `tenant_id` column are apartments in one building. Schema-per-tenant setups are locked wings, and database-per-tenant setups are standalone houses for VIP customers.',
     howItWorks:
-      'Most SaaS apps start with a Shared Database + `tenant_id` column enforced by PostgreSQL Row-Level Security (RLS) so a forgotten `WHERE` clause cannot leak another company’s data. Regulated enterprise tiers can graduate to Schema-per-Tenant or dedicated Database-per-Tenant ("silo") isolation. Always scope rate limits, queue fairness, and Redis cache keys (`tenant:{id}:projects`) per tenant.',
+      'Most SaaS apps start with a shared database and a `tenant_id` column enforced by PostgreSQL Row-Level Security, or RLS, so a missing `WHERE` clause cannot leak another company\'s data. Regulated enterprise tiers can move to Schema-per-Tenant or dedicated Database-per-Tenant isolation. Scope rate limits, queue fairness, and Redis cache keys such as `tenant:{id}:projects` to each tenant.',
     beginnerWatchOut:
-      'One enterprise customer running a massive bulk import can starve every small customer on shared queues or DB pools ("noisy neighbor" problem). Apply per-tenant rate limits and move heavy exports to isolated workers.',
+      'One enterprise customer running a large bulk import can starve smaller customers on shared queues or DB pools. Apply per-tenant rate limits and route heavy exports to isolated workers.',
     relevantArchitectures: ['modular-monolith', 'microservices', 'serverless'],
     howToImplement: [
       {
         id: 'mt-postgres-rls-local',
         label: 'Postgres RLS + Pooler Safety (SET LOCAL)',
         summary:
-          'Enable Row-Level Security on tenant tables and always set tenant context with `SET LOCAL` inside a transaction so connection poolers never leak Tenant A into Tenant B.',
+          'Enable Row-Level Security on tenant tables and set tenant context with `SET LOCAL` inside a transaction so connection poolers never leak Tenant A into Tenant B.',
         steps: [
-          'Enable RLS and define a policy requiring `tenant_id = current_setting(\'app.tenant_id\', true)::uuid` on every multi-tenant table (use a non-superuser app DB role so RLS is enforced!).',
-          'Wrap every tenant-scoped query in a transaction and run `SET LOCAL` (transaction-scoped), NEVER plain `SET` (connection-scoped).',
-          'Why `SET LOCAL` matters: transaction-mode poolers (PgBouncer / RDS Proxy) hand the same physical connection to another tenant right after commit — `SET LOCAL` resets automatically at commit/rollback.',
+          'Enable RLS and add a policy requiring `tenant_id = current_setting(\'app.tenant_id\', true)::uuid` on every multi-tenant table. Connect with a non-superuser app DB role so PostgreSQL enforces RLS.',
+          'Wrap every tenant-scoped query in a transaction and run transaction-scoped `SET LOCAL` instead of connection-scoped `SET`.',
+          'Transaction-mode poolers such as PgBouncer and RDS Proxy reuse the same physical connection for another tenant right after commit, and `SET LOCAL` resets when the transaction commits or rolls back.',
         ],
         code: {
           filename: 'src/shared/withTenant.ts',
@@ -627,17 +627,17 @@ export async function withTenant<T>(tenantId: string, fn: (tx: DbClient) => Prom
 }`,
         },
         watchOut:
-          'PostgreSQL superusers and table owners bypass RLS by default unless you run `ALTER TABLE ... FORCE ROW LEVEL SECURITY` and connect with a restricted application DB role.',
+          'PostgreSQL superusers and table owners bypass RLS by default. Run `ALTER TABLE ... FORCE ROW LEVEL SECURITY` and connect with a restricted application DB role.',
       },
       {
         id: 'mt-queue-fairness',
         label: 'Multi-Tenant Queue Fairness',
         summary:
-          'Prevent one enterprise tenant uploading 100,000 jobs from stalling every smaller customer waiting in the same FIFO queue.',
+          'Stop one enterprise tenant uploading 100,000 jobs from stalling smaller customers waiting in the same FIFO queue.',
         steps: [
-          'Split queues by workload class: fast interactive jobs (`emails`, `webhooks`) never share a queue with heavy batch jobs (`bulk-imports`, `csv-exports`).',
-          'Use fair/group-based scheduling (e.g., BullMQ Pro Groups, SQS Fair Queues, or capping max active jobs per `tenantId` in Redis) so workers round-robin across tenants.',
-          'Set per-tenant rate limits at intake so noisy tenants queue politely at their own tier limit.',
+          'Split queues by workload class so fast interactive jobs such as `emails` and `webhooks` never share a queue with heavy batch jobs such as `bulk-imports` and `csv-exports`.',
+          'Use fair or group-based scheduling, for example BullMQ Pro Groups, SQS Fair Queues, or a Redis cap on active jobs per `tenantId`, so workers serve tenants in round-robin order.',
+          'Set per-tenant rate limits at intake so noisy tenants stay within their tier quota.',
         ],
       },
     ],
@@ -646,13 +646,13 @@ export async function withTenant<T>(tenantId: string, fn: (tx: DbClient) => Prom
     id: 'availability-dr',
     name: 'High Availability, SLOs & Disaster Recovery',
     icon: 'heart-pulse',
-    oneLiner: 'Designing past single points of failure and quantifying acceptable downtime and data loss.',
+    oneLiner: 'High availability removes single points of failure, and disaster recovery defines acceptable downtime and data loss.',
     realWorldAnalogy:
-      'Having a spare tire and roadside assistance (Multi-AZ failover) plus cloud-backed photos (off-site backups) — sized to how fast you actually need to be back on the road.',
+      'Multi-AZ failover works like carrying a spare tire with roadside assistance, and off-site backups work like storing copies of photos in the cloud. Size both to how fast you need to get back on the road.',
     howItWorks:
-      'Eliminate single points of failure by running 2+ stateless app replicas and Multi-AZ managed databases with automatic failover before ever considering costly Multi-Region setups. Define SLOs (e.g., 99.9% = ~43 min downtime/month) backed by an Error Budget, and set RPO (max acceptable data loss, e.g., 5 min of writes) and RTO (max acceptable recovery time, e.g., 30 min) verified by real restore drills.',
+      'Remove single points of failure by running at least 2 stateless app replicas and Multi-AZ managed databases with automatic failover before considering costly Multi-Region setups. Define SLOs, for example 99.9% availability or about 43 minutes of downtime per month, backed by an Error Budget. Set an RPO for maximum acceptable data loss, such as 5 minutes of writes, and an RTO for maximum acceptable recovery time, such as 30 minutes. Verify both targets with real restore drills.',
     beginnerWatchOut:
-      'Availability compounds downward across synchronous chains! Calling 5 sequential microservices that are each 99.9% reliable drops your combined endpoint availability to 99.9%^5 ≈ 99.5% (~3.6 hours of downtime/month) unless you decouple or degrade gracefully. And an untested database backup is not a backup.',
+      'Availability compounds downward across synchronous chains. Calling 5 sequential microservices that are each 99.9% available drops combined endpoint availability to about 99.5%, or about 3.6 hours of downtime per month, unless you decouple calls or serve fallback responses. Test every database backup because an untested backup is not reliable.',
     relevantArchitectures: ['modular-monolith', 'microservices', 'serverless', 'event-driven'],
   },
 ];
@@ -661,171 +661,171 @@ export const BEGINNER_GLOSSARY = [
   {
     term: 'Coupling',
     meaning:
-      'How tightly two pieces of code or two services depend on each other. High coupling means changing A unexpectedly breaks B.',
+      'Coupling measures how tightly two pieces of code or two services depend on each other. High coupling means changing A breaks B.',
   },
   {
     term: 'Idempotency',
     meaning:
-      'Running the exact same operation twice produces the same final result as running it once (essential for payment webhooks and queue retries).',
+      'An idempotent operation produces the same final result whether you run it once or multiple times. Payment webhooks and queue retries depend on this property.',
   },
   {
     term: 'Cold Start',
     meaning:
-      'The brief delay (tens to hundreds of milliseconds) when a serverless platform spins up a brand-new container for an idle function.',
+      'A cold start is the delay of tens to hundreds of milliseconds when a serverless platform starts a new container for an idle function.',
   },
   {
     term: 'Eventual Consistency',
     meaning:
-      'After an update happens, all parts of the system will agree on the latest state after a short delay rather than in the exact same millisecond.',
+      'After an update occurs, all parts of the system reach the same state after a short delay rather than in the same millisecond.',
   },
   {
     term: 'Blast Radius',
     meaning:
-      'How much of your application goes down when one component crashes or receives a bad deploy.',
+      'Blast radius is the portion of your application that fails when one component crashes or receives a bad deploy.',
   },
   {
     term: 'Distributed Monolith',
     meaning:
-      'A common anti-pattern where a system is split into many microservices, yet they must all be deployed together because they are tightly coupled.',
+      'A distributed monolith splits a system into many microservices that still must deploy together because they remain tightly coupled.',
   },
   {
     term: 'Cache Stampede',
     meaning:
-      'When a hot cached entry expires and hundreds of concurrent requests miss the cache simultaneously, slamming the database.',
+      'A cache stampede happens when a hot cached entry expires and hundreds of concurrent requests miss the cache at once and hit the database.',
   },
   {
     term: 'Backpressure',
     meaning:
-      'A mechanism where a busy consumer signals upstream producers to slow down or shed load instead of crashing from an unbounded backlog.',
+      'Backpressure is a mechanism where a busy consumer signals upstream producers to slow down or shed load instead of crashing from an unbounded backlog.',
   },
   {
     term: 'Saga Pattern',
     meaning:
-      'A sequence of local transactions across microservices where each step has a compensating action (like a refund) to undo work if a later step fails.',
+      'A saga is a sequence of local transactions across microservices where each step has a compensating action, such as a refund, to undo work if a later step fails.',
   },
   {
     term: 'Strangler Fig Pattern',
     meaning:
-      'Safely migrating a legacy monolith by incrementally routing one feature at a time to new services instead of doing a risky big-bang rewrite.',
+      'The Strangler Fig pattern migrates a legacy monolith by routing one feature at a time to new services instead of rewriting the whole system at once.',
   },
   {
     term: 'p95 / p99 Tail Latency',
     meaning:
-      'The response time threshold met by 95% or 99% of requests — exposes slow worst-case user experiences that averages hide.',
+      'Tail latency is the response time threshold met by 95% or 99% of requests. It exposes slow worst-case user experiences that averages hide.',
   },
   {
     term: 'Expand-and-Contract Migration',
     meaning:
-      'A zero-downtime DB migration strategy: add new columns first, dual-write and backfill, switch reads, then drop old columns in a later deploy.',
+      'An Expand-and-Contract migration changes a DB schema without downtime. You add new columns first, dual-write and backfill rows, switch reads, and drop old columns in a later deploy.',
   },
   {
     term: 'Circuit Breaker',
     meaning:
-      'A resilience guard (Closed → Open → Half-Open) that temporarily stops calling a failing dependency so it can recover instead of collapsing your app.',
+      'A circuit breaker transitions from Closed to Open to Half-Open to stop calling a failing dependency so it can recover instead of bringing down your app.',
   },
   {
     term: 'Claim Check Pattern',
     meaning:
-      'Uploading large files (PDFs, videos) to object storage like S3 and sending only the small file URI/key through a message broker.',
+      'The Claim Check pattern uploads large files such as PDFs or videos to object storage like S3 and sends only the small file URI or key through a message broker.',
   },
   {
     term: 'Contract Testing',
     meaning:
-      'Automated CI tests verifying that a service or event producer’s actual JSON payloads match what its downstream consumers expect — without running all services together.',
+      'Contract testing uses automated CI checks to verify that a service or event producer sends JSON payloads that match what downstream consumers expect without running all services together.',
   },
   {
     term: 'Deadline Propagation',
     meaning:
-      'Passing a request’s remaining timeout budget across downstream microservice calls so Service C stops wasted work if the user already timed out at Service A.',
+      'Deadline propagation passes a request\'s remaining timeout budget across downstream microservice calls so Service C stops work if the caller already timed out at Service A.',
   },
   {
     term: 'Optimistic Locking',
     meaning:
-      'Preventing lost concurrent updates by including a `version` column in your SQL `UPDATE ... WHERE version = $old` and retrying or rejecting if another writer modified the row first.',
+      'Optimistic locking prevents lost concurrent updates by adding a `version` column to your SQL `UPDATE ... WHERE version = $old` statement. If another writer modified the row first, your code retries or rejects the write.',
   },
   {
     term: 'Race Condition',
     meaning:
-      'A bug where two concurrent requests read the same state (e.g., "1 seat left") and both write updates simultaneously, corrupting balances or double-booking inventory.',
+      'A race condition occurs when two concurrent requests read the same state, for example "1 seat left", and both write updates at the same time. That conflict corrupts balances or double-books inventory.',
   },
   {
     term: 'SSE (Server-Sent Events)',
     meaning:
-      'A lightweight, one-way HTTP stream allowing a server to push real-time updates (like LLM tokens or job progress) to a browser without full WebSocket complexity.',
+      'SSE is a one-way HTTP stream that lets a server push real-time updates such as LLM tokens or job progress to a browser without WebSocket complexity.',
   },
   {
     term: 'WebSockets',
     meaning:
-      'A persistent, two-way TCP connection between client and server for low-latency real-time features like chat or collaborative editing — requires pub/sub fan-out across multiple servers.',
+      'WebSockets provide a persistent two-way TCP connection between client and server for low-latency features such as chat or live editing. Multi-server deployments require pub/sub fan-out across instances.',
   },
   {
     term: 'Replication Lag',
     meaning:
-      'The brief delay between writing data to a primary database and that change appearing on a read replica — can cause stale "read-your-own-writes" bugs if not routed carefully.',
+      'Replication lag is the delay between writing data to a primary database and seeing that change on a read replica. Without careful read routing, lag causes stale read-your-own-writes bugs.',
   },
   {
     term: 'Sharding',
     meaning:
-      'Horizontally splitting one giant database across multiple independent servers by a shard key (e.g., `tenantId`) — powerful for extreme scale, but breaks cross-shard joins and transactions.',
+      'Sharding splits one large database horizontally across multiple independent servers by a shard key, for example `tenantId`. It supports extreme scale, but it breaks cross-shard joins and transactions.',
   },
   {
     term: 'Bounded Context',
     meaning:
-      'A Domain-Driven Design boundary inside which a business term (like "Account" or "Order") has one clear meaning, data model, and owning team or module.',
+      'A Bounded Context is a Domain-Driven Design boundary where a business term such as "Account" or "Order" has one clear meaning, data model, and owning team or module.',
   },
   {
-    term: 'Conway’s Law',
+    term: 'Conway\'s Law',
     meaning:
-      'The observation that software architectures mirror the communication structure of the teams that build them — align service boundaries with autonomous team boundaries.',
+      'Conway\'s Law observes that software architectures mirror the communication structure of the teams that build them. Align service boundaries with autonomous team boundaries.',
   },
   {
     term: 'CDC (Change Data Capture)',
     meaning:
-      'Streaming committed database changes straight from the database’s write-ahead log (e.g., via Debezium) into an event broker or new microservice database without polling.',
+      'CDC streams committed database changes from the write-ahead log, for example through Debezium, into an event broker or a new microservice database without polling.',
   },
   {
     term: 'CQRS & Event Sourcing',
     meaning:
-      'CQRS separates write models from query-optimized read models; Event Sourcing stores all state strictly as an append-only log of events. Neither is required just to use Event-Driven Architecture.',
+      'CQRS separates write models from query-optimized read models, and Event Sourcing stores state as an append-only log of events. Neither pattern is required to use Event-Driven Architecture.',
   },
   {
     term: 'Canary / Blue-Green Deploy',
     meaning:
-      'Low-risk release patterns: Canary shifts a small % of traffic (1% → 10% → 100%) to verify metrics; Blue-Green flips all traffic between two identical environments for instant rollback.',
+      'A Canary deploy shifts a small percentage of traffic from 1% to 10% and then to 100% while watching metrics. A Blue-Green deploy switches all traffic between two identical environments for instant rollback.',
   },
   {
     term: 'RPO & RTO',
     meaning:
-      'Disaster recovery targets: RPO (Recovery Point Objective) is the maximum acceptable data loss (e.g., 5 minutes); RTO (Recovery Time Objective) is the maximum acceptable downtime to restore.',
+      'RPO is the Recovery Point Objective, the maximum acceptable data loss such as 5 minutes of writes. RTO is the Recovery Time Objective, the maximum acceptable downtime to restore service.',
   },
   {
     term: 'CAP Theorem',
     meaning:
-      'During a network partition (split) between distributed database nodes, a store must choose between Consistency (rejecting writes that could be stale) or Availability (accepting writes and reconciling later).',
+      'During a network partition between distributed database nodes, a store must choose Consistency or Availability. Consistency rejects writes that could become stale, while Availability accepts writes and reconciles them later.',
   },
   {
     term: 'Postgres RLS (Row-Level Security)',
     meaning:
-      'A PostgreSQL policy that automatically filters every SQL query by `tenant_id` inside the database engine — pair with transaction-scoped `SET LOCAL` when using connection poolers.',
+      'Postgres RLS is a database policy that filters every SQL query by `tenant_id` inside the database engine. Pair it with transaction-scoped `SET LOCAL` when using connection poolers.',
   },
   {
     term: 'Crypto-Shredding',
     meaning:
-      'Encrypting a user’s PII fields inside immutable event logs with a unique per-user key stored in a mutable key table; deleting that key on GDPR erasure makes historical log entries permanently unreadable.',
+      'Crypto-shredding encrypts a user\'s PII fields inside immutable event logs with a per-user key stored in a mutable key table. Deleting that key for GDPR erasure makes historical log entries unreadable.',
   },
   {
     term: 'Fencing Token',
     meaning:
-      'A monotonically increasing number issued with a distributed lock so downstream databases reject delayed writes from an expired or GC-paused lock holder.',
+      'A fencing token is a monotonically increasing number issued with a distributed lock so downstream databases reject delayed writes from an expired or GC-paused lock holder.',
   },
   {
     term: 'Shadow Reads',
     meaning:
-      'Reading from both an old and new database during a migration, logging any mismatches in the background while still returning the old database’s response to users until 100% parity is proven.',
+      'Shadow reads query both an old and a new database during a migration and log mismatches in the background while returning the old database\'s response until both match.',
   },
   {
     term: 'DataLoader (Batching)',
     meaning:
-      'A per-request batching utility (popular in GraphQL BFFs) that collects individual `getUser(id)` resolver lookups from one tick and sends a single batched `POST /users/batch` query to eliminate N+1 storms.',
+      'DataLoader is a per-request batching utility common in GraphQL BFFs. It collects individual `getUser(id)` resolver lookups in one tick and sends one batched `POST /users/batch` query to prevent N+1 query storms.',
   },
 ];

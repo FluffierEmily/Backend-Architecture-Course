@@ -46,14 +46,14 @@ const BASE_ABBREVIATIONS: AbbreviationEntry[] = [
     term: 'API',
     aliases: ['APIs'],
     fullName: 'Application Programming Interface',
-    shortTooltip: 'A defined contract of endpoints or functions that lets software talk to software.',
+    shortTooltip: 'An API defines the endpoints or functions that software calls to interact with another service.',
     category: 'architecture',
     drawer: {
       plainEnglish:
-        'An API is the menu of allowed requests a backend exposes (like `GET /books` or `billingApi.checkQuota()`). Callers rely on the contract without needing to know how the database or internals work.',
+        'An API lists the allowed requests a backend accepts, such as `GET /books` or `billingApi.checkQuota()`. Callers depend on that contract without knowing how the database or internal code works.',
       howItsUsed: [
-        'Web and mobile frontends call HTTP APIs to read and mutate server state safely.',
-        'Modules and microservices communicate strictly through public APIs instead of sharing database tables.',
+        'Web and mobile frontends call HTTP APIs to read and update server state.',
+        'Modules and microservices call public APIs instead of reading shared database tables.',
       ],
       example: {
         filename: 'src/routes/books.ts',
@@ -70,14 +70,14 @@ const BASE_ABBREVIATIONS: AbbreviationEntry[] = [
     id: 'eda',
     term: 'EDA',
     fullName: 'Event-Driven Architecture',
-    shortTooltip: 'Producers emit past-tense facts to a broker and independent consumers react asynchronously.',
+    shortTooltip: 'Producers publish past-tense events to a broker, and independent consumers react asynchronously.',
     category: 'architecture',
     drawer: {
       plainEnglish:
-        'Instead of Service A synchronously commanding 5 downstream services, Service A publishes one immutable fact (like `TripCompleted`) to a broker so any number of consumers react independently.',
+        'Service A publishes one immutable event, such as `TripCompleted`, to a broker instead of calling five downstream services synchronously. Any number of consumers then read and process that event independently.',
       howItsUsed: [
-        'Fan-out workflows where one action triggers emails, billing, analytics, and loyalty updates.',
-        'High-throughput streams (IoT, delivery tracking) that must stay resilient when one consumer slows down.',
+        'Teams use EDA for fan-out workflows where one action triggers emails, billing, analytics, and loyalty updates.',
+        'High-throughput streams for IoT devices or delivery tracking stay responsive even when one consumer slows down.',
       ],
       example: {
         filename: 'src/events/tripCompleted.ts',
@@ -88,7 +88,7 @@ await outbox.save('trip.completed', {
   fareCents: 1850,
 });`,
       },
-      watchOut: 'Always pair EDA with idempotent consumers because brokers deliver messages at least once.',
+      watchOut: 'Pair EDA with idempotent consumers because message brokers deliver events at least once.',
       relatedTerms: ['dlq', 'cqrs', 'cdc', 'sqs'],
     },
   },
@@ -96,14 +96,14 @@ await outbox.save('trip.completed', {
     id: 'bff',
     term: 'BFF',
     fullName: 'Backend-for-Frontend',
-    shortTooltip: 'A thin aggregation layer tailored to one UI (web or mobile) that batches microservice calls.',
+    shortTooltip: 'A thin aggregation layer sits behind one UI client and batches calls to internal microservices.',
     category: 'architecture',
     drawer: {
       plainEnglish:
-        'A BFF sits between a specific frontend app (e.g., Mobile vs. Admin Web) and your internal microservices, fetching from multiple services in parallel and shaping one clean payload.',
+        'A BFF sits between one frontend client, such as a mobile app or an admin web app, and your internal microservices. It fetches data from multiple services in parallel and returns one payload tailored to that UI.',
       howItsUsed: [
-        'Replaces chatty browser waterfalls with 1 fast server-side batched request.',
-        'Applies per-service timeouts and graceful fallbacks so one sick service never breaks the page.',
+        'A BFF replaces sequential browser requests with one server-side batched request.',
+        'The BFF sets per-service timeouts and returns fallback data so one failing service does not break the page.',
       ],
       example: {
         filename: 'home-bff/src/getHome.ts',
@@ -123,14 +123,14 @@ return {
     id: 'cqrs',
     term: 'CQRS',
     fullName: 'Command Query Responsibility Segregation',
-    shortTooltip: 'Separating write models (commands) from query-optimized read projections (views).',
+    shortTooltip: 'CQRS separates write models for commands from query-optimized read views.',
     category: 'architecture',
     drawer: {
       plainEnglish:
-        'CQRS lets your write database stay clean and normalized while a separate read table (or search index) stays pre-joined and lightning-fast for complex dashboards and filtering.',
+        'CQRS keeps your write database normalized while a separate read table or search index stays pre-joined for fast dashboard queries and filtering.',
       howItsUsed: [
-        'Syncing events from Billing and Users into one denormalized support dashboard table.',
-        'Keeping heavy full-text search (OpenSearch) separate from transactional Postgres writes.',
+        'Consumers sync events from Billing and Users into one denormalized support dashboard table.',
+        'Teams keep heavy full-text search in OpenSearch separate from transactional PostgreSQL writes.',
       ],
       example: {
         filename: 'read-model/src/onInvoicePaid.ts',
@@ -142,7 +142,7 @@ await readDb.query(
   [evt.invoiceId, evt.userName]
 );`,
       },
-      watchOut: 'You do not need full Event Sourcing to use CQRS — normal Postgres + an async read view is plenty.',
+      watchOut: 'You do not need Event Sourcing to use CQRS. Standard PostgreSQL with an asynchronous read view is enough.',
       relatedTerms: ['eda', 'bff', 'cdc'],
     },
   },
@@ -150,14 +150,14 @@ await readDb.query(
     id: 'crud',
     term: 'CRUD',
     fullName: 'Create, Read, Update, Delete',
-    shortTooltip: 'The four basic persistence operations performed on application data.',
+    shortTooltip: 'CRUD covers the four basic database operations: create, read, update, and delete.',
     category: 'architecture',
     drawer: {
       plainEnglish:
-        'CRUD describes standard data-management apps (like managing projects, invoices, or user profiles) where endpoints mostly create, fetch, update, and delete database rows.',
+        'CRUD describes standard data-management applications, such as project trackers, invoicing tools, or user profiles. Their endpoints create, read, update, and delete database rows.',
       howItsUsed: [
-        'Maps naturally to HTTP methods: `POST` (Create), `GET` (Read), `PATCH`/`PUT` (Update), `DELETE` (Delete).',
-        'Cohesive CRUD apps usually thrive in a Modular Monolith rather than distributed microservices.',
+        'CRUD operations map to HTTP methods: `POST` creates, `GET` reads, `PATCH` or `PUT` updates, and `DELETE` deletes.',
+        'Cohesive CRUD applications fit a Modular Monolith better than distributed microservices.',
       ],
       example: {
         filename: 'src/modules/projects/routes.ts',
@@ -174,14 +174,14 @@ app.delete('/projects/:id', deleteProject);// Delete`,
     term: 'DTO',
     aliases: ['DTOs'],
     fullName: 'Data Transfer Object',
-    shortTooltip: 'A plain, minimal data object passed across module or API boundaries instead of raw DB models.',
+    shortTooltip: 'A DTO is a plain data object passed across module or API boundaries instead of raw database models.',
     category: 'architecture',
     drawer: {
       plainEnglish:
-        'A DTO is a simple plain JSON/TypeScript shape (like `{ id, name, planTier }`) returned from a module or API so internal database columns, passwords, and ORM handles never leak out.',
+        'A DTO is a plain JSON or TypeScript object, such as `{ id, name, planTier }`, returned from a module or API. It keeps internal database columns, password hashes, and ORM objects inside the module.',
       howItsUsed: [
-        'Returned by `publicApi.ts` in a Modular Monolith so callers stay decoupled from ORM tables.',
-        'Prevents accidentally exposing sensitive columns like `passwordHash` in HTTP responses.',
+        'Modules return DTOs from `publicApi.ts` in a Modular Monolith so callers stay decoupled from ORM tables.',
+        'Returning explicit DTOs stops endpoints from exposing sensitive columns such as `passwordHash` in HTTP responses.',
       ],
       example: {
         filename: 'src/modules/users/publicApi.ts',
@@ -202,14 +202,14 @@ export async function getUserSummary(id: string): Promise<UserSummaryDto | null>
     id: 'faas',
     term: 'FaaS',
     fullName: 'Function as a Service',
-    shortTooltip: 'Cloud execution model (AWS Lambda, Cloudflare Workers) that runs stateless functions on demand.',
+    shortTooltip: 'FaaS runs stateless cloud functions on demand, as in AWS Lambda or Cloudflare Workers.',
     category: 'architecture',
     drawer: {
       plainEnglish:
-        'FaaS lets you deploy single functions triggered by HTTP requests, file uploads, or queues. The cloud handles scaling from zero to hundreds of instances and bills strictly per millisecond used.',
+        'FaaS deploys single functions triggered by HTTP requests, file uploads, or queues. The cloud provider scales instances from zero to hundreds and bills per millisecond of execution.',
       howItsUsed: [
-        'Spiky or intermittent jobs: image resizing, PDF exports, webhook intake, scheduled cron tasks.',
-        'Not ideal for long-lived stateful WebSockets or steady 24/7 heavy compute.',
+        'Teams use FaaS for spiky or intermittent jobs: image resizing, PDF exports, webhook intake, and scheduled cron tasks.',
+        'Long-lived stateful WebSockets and steady 24/7 compute workloads do not fit FaaS well.',
       ],
       example: {
         filename: 'functions/health.ts',
@@ -230,14 +230,14 @@ export async function handler() {
     term: 'ADR',
     aliases: ['ADRs'],
     fullName: 'Architecture Decision Record',
-    shortTooltip: 'A short 1-page doc capturing why an architecture choice was made and when to revisit it.',
+    shortTooltip: 'An ADR is a short document recording why a team made an architecture decision and when to revisit it.',
     category: 'architecture',
     drawer: {
       plainEnglish:
-        'An ADR is a lightweight Markdown file committed right in your repo explaining the context, options considered, final choice, and concrete revisit triggers.',
+        'An ADR is a short Markdown file committed to your repository. It records the context, the options considered, the final decision, and concrete triggers for revisiting that choice.',
       howItsUsed: [
-        'Stops teams from endlessly re-debating why they chose a Modular Monolith or Kafka 6 months later.',
-        'Defines measurable triggers (e.g., "extract Reports if PDF bursts push checkout p99 > 400ms").',
+        'ADRs stop teams from re-debating why they chose a Modular Monolith or Kafka six months later.',
+        'Teams write measurable revisit triggers, for example extracting Reports if PDF bursts push checkout p99 above 400 ms.',
       ],
       example: {
         filename: 'docs/ADR-001-architecture.md',
@@ -255,14 +255,14 @@ export async function handler() {
     term: 'NFR',
     aliases: ['NFRs'],
     fullName: 'Non-Functional Requirement',
-    shortTooltip: 'System qualities like latency, uptime, throughput, security, and cost constraints.',
+    shortTooltip: 'NFRs specify system qualities such as latency, uptime, throughput, security, and cost limits.',
     category: 'architecture',
     drawer: {
       plainEnglish:
-        'While functional requirements say *what* an app does ("book an appointment"), NFRs define *how well* it must run ("p95 under 250ms, 99.9% uptime, strict tenant isolation").',
+        'Functional requirements state what an application does, such as booking an appointment. NFRs state how well it must run, such as keeping p95 under 250 ms, maintaining 99.9% uptime, and isolating tenants.',
       howItsUsed: [
-        'NFRs—not features—are what actually dictate whether you need a Monolith, Microservices, Serverless, or EDA.',
-        'Documented upfront inside every Architecture Decision Record (ADR).',
+        'NFRs, rather than feature lists, determine whether you need a Monolith, Microservices, Serverless, or EDA.',
+        'Teams document NFRs upfront inside every Architecture Decision Record.',
       ],
       example: {
         filename: 'docs/nfr-checklist.md',
@@ -278,14 +278,14 @@ export async function handler() {
     id: 'saas',
     term: 'SaaS',
     fullName: 'Software as a Service',
-    shortTooltip: 'Cloud-hosted subscription software serving many customer organizations from shared infrastructure.',
+    shortTooltip: 'SaaS is cloud-hosted subscription software that serves multiple customer organizations from shared infrastructure.',
     category: 'architecture',
     drawer: {
       plainEnglish:
-        'A SaaS backend serves multiple paying customer companies ("tenants") from one deployed application, requiring strict tenant isolation and per-customer billing quotas.',
+        'A SaaS backend serves multiple paying customer companies, called tenants, from one deployed application. It enforces tenant data isolation and per-customer billing quotas.',
       howItsUsed: [
-        'Every database query and Redis key is scoped by `org_id` / `tenant_id`.',
-        'Usually starts as a Modular Monolith with PostgreSQL Row-Level Security (RLS).',
+        'Application code scopes every database query and Redis key by `org_id` or `tenant_id`.',
+        'Most SaaS backends start as a Modular Monolith with PostgreSQL Row-Level Security.',
       ],
       example: {
         filename: 'src/repos/projects.ts',
@@ -305,14 +305,14 @@ export function listProjects(tenantId: string) {
     id: 'acid',
     term: 'ACID',
     fullName: 'Atomicity, Consistency, Isolation, Durability',
-    shortTooltip: 'Database transaction guarantees ensuring multi-step writes succeed or roll back cleanly together.',
+    shortTooltip: 'ACID transactions guarantee that multi-step database writes either commit together or roll back completely.',
     category: 'data',
     drawer: {
       plainEnglish:
-        'ACID means a database transaction is all-or-nothing (Atomic), keeps rules valid (Consistent), prevents concurrent writers from corrupting each other (Isolated), and survives power loss once committed (Durable).',
+        'ACID transactions are atomic, consistent, isolated, and durable. Every step succeeds or rolls back together, rules stay valid, concurrent writers cannot corrupt each other, and committed data survives power loss.',
       howItsUsed: [
-        'Money transfers, seat bookings, and saving an order + Outbox row in one guaranteed step.',
-        'Easy inside a single SQL database; requires Sagas when split across microservice databases.',
+        'Databases use ACID transactions for money transfers, seat bookings, and saving an order with an Outbox row in one step.',
+        'A single SQL database provides ACID transactions directly, while split microservice databases require Sagas.',
       ],
       example: {
         filename: 'src/modules/billing/transfer.ts',
@@ -329,14 +329,14 @@ export function listProjects(tenantId: string) {
     id: 'sql',
     term: 'SQL',
     fullName: 'Structured Query Language',
-    shortTooltip: 'Standard language for querying and mutating relational databases like PostgreSQL and SQLite.',
+    shortTooltip: 'SQL is the standard language for querying and updating relational databases such as PostgreSQL and SQLite.',
     category: 'data',
     drawer: {
       plainEnglish:
-        'SQL databases store structured data in tables with schemas, indexes, joins, and strong ACID transactions—making PostgreSQL the strongest default database for most backends.',
+        'SQL databases store structured data in tables with schemas, indexes, joins, and ACID transactions. PostgreSQL is the default database choice for most backends.',
       howItsUsed: [
-        'Core business data: users, orders, billing, permissions, and transactional Outbox tables.',
-        'Always use parameterized placeholders (`$1`, `$2`) instead of string interpolation to stop SQL injection.',
+        'Teams store core business data in SQL tables: users, orders, billing records, permissions, and transactional Outbox rows.',
+        'Pass parameterized placeholders such as `$1` and `$2` instead of interpolating strings to prevent SQL injection.',
       ],
       example: {
         filename: 'src/repos/findOrder.ts',
@@ -346,7 +346,7 @@ const order = await db.queryOne(
   [orderId, orgId]
 );`,
       },
-      watchOut: 'Never concatenate user input into SQL strings (`WHERE id = "${input}"`).',
+      watchOut: 'Never concatenate user input into SQL strings such as `WHERE id = "${input}"`.',
       relatedTerms: ['acid', 'nosql', 'rls', 'orm'],
     },
   },
@@ -354,14 +354,14 @@ const order = await db.queryOne(
     id: 'nosql',
     term: 'NoSQL',
     fullName: 'Non-Relational Database',
-    shortTooltip: 'Schema-flexible stores (DynamoDB, MongoDB, Redis, Cassandra) optimized for specific access patterns.',
+    shortTooltip: 'NoSQL databases store non-relational data in key-value, document, wide-column, or graph formats.',
     category: 'data',
     drawer: {
       plainEnglish:
-        'NoSQL covers key-value, document, wide-column, and graph databases built for ultra-fast predictable lookups or massive horizontal scale—trading away flexible SQL joins.',
+        'NoSQL covers key-value, document, wide-column, and graph databases such as DynamoDB, MongoDB, Redis, and Cassandra. They deliver fast predictable lookups and horizontal scale while giving up ad-hoc SQL joins.',
       howItsUsed: [
-        'High-scale key lookups like video watch progress, session caches, or IoT time-series data.',
-        'Design tables around your exact query patterns upfront rather than ad-hoc joins.',
+        'Teams use NoSQL for high-scale key lookups such as video watch progress, session caches, and IoT time-series data.',
+        'Engineers design NoSQL tables around exact query patterns upfront rather than relying on ad-hoc joins.',
       ],
       example: {
         filename: 'playback-svc/src/saveProgress.ts',
@@ -379,14 +379,14 @@ await dynamo.putItem({
     term: 'DB',
     aliases: ['DBs'],
     fullName: 'Database',
-    shortTooltip: 'Persistent storage engine where your application’s durable state lives.',
+    shortTooltip: 'A database is the persistent storage engine that holds an application\'s durable state.',
     category: 'data',
     drawer: {
       plainEnglish:
-        'A database stores durable state outside your stateless app containers so restarts, crashes, and horizontal scaling never lose user data.',
+        'A database stores durable state outside stateless application containers. Restarts, crashes, and horizontal scaling do not lose user data.',
       howItsUsed: [
-        'Use a connection pool (`Pool`) so requests reuse TCP connections instead of reconnecting every call.',
-        'Keep strict ownership: per-module schemas in a Modular Monolith, or private DBs per Microservice.',
+        'Use a connection pool such as `Pool` so requests reuse TCP connections instead of reconnecting on every call.',
+        'Keep ownership clear by assigning per-module schemas in a Modular Monolith or private databases per microservice.',
       ],
       example: {
         filename: 'src/shared/db.ts',
@@ -405,14 +405,14 @@ export const db = new Pool({
     id: 'rls',
     term: 'RLS',
     fullName: 'Row-Level Security',
-    shortTooltip: 'PostgreSQL engine rule that automatically filters every query by the current tenant ID.',
+    shortTooltip: 'Row-Level Security is a PostgreSQL feature that filters every query by the current tenant ID.',
     category: 'data',
     drawer: {
       plainEnglish:
-        'PostgreSQL RLS enforces multi-tenant isolation inside the database itself so even if a developer forgets `WHERE tenant_id = $1`, Postgres refuses to return another customer’s rows.',
+        'PostgreSQL RLS enforces multi-tenant isolation inside the database engine. Even if a developer forgets `WHERE tenant_id = $1`, PostgreSQL refuses to return another customer\'s rows.',
       howItsUsed: [
-        'Define a `CREATE POLICY` referencing `current_setting("app.tenant_id", true)`.',
-        'Set the tenant context with transaction-scoped `SET LOCAL` (safe with PgBouncer/RDS Proxy!).',
+        'Define a `CREATE POLICY` rule that reads `current_setting("app.tenant_id", true)`.',
+        'Set the tenant context with transaction-scoped `SET LOCAL` so it does not leak across pooled PgBouncer or RDS Proxy connections.',
       ],
       example: {
         filename: 'src/shared/withTenant.ts',
@@ -426,7 +426,7 @@ export async function withTenant<T>(tenantId: string, fn: (tx: Db) => Promise<T>
   });
 }`,
       },
-      watchOut: 'Never use session-wide `SET` through transaction-mode poolers — always use `SET LOCAL` inside a transaction.',
+      watchOut: 'Never use session-wide `SET` through transaction-mode poolers. Use `SET LOCAL` inside a transaction instead.',
       relatedTerms: ['saas', 'idor', 'sql', 'rds'],
     },
   },
@@ -434,14 +434,14 @@ export async function withTenant<T>(tenantId: string, fn: (tx: Db) => Promise<T>
     id: 'orm',
     term: 'ORM',
     fullName: 'Object-Relational Mapper',
-    shortTooltip: 'Library (Prisma, Drizzle, TypeORM) that maps database tables to typed code objects.',
+    shortTooltip: 'An ORM library maps relational database tables to typed objects in application code.',
     category: 'data',
     drawer: {
       plainEnglish:
-        'An ORM lets you query SQL tables with TypeScript autocomplete and migrations instead of hand-writing boilerplate SQL—just watch out for hidden N+1 queries and giant shared entity classes.',
+        'An ORM such as Prisma, Drizzle, or TypeORM lets you query SQL tables with TypeScript autocomplete and schema migrations. Watch for hidden N+1 queries and large shared entity models.',
       howItsUsed: [
-        'Speeds up CRUD development and catches column typos at compile time.',
-        'Keep ORM models private inside each module and return plain DTOs across boundaries.',
+        'ORMs speed up CRUD development and catch column typos at compile time.',
+        'Keep ORM models private inside each module and return plain DTOs across module boundaries.',
       ],
       example: {
         filename: 'src/modules/projects/repo.ts',
@@ -452,7 +452,7 @@ const projects = await prisma.project.findMany({
   take: 50,
 });`,
       },
-      watchOut: 'Avoid importing one giant 40-column ORM `User` model across every module.',
+      watchOut: 'Do not import one large 40-column ORM `User` model across every module.',
       relatedTerms: ['sql', 'dto', 'fk'],
     },
   },
@@ -461,14 +461,14 @@ const projects = await prisma.project.findMany({
     term: 'FK',
     aliases: ['FKs'],
     fullName: 'Foreign Key',
-    shortTooltip: 'A SQL constraint linking a column in one table to the primary key of another table.',
+    shortTooltip: 'A foreign key is a SQL constraint linking a column in one table to the primary key of another table.',
     category: 'data',
     drawer: {
       plainEnglish:
-        'A Foreign Key tells SQL to guarantee referential integrity (e.g., an `order.user_id` must point to a real row in `users`). Great inside one module; remove cross-module FKs before extracting a microservice.',
+        'A foreign key enforces referential integrity in SQL, for example requiring `order.user_id` to match an existing row in `users`. Keep foreign keys inside one module, and remove cross-module foreign keys before extracting a microservice.',
       howItsUsed: [
-        'Keeps related tables inside the same domain module consistent automatically.',
-        'Replaced by plain ID references + API/event validation when splitting databases.',
+        'Foreign keys keep related tables inside the same domain module consistent.',
+        'When splitting databases, replace cross-module foreign keys with plain ID columns validated through APIs or events.',
       ],
       example: {
         filename: 'migrations/002_tasks.sql',
@@ -485,14 +485,14 @@ const projects = await prisma.project.findMany({
     id: 'cdc',
     term: 'CDC',
     fullName: 'Change Data Capture',
-    shortTooltip: 'Streaming committed database inserts/updates straight from the DB log into a broker.',
+    shortTooltip: 'CDC streams committed database inserts and updates from the database log into a message broker.',
     category: 'data',
     drawer: {
       plainEnglish:
-        'Tools like Debezium read PostgreSQL’s internal Write-Ahead Log (WAL) and automatically stream committed row changes to Kafka with sub-second latency and zero polling load on your primary DB.',
+        'CDC tools such as Debezium read PostgreSQL\'s Write-Ahead Log and stream committed row changes to Kafka with sub-second latency. This removes polling load from your primary database.',
       howItsUsed: [
-        'High-scale upgrade from polling an `outbox_events` table.',
-        'Syncing legacy monolith tables into a brand-new microservice database during Strangler Fig migration.',
+        'Teams adopt CDC when scaling past polling an `outbox_events` table.',
+        'CDC syncs legacy monolith tables into a new microservice database during a Strangler Fig migration.',
       ],
       example: {
         filename: 'debezium/outbox-connector.json',
@@ -510,14 +510,14 @@ const projects = await prisma.project.findMany({
     id: 'wal',
     term: 'WAL',
     fullName: 'Write-Ahead Log',
-    shortTooltip: 'Append-only journal databases write to first for crash recovery, replication, and CDC.',
+    shortTooltip: 'A WAL is an append-only log that databases write to first for crash recovery, replication, and CDC.',
     category: 'data',
     drawer: {
       plainEnglish:
-        'Before PostgreSQL modifies table pages on disk, it appends the change to its sequential WAL. That single log powers crash recovery, Read Replicas, point-in-time backups, and Debezium CDC.',
+        'Before PostgreSQL modifies table pages on disk, it appends each change to its sequential Write-Ahead Log. That single log powers crash recovery, Read Replicas, point-in-time backups, and Debezium CDC.',
       howItsUsed: [
-        'Guarantees Durability in ACID transactions if power fails mid-write.',
-        'Streamed asynchronously to Read Replicas (causing brief replication lag) and CDC connectors.',
+        'The WAL guarantees durability in ACID transactions if power fails during a write.',
+        'PostgreSQL streams the WAL asynchronously to Read Replicas, which creates brief replication lag, and to CDC connectors.',
       ],
       example: {
         filename: 'postgresql.conf',
@@ -532,14 +532,14 @@ archive_mode = on   # enables point-in-time recovery (low RPO)`,
     id: 'cap',
     term: 'CAP',
     fullName: 'Consistency, Availability, Partition Tolerance',
-    shortTooltip: 'During a network split between DB nodes, distributed stores must pick Consistency (CP) or Availability (AP).',
+    shortTooltip: 'During a network split between nodes, a distributed database must choose consistency or availability.',
     category: 'data',
     drawer: {
       plainEnglish:
-        'Networks always drop packets eventually (Partition Tolerance is mandatory), so during a split a distributed database must choose: reject writes to stay strictly accurate (CP), or keep accepting writes and reconcile later (AP).',
+        'Networks drop packets, so partition tolerance is mandatory. During a network split, a distributed database must either reject writes to stay accurate under CP mode, or keep accepting writes and reconcile later under AP mode.',
       howItsUsed: [
-        'Pick **CP** for payments, seat inventory, and RBAC permissions where stale writes cause real damage.',
-        'Pick **AP** for caches, view counters, and social feeds where staying online beats instant perfection.',
+        'Choose CP for payments, seat inventory, and RBAC permissions where stale writes corrupt business state.',
+        'Choose AP for caches, view counters, and social feeds where uptime matters more than instant consistency.',
       ],
       example: {
         filename: 'docs/consistency-matrix.ts',
@@ -556,14 +556,14 @@ archive_mode = on   # enables point-in-time recovery (low RPO)`,
     id: 'cp',
     term: 'CP',
     fullName: 'Consistency + Partition Tolerance',
-    shortTooltip: 'CAP mode that refuses potentially stale writes during a network split to keep data exact.',
+    shortTooltip: 'CP mode rejects potentially stale writes during a network split so stored data stays exact.',
     category: 'data',
     drawer: {
       plainEnglish:
-        'A CP system prioritizes correctness over uptime during a network partition: if nodes cannot confirm quorum/primary agreement, it returns an error rather than risking double-spends or split-brain corruption.',
+        'A CP system chooses data correctness over uptime during a network partition. If nodes cannot confirm quorum or primary agreement, the database returns an error instead of risking double-spends or split-brain writes.',
       howItsUsed: [
-        'Financial ledgers, promo seat pools, and security permission checks.',
-        'Implemented via a single strongly consistent primary SQL database or Raft/Paxos quorum.',
+        'Teams use CP stores for financial ledgers, promo seat pools, and security permission checks.',
+        'Backends implement CP writes with a single primary SQL database or a Raft or Paxos quorum.',
       ],
       example: {
         filename: 'src/billing/debit.ts',
@@ -580,14 +580,14 @@ const row = await primaryDb.queryOne(
     id: 'ap',
     term: 'AP',
     fullName: 'Availability + Partition Tolerance',
-    shortTooltip: 'CAP mode that stays online and accepts reads/writes during a network split, reconciling later.',
+    shortTooltip: 'AP mode keeps accepting reads and writes during a network split and reconciles replicas later.',
     category: 'data',
     drawer: {
       plainEnglish:
-        'An AP system keeps serving requests even if replicas fall out of sync during a network blip—trading instant accuracy for uptime via eventual consistency.',
+        'An AP system keeps serving requests even when replicas fall out of sync during a network disruption. It accepts eventual consistency to maintain uptime.',
       howItsUsed: [
-        'Product recommendation carousels, analytics counters, DNS caches, and read replicas.',
-        'Pair with idempotent merges or timestamps so nodes converge cleanly once healed.',
+        'Teams use AP systems for product recommendation carousels, analytics counters, DNS caches, and read replicas.',
+        'Pair AP writes with idempotent merges or timestamps so nodes converge once the network recovers.',
       ],
       example: {
         filename: 'src/recs/getPicks.ts',
@@ -601,14 +601,14 @@ const picks = await fetchRecs().catch(() => cache.getStale('trending:global'));`
     id: 'kv',
     term: 'KV',
     fullName: 'Key-Value Store',
-    shortTooltip: 'Ultra-fast lookup store (Redis, Cloudflare KV) mapping simple string keys to values.',
+    shortTooltip: 'A key-value store maps string keys to values for fast lookups in tools such as Redis or Cloudflare KV.',
     category: 'data',
     drawer: {
       plainEnglish:
-        'A Key-Value store acts like a networked hash map (`get(key)` / `set(key, val)`) with sub-millisecond reads—ideal for caches, sessions, rate-limit buckets, and feature flags.',
+        'A key-value store works as a networked hash map with `get(key)` and `set(key, val)` operations and sub-millisecond reads. Backends use it for caches, sessions, rate-limit buckets, and feature flags.',
       howItsUsed: [
-        'Cache-Aside layer in front of Postgres with a TTL + jitter.',
-        'Shared stateless session store and Redis Pub/Sub fan-out across horizontally scaled servers.',
+        'Teams place a key-value store in front of PostgreSQL as a cache-aside layer with TTLs and jitter.',
+        'Horizontally scaled servers share stateless sessions and broadcast events with Redis Pub/Sub.',
       ],
       example: {
         filename: 'src/shared/cache.ts',
@@ -623,14 +623,14 @@ const cached = await redis.get(\`tenant:\${orgId}:plan\`);`,
     id: 'ttl',
     term: 'TTL',
     fullName: 'Time To Live',
-    shortTooltip: 'Expiration duration (in seconds) after which a cached key or token automatically vanishes.',
+    shortTooltip: 'A TTL sets the number of seconds before a cached key or token expires.',
     category: 'data',
     drawer: {
       plainEnglish:
-        'TTL tells Redis, CDNs, or DNS how long a cached copy stays valid before expiring—guaranteeing stale data self-heals and memory does not fill up forever.',
+        'TTL tells Redis, CDNs, or DNS how long a cached copy remains valid before expiring. Expiration clears stale entries and caps memory usage.',
       howItsUsed: [
-        'Add small random jitter (`300 + random(0..30)`) so bulk-loaded keys do not expire at the exact same second.',
-        'Used on short-lived JWTs and revocation keys so security state expires automatically.',
+        'Add random jitter such as `300 + random(0..30)` so bulk-loaded keys do not expire at the same second.',
+        'Set short TTLs on access JWTs and revocation keys so expired security state clears on schedule.',
       ],
       example: {
         filename: 'src/shared/setWithJitter.ts',
@@ -647,14 +647,14 @@ const cached = await redis.get(\`tenant:\${orgId}:plan\`);`,
     term: 'DLQ',
     aliases: ['DLQs'],
     fullName: 'Dead Letter Queue',
-    shortTooltip: 'A side queue where repeatedly failing or malformed ("poison pill") messages move safely.',
+    shortTooltip: 'A DLQ is a separate queue that stores messages after repeated failures or schema errors.',
     category: 'reliability',
     drawer: {
       plainEnglish:
-        'A DLQ catches messages that fail validation or exhaust their retry limit so one broken payload cannot stall an entire queue partition forever.',
+        'A DLQ stores messages that fail validation or exhaust their retry limit. Moving broken payloads aside keeps one bad message from stalling a queue partition.',
       howItsUsed: [
-        'Route permanent schema errors straight to the DLQ; retry transient 503 errors N times first.',
-        'Attach an automated alert on `dlq_depth > 0`, fix the bug, and redrive messages safely.',
+        'Route permanent schema errors straight to the DLQ, and retry transient HTTP 503 errors a set number of times first.',
+        'Alert whenever `dlq_depth` exceeds zero, fix the consumer bug, and redrive the saved messages.',
       ],
       example: {
         filename: 'src/workers/consume.ts',
@@ -675,14 +675,14 @@ const cached = await redis.get(\`tenant:\${orgId}:plan\`);`,
     id: 'sqs',
     term: 'SQS',
     fullName: 'Amazon Simple Queue Service',
-    shortTooltip: 'Managed point-to-point message queue that buffers background jobs for workers.',
+    shortTooltip: 'SQS is a managed AWS message queue that buffers background jobs for worker processes.',
     category: 'data',
     drawer: {
       plainEnglish:
-        'SQS is a fully managed job queue: producers push jobs, workers poll and delete each job once finished, and failed jobs automatically retry and move to a Dead Letter Queue.',
+        'SQS is a managed point-to-point job queue. Producers enqueue jobs, workers poll and delete each job after completion, and SQS retries failed jobs before moving them to a Dead Letter Queue.',
       howItsUsed: [
-        'Smooths out spiky workloads in Serverless & Modular Monolith apps without managing brokers.',
-        'Use Standard SQS for high throughput (at-least-once) or SQS FIFO when per-entity ordering matters.',
+        'SQS buffers spiky workloads in Serverless and Modular Monolith applications without requiring self-hosted brokers.',
+        'Use Standard SQS for high throughput with at-least-once delivery, or SQS FIFO when per-entity ordering matters.',
       ],
       example: {
         filename: 'src/shared/enqueue.ts',
@@ -698,14 +698,14 @@ const cached = await redis.get(\`tenant:\${orgId}:plan\`);`,
     id: 'sns',
     term: 'SNS',
     fullName: 'Amazon Simple Notification Service',
-    shortTooltip: 'Managed Pub/Sub topic that broadcasts each event to multiple subscribed queues at once.',
+    shortTooltip: 'SNS is a managed AWS Pub/Sub topic that broadcasts each event to multiple subscribed queues.',
     category: 'data',
     drawer: {
       plainEnglish:
-        'SNS fans out one published event to many subscribers simultaneously—most commonly paired with one SQS queue per consumer ("SNS + SQS fan-out") so each consumer buffers and retries independently.',
+        'SNS delivers one published event to many subscribers at once. Teams pair SNS with one SQS queue per consumer so each consumer buffers and retries independently.',
       howItsUsed: [
-        'Lightweight managed Event-Driven fan-out without operating a Kafka cluster.',
-        'Note: unlike Kafka, SNS does not retain past events for late subscribers to replay.',
+        'SNS with SQS fan-out provides managed event-driven distribution without running a Kafka cluster.',
+        'Unlike Kafka, SNS does not retain past events for late subscribers to replay.',
       ],
       example: {
         filename: 'src/events/publishOrder.ts',
@@ -722,14 +722,14 @@ await sns.send(new PublishCommand({
     id: 'fifo',
     term: 'FIFO',
     fullName: 'First-In, First-Out',
-    shortTooltip: 'Queue ordering mode that delivers messages strictly in the order they were sent per group.',
+    shortTooltip: 'FIFO queues deliver messages in the exact order producers sent them within each group.',
     category: 'data',
     drawer: {
       plainEnglish:
-        'A FIFO queue preserves strict order within each `MessageGroupId` (e.g., `tripId`), ensuring `TripStarted` is processed before `TripCompleted` for the same ride.',
+        'A FIFO queue preserves message order within each `MessageGroupId`, such as `tripId`. That ordering guarantees a worker processes `TripStarted` before `TripCompleted` for the same ride.',
       howItsUsed: [
-        'Set `MessageGroupId` to the entity ID (`orderId` / `tripId`) so different entities still run in parallel.',
-        'Always still guard state transitions defensively in SQL in case a message is redriven from a DLQ.',
+        'Set `MessageGroupId` to an entity identifier such as `orderId` or `tripId` so different entities still run in parallel.',
+        'Guard state transitions in SQL even on FIFO queues in case an operator redrives an older message from a DLQ.',
       ],
       example: {
         filename: 'src/events/sendFifo.ts',
@@ -748,14 +748,14 @@ await sns.send(new PublishCommand({
     term: 'S3',
     aliases: ['AWS S3', 'R2'],
     fullName: 'Object Storage (AWS S3 / Cloudflare R2)',
-    shortTooltip: 'Durable, cheap cloud blob storage for images, PDFs, backups, and Claim Check payloads.',
+    shortTooltip: 'Object storage services such as AWS S3 and Cloudflare R2 store files, backups, and large payloads.',
     category: 'data',
     drawer: {
       plainEnglish:
-        'Object storage (Amazon S3, Cloudflare R2, GCS) stores arbitrary files (images, PDFs, exports) outside your servers so app containers stay stateless and message brokers stay lightweight.',
+        'Object storage services such as Amazon S3, Cloudflare R2, and GCS store images, PDFs, and exports outside your application servers. Keeping blobs in object storage keeps app containers stateless and message brokers small.',
       howItsUsed: [
-        'Use Presigned URLs so browsers upload large files straight to S3/R2 (bypassing API payload caps).',
-        'Powers the Claim Check pattern: store 15MB files in S3 and pass only the small object key through Kafka/SQS.',
+        'Issue presigned URLs so browsers upload large files directly to S3 or R2 and bypass API payload limits.',
+        'Use the Claim Check pattern by storing 15 MB files in S3 and passing only the object key through Kafka or SQS.',
       ],
       example: {
         filename: 'src/storage/claimCheck.ts',
@@ -764,7 +764,7 @@ await s3.putObject({ Bucket: BUCKET, Key: key, Body: pdfBuffer });
 // Send tiny storage key in the event — never the 15MB binary!
 await queue.send({ type: 'PDF_UPLOADED', assetId, storageKey: key });`,
       },
-      watchOut: 'When triggering serverless functions on S3 uploads, write outputs to a different prefix (`processed/`) to prevent infinite billing loops!',
+      watchOut: 'When S3 uploads trigger serverless functions, write processed outputs to a separate prefix such as `processed/` to avoid infinite invocation loops.',
       relatedTerms: ['uri', 'faas', 'eda'],
     },
   },
@@ -772,13 +772,13 @@ await queue.send({ type: 'PDF_UPLOADED', assetId, storageKey: key });`,
     id: 'rds',
     term: 'RDS',
     fullName: 'Amazon Relational Database Service',
-    shortTooltip: 'Managed cloud SQL database service (Postgres/MySQL) with automated backups and Multi-AZ failover.',
+    shortTooltip: 'RDS is a managed AWS SQL database service with automated backups and Multi-AZ failover.',
     category: 'data',
     drawer: {
       plainEnglish:
-        'Managed SQL services like AWS RDS handle OS patching, automated backups, Read Replicas, and Multi-AZ failover—and pair with RDS Proxy / PgBouncer to pool thousands of serverless connections safely.',
+        'Managed SQL services such as AWS RDS handle OS patching, automated backups, Read Replicas, and Multi-AZ failover. Pair RDS with RDS Proxy or PgBouncer to pool connections from serverless functions.',
       howItsUsed: [
-        'Point Serverless functions at a pooled proxy URL (`RDS Proxy` / `PgBouncer`) instead of opening direct TCP connections per invocation.',
+        'Point serverless functions at a pooled proxy URL such as `RDS Proxy` or `PgBouncer` instead of opening direct TCP connections on every invocation.',
         'Enable Multi-AZ for automatic failover without manual intervention.',
       ],
       example: {
@@ -796,14 +796,14 @@ await queue.send({ type: 'PDF_UPLOADED', assetId, storageKey: key });`,
     term: 'JSON',
     aliases: ['JSONB'],
     fullName: 'JavaScript Object Notation',
-    shortTooltip: 'Lightweight human-readable text format for API payloads, logs, and event envelopes.',
+    shortTooltip: 'JSON is a human-readable text format for API payloads, structured logs, and event envelopes.',
     category: 'data',
     drawer: {
       plainEnglish:
-        'JSON is the universal data format for REST APIs, structured logs, and event messages (`JSONB` is PostgreSQL’s fast binary-indexed JSON column type).',
+        'JSON is the standard data format for REST APIs, structured logs, and event messages. `JSONB` is PostgreSQL\'s binary-indexed column type for storing and querying JSON.',
       howItsUsed: [
-        'Always validate incoming untrusted JSON at API/consumer boundaries using a schema library like Zod.',
-        'Keep JSON schema changes additive-only (add optional fields; never rename/drop live fields).',
+        'Validate untrusted incoming JSON at API and consumer boundaries with a schema library such as Zod.',
+        'Keep JSON schema changes additive by adding optional fields instead of renaming or dropping live fields.',
       ],
       example: {
         filename: 'src/schemas/order.ts',
@@ -826,14 +826,14 @@ export const CreateOrderSchema = z.object({
     term: 'HTTP',
     aliases: ['HTTPS'],
     fullName: 'Hypertext Transfer Protocol (Secure)',
-    shortTooltip: 'Request-response web protocol (HTTPS adds TLS encryption) used by APIs and browsers.',
+    shortTooltip: 'HTTP is the request-response web protocol used by APIs and browsers, and HTTPS adds TLS encryption.',
     category: 'networking',
     drawer: {
       plainEnglish:
-        'HTTP is the request-response protocol powering web APIs (`GET`, `POST`, `PATCH`, `DELETE`) with standard status codes (`200`, `202`, `401`, `409`, `429`, `503`). HTTPS wraps HTTP inside TLS encryption.',
+        'HTTP is the request-response protocol behind web APIs. It defines methods such as `GET`, `POST`, `PATCH`, and `DELETE`, along with status codes such as `200`, `202`, `401`, `409`, `429`, and `503`. HTTPS encrypts HTTP traffic with TLS.',
       howItsUsed: [
         'Return `202 Accepted` when offloading slow jobs to a background queue.',
-        'Always set strict timeouts (`AbortSignal.timeout`) on outbound HTTP calls between services.',
+        'Set explicit timeouts with `AbortSignal.timeout` on every outbound HTTP call between services.',
       ],
       example: {
         filename: 'src/shared/http.ts',
@@ -851,14 +851,14 @@ export const CreateOrderSchema = z.object({
     id: 'rest',
     term: 'REST',
     fullName: 'Representational State Transfer',
-    shortTooltip: 'Resource-oriented HTTP API style using standard verbs (GET/POST/PATCH/DELETE) and JSON.',
+    shortTooltip: 'REST is a resource-oriented HTTP API style that uses standard verbs and JSON payloads.',
     category: 'networking',
     drawer: {
       plainEnglish:
-        'REST structures APIs around nouns/resources (`/invoices`, `/books/:id`) and standard HTTP verbs + status codes, giving you universal tooling and built-in HTTP caching for free.',
+        'REST organizes APIs around resource URLs such as `/invoices` and `/books/:id` with standard HTTP methods and status codes. This convention works with standard tooling and built-in HTTP caching.',
       howItsUsed: [
-        'Best default for public APIs, web/mobile backends, and straightforward internal services.',
-        'Version breaking changes explicitly (`/v1/`, `/v2/`) and evolve payloads additively.',
+        'Use REST as the default style for public APIs, web and mobile backends, and internal services.',
+        'Version breaking changes with URL prefixes such as `/v1/` and `/v2/`, and keep payload changes additive.',
       ],
       example: {
         filename: 'src/routes/invoices.ts',
@@ -873,14 +873,14 @@ app.get('/v1/invoices/:id', getInvoice);      // 200 OK or 404 Not Found`,
     id: 'grpc',
     term: 'gRPC',
     fullName: 'Google Remote Procedure Call',
-    shortTooltip: 'High-speed binary RPC protocol over HTTP/2 with strict Protobuf contracts and deadlines.',
+    shortTooltip: 'gRPC is a binary RPC protocol over HTTP/2 with Protobuf schemas and built-in deadlines.',
     category: 'networking',
     drawer: {
       plainEnglish:
-        'gRPC lets internal microservices call each other like typed functions over HTTP/2 using compact binary Protobuf serialization—faster than JSON and built with native deadline propagation.',
+        'gRPC lets internal microservices call each other as typed functions over HTTP/2 using compact binary Protobuf payloads. It serializes faster than JSON and propagates request deadlines across hops.',
       howItsUsed: [
-        'Ideal for high-throughput internal service-to-service hops across polyglot teams (Go, TypeScript, Python).',
-        'Not directly browser-friendly—keep REST or GraphQL at the public edge.',
+        'Use gRPC for high-throughput internal calls across services written in Go, TypeScript, or Python.',
+        'Browsers do not speak raw gRPC directly, so keep REST or GraphQL at the public edge.',
       ],
       example: {
         filename: 'proto/billing.proto',
@@ -899,14 +899,14 @@ message EntitlementReply { string max_quality = 1; }`,
     term: 'RPC',
     aliases: ['RPCs'],
     fullName: 'Remote Procedure Call',
-    shortTooltip: 'Calling a function on another networked server as if it were a local method.',
+    shortTooltip: 'RPC calls a function on a remote server over the network as if it were a local method.',
     category: 'networking',
     drawer: {
       plainEnglish:
-        'RPC models communication as action verbs (`chargeCard()`, `reserveSeat()`) over a network—used by gRPC, tRPC, and JSON-RPC.',
+        'RPC models network communication as action functions such as `chargeCard()` and `reserveSeat()`. Protocols such as gRPC, tRPC, and JSON-RPC use this style.',
       howItsUsed: [
-        'Great for tight internal service contracts where strict generated types beat REST conventions.',
-        'Remember: unlike a local function call, a remote RPC can hang, time out, or partially succeed!',
+        'Use RPC for internal service contracts when generated types fit better than REST resource paths.',
+        'Unlike a local function call, a remote RPC can hang, time out, or fail after mutating state.',
       ],
       example: {
         filename: 'src/clients/billingRpc.ts',
@@ -923,14 +923,14 @@ const entitlement = await billingRpc.getEntitlement(
     id: 'apq',
     term: 'APQ',
     fullName: 'Automatic Persisted Queries',
-    shortTooltip: 'GraphQL technique sending a short query hash over HTTP GET so CDNs can cache responses.',
+    shortTooltip: 'APQ lets GraphQL clients send a short query hash over HTTP GET so CDNs can cache responses.',
     category: 'networking',
     drawer: {
       plainEnglish:
-        'Standard GraphQL sends large `POST` bodies that CDNs cannot cache. APQ lets clients send a tiny SHA-256 hash over `GET`, shrinking request sizes and enabling edge CDN caching.',
+        'Standard GraphQL sends large `POST` request bodies that CDNs cannot cache. With APQ, clients send a SHA-256 hash over `GET`, which cuts request size and lets edge CDNs cache the response.',
       howItsUsed: [
-        'Enabled in GraphQL BFF servers (like Apollo/Yoga) alongside `Cache-Control` headers.',
-        'Pairs well with query depth limits and persisted-query allowlists in production.',
+        'Enable APQ in GraphQL BFF servers such as Apollo or Yoga alongside `Cache-Control` headers.',
+        'Pair APQ with query depth limits and persisted-query allowlists in production.',
       ],
       example: {
         filename: 'graphql-bff/src/server.ts',
@@ -947,14 +947,14 @@ const entitlement = await billingRpc.getEntitlement(
     id: 'sse',
     term: 'SSE',
     fullName: 'Server-Sent Events',
-    shortTooltip: 'One-way open HTTP stream allowing a server to push live updates (like AI tokens) to browsers.',
+    shortTooltip: 'SSE opens a one-way HTTP stream so a server can push live updates to browsers.',
     category: 'networking',
     drawer: {
       plainEnglish:
-        'SSE streams real-time text events from server to browser over plain HTTP with automatic browser reconnection—far simpler than WebSockets when you only need server-to-client push.',
+        'SSE streams text events from server to browser over plain HTTP with built-in browser reconnection. It requires less infrastructure than WebSockets when only the server pushes updates.',
       howItsUsed: [
-        'LLM token streaming, live job progress bars after `202 Accepted`, and notification feeds.',
-        'Works cleanly over standard HTTP/2 proxies and load balancers.',
+        'Teams use SSE for LLM token streaming, live job progress after `202 Accepted`, and notification feeds.',
+        'SSE runs over standard HTTP/2 proxies and load balancers.',
       ],
       example: {
         filename: 'src/routes/streamJob.ts',
@@ -971,13 +971,13 @@ const entitlement = await billingRpc.getEntitlement(
     id: 'ws',
     term: 'WS',
     fullName: 'WebSockets',
-    shortTooltip: 'Persistent two-way TCP connection between client and server for low-latency live apps.',
+    shortTooltip: 'WebSockets open a persistent two-way TCP connection between client and server for low-latency messaging.',
     category: 'networking',
     drawer: {
       plainEnglish:
-        'WebSockets upgrade an HTTP request into a long-lived, two-way channel so both client and server can push messages instantaneously (chat, collaborative cursors, multiplayer games).',
+        'WebSockets upgrade an HTTP request into a long-lived two-way channel. Both client and server send messages at any time for chat, collaborative cursors, and multiplayer games.',
       howItsUsed: [
-        'When running 2+ servers, broadcast room messages across nodes using Redis Pub/Sub.',
+        'When running two or more servers, broadcast room messages across instances with Redis Pub/Sub.',
         'Drain sockets in staggered batches during deploys and reconnect clients with jittered backoff.',
       ],
       example: {
@@ -994,14 +994,14 @@ redisSub.on('message', (channel, msg) => broadcastLocalSockets(channel, msg));`,
     term: 'CDN',
     aliases: ['CDNs'],
     fullName: 'Content Delivery Network',
-    shortTooltip: 'Global edge servers that cache static files and public GET API responses close to users.',
+    shortTooltip: 'A CDN caches static files and public GET API responses on edge servers close to users.',
     category: 'networking',
     drawer: {
       plainEnglish:
-        'A CDN (Cloudflare, CloudFront, Fastly) places edge servers worldwide so users fetch images, JS bundles, and cacheable public GET responses from ~15ms away instead of crossing an ocean.',
+        'A CDN such as Cloudflare, CloudFront, or Fastly runs edge servers around the world. Users fetch images, JavaScript bundles, and cacheable public GET responses in about 15 ms instead of crossing an ocean.',
       howItsUsed: [
-        'Controlled via `Cache-Control` headers (`public, s-maxage=60, stale-while-revalidate=30`).',
-        'Dramatically cuts database load and egress bills for read-heavy public pages.',
+        'Control CDN caching with `Cache-Control` headers such as `public, s-maxage=60, stale-while-revalidate=30`.',
+        'Edge caching cuts database load and bandwidth bills for read-heavy public pages.',
       ],
       example: {
         filename: 'src/routes/publicCatalog.ts',
@@ -1010,7 +1010,7 @@ res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=30')
 // Private route: ALWAYS prevent shared CDN caching!
 // res.setHeader('Cache-Control', 'private, no-store');`,
       },
-      watchOut: 'Never allow a shared CDN to cache authenticated user-specific responses.',
+      watchOut: 'Never let a shared CDN cache authenticated user-specific responses.',
       relatedTerms: ['ttl', 'kv', 'waf', 'http'],
     },
   },
@@ -1018,14 +1018,14 @@ res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=30')
     id: 'dns',
     term: 'DNS',
     fullName: 'Domain Name System',
-    shortTooltip: 'Phonebook translating human names (`billing-svc`, `api.site.com`) into live server IP addresses.',
+    shortTooltip: 'DNS translates hostnames such as `billing-svc` or `api.site.com` into server IP addresses.',
     category: 'networking',
     drawer: {
       plainEnglish:
-        'DNS maps stable service names to dynamic container/server IPs. Inside Kubernetes or cloud VPCs, internal DNS automatically routes `http://billing-svc` only to pods passing Readiness checks.',
+        'DNS maps stable service names to changing container or server IP addresses. Inside Kubernetes or cloud VPCs, internal DNS routes `http://billing-svc` only to pods passing readiness checks.',
       howItsUsed: [
-        'Default service discovery in Microservices before ever considering a complex Service Mesh.',
-        'Controls public failover and Blue-Green or regional traffic routing.',
+        'Use internal DNS for microservice discovery before adopting a Service Mesh.',
+        'DNS records control public failover, Blue-Green cutovers, and regional traffic routing.',
       ],
       example: {
         filename: 'src/clients/billingClient.ts',
@@ -1041,14 +1041,14 @@ const resp = await fetch('http://billing-svc/v1/entitlements/' + userId, {
     id: 'l4',
     term: 'L4',
     fullName: 'Layer 4 (Transport Load Balancing)',
-    shortTooltip: 'Fast TCP/UDP packet routing that forwards connections without inspecting HTTP paths or headers.',
+    shortTooltip: 'Layer 4 load balancers route TCP and UDP connections without inspecting HTTP paths or headers.',
     category: 'networking',
     drawer: {
       plainEnglish:
-        'An L4 Load Balancer operates at the TCP/UDP transport layer—forwarding raw connections with ultra-low latency because it does not parse HTTP URLs, cookies, or JWTs.',
+        'An L4 Load Balancer operates at the TCP and UDP transport layer. It forwards connections with low latency because it does not parse HTTP URLs, cookies, or JWTs.',
       howItsUsed: [
-        'Ideal for raw TCP workloads (databases, Kafka brokers, high-throughput WebSocket/game servers).',
-        'Pair with L7 when you need path routing like `/api/billing/*` vs. `/api/reports/*`.',
+        'Use L4 load balancing for raw TCP workloads such as databases, Kafka brokers, WebSocket servers, and game servers.',
+        'Switch to L7 when you need path routing such as `/api/reports/*` versus `/api/billing/*`.',
       ],
       example: {
         filename: 'infra/lb-choice.md',
@@ -1062,14 +1062,14 @@ const resp = await fetch('http://billing-svc/v1/entitlements/' + userId, {
     id: 'l7',
     term: 'L7',
     fullName: 'Layer 7 (Application Load Balancing)',
-    shortTooltip: 'HTTP-aware load balancer/proxy that routes traffic by URL path, headers, or host.',
+    shortTooltip: 'Layer 7 load balancers read HTTP paths, headers, and hosts to route requests to backend services.',
     category: 'networking',
     drawer: {
       plainEnglish:
-        'An L7 Load Balancer (ALB, NGINX, Envoy, API Gateway) reads HTTP paths and headers—allowing it to route `/api/reports/*` to an extracted worker while `/api/*` stays on your monolith.',
+        'An L7 Load Balancer such as AWS ALB, NGINX, Envoy, or an API Gateway parses HTTP paths and headers. It can route `/api/reports/*` to an extracted worker while sending `/api/*` to your monolith.',
       howItsUsed: [
-        'Foundation of the Strangler Fig migration pattern (shift one route at a time with zero client changes).',
-        'Powers Canary percentage splits (95% v1 / 5% v2) and edge TLS termination.',
+        'L7 routing powers the Strangler Fig migration pattern by shifting one route at a time without client changes.',
+        'L7 load balancers handle Canary percentage splits such as 95% v1 and 5% v2 along with edge TLS termination.',
       ],
       example: {
         filename: 'gateway/nginx.conf',
@@ -1083,14 +1083,14 @@ location /api/         { proxy_pass http://core-monolith:3001; }`,
     id: 'lb',
     term: 'LB',
     fullName: 'Load Balancer',
-    shortTooltip: 'Traffic distributor spreading incoming requests across multiple healthy stateless replicas.',
+    shortTooltip: 'A load balancer distributes incoming traffic across multiple healthy stateless server instances.',
     category: 'networking',
     drawer: {
       plainEnglish:
-        'A Load Balancer sits in front of your backend instances, checks each server’s `/readyz` endpoint, and sends live traffic only to healthy replicas—enabling horizontal scaling and zero-downtime deploys.',
+        'A Load Balancer sits in front of your backend instances, checks each instance\'s `/readyz` endpoint, and forwards traffic only to healthy replicas. This setup supports horizontal scaling and zero-downtime deploys.',
       howItsUsed: [
-        'Flips traffic instantaneously in Blue-Green deployments or gradually in Canary rollouts.',
-        'Requires backend servers to be stateless (no local in-memory sessions or disk uploads).',
+        'Load balancers shift traffic all at once during Blue-Green deployments or gradually during Canary rollouts.',
+        'Backend servers behind a load balancer must stay stateless, with no local in-memory sessions or disk uploads.',
       ],
       example: {
         filename: 'src/routes/readyz.ts',
@@ -1106,14 +1106,14 @@ app.get('/readyz', (_req, res) => {
     id: 'tcp',
     term: 'TCP',
     fullName: 'Transmission Control Protocol',
-    shortTooltip: 'Reliable byte-stream transport layer under HTTP, WebSockets, and SQL database connections.',
+    shortTooltip: 'TCP is the reliable byte-stream transport protocol underneath HTTP, WebSockets, and SQL connections.',
     category: 'networking',
     drawer: {
       plainEnglish:
-        'TCP guarantees ordered, reliable packet delivery—but opening a brand-new TCP + TLS handshake takes multiple round-trips (50–200ms), which is why reusing connection pools is essential.',
+        'TCP guarantees ordered, reliable packet delivery. Opening a new TCP and TLS handshake takes multiple network round-trips lasting 50 to 200 ms, so backends reuse connection pools.',
       howItsUsed: [
-        'Reuse HTTP Keep-Alive agents and Postgres connection pools instead of reconnecting per request.',
-        'Critical in Serverless functions where 300 concurrent invocations opening raw TCP sockets will exhaust Postgres.',
+        'Reuse HTTP Keep-Alive agents and PostgreSQL connection pools instead of reconnecting on every request.',
+        'Connection pooling matters most in serverless functions, where 300 concurrent invocations opening raw TCP sockets will exhaust PostgreSQL.',
       ],
       example: {
         filename: 'functions/dbPool.ts',
@@ -1127,14 +1127,14 @@ const pool = new Pool({ connectionString: process.env.POOLED_DATABASE_URL, max: 
     id: 'tls',
     term: 'TLS',
     fullName: 'Transport Layer Security',
-    shortTooltip: 'Cryptographic protocol encrypting traffic in transit (the "S" in HTTPS).',
+    shortTooltip: 'TLS encrypts network traffic in transit and verifies server identity with certificates.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'TLS encrypts data traveling across the internet or internal networks and verifies server identity via digital certificates so attackers cannot eavesdrop or tamper with requests.',
+        'TLS encrypts data traveling across the internet or internal networks and verifies server identity using digital certificates. Attackers on the network cannot read or modify requests.',
       howItsUsed: [
-        'Terminated at your CDN, Load Balancer, or API Gateway for public HTTPS traffic.',
-        'Upgrade to mutual TLS (mTLS) when both caller and server must prove identity.',
+        'Terminate public HTTPS TLS at your CDN, Load Balancer, or API Gateway.',
+        'Use mutual TLS when both the calling service and receiving server must verify certificates.',
       ],
       example: {
         filename: 'src/shared/dbSsl.ts',
@@ -1150,13 +1150,13 @@ const pool = new Pool({ connectionString: process.env.POOLED_DATABASE_URL, max: 
     id: 'mtls',
     term: 'mTLS',
     fullName: 'Mutual Transport Layer Security',
-    shortTooltip: 'Two-way TLS where both the calling microservice and receiving server verify each other’s certificates.',
+    shortTooltip: 'Mutual TLS requires both the calling microservice and the receiving server to verify each other\'s certificates.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'In standard HTTPS/TLS only the server proves its identity. With mTLS, the calling service also presents a signed client certificate—preventing unauthorized internal traffic even inside a private network.',
+        'In standard HTTPS and TLS, only the server proves its identity. With mTLS, the calling service also presents a signed client certificate to block unauthorized traffic inside a private network.',
       howItsUsed: [
-        'Secures sensitive service-to-service traffic (e.g., Fintech PCI zones) automatically via a Service Mesh or internal CA.',
+        'Teams use mTLS through a Service Mesh or internal certificate authority to protect sensitive service-to-service traffic in PCI environments.',
       ],
       example: {
         filename: 'src/clients/mtlsAgent.ts',
@@ -1173,13 +1173,13 @@ export const mtlsDispatcher = new Agent({
     id: 'cors',
     term: 'CORS',
     fullName: 'Cross-Origin Resource Sharing',
-    shortTooltip: 'Browser security headers controlling which frontend domains may call your backend API.',
+    shortTooltip: 'CORS headers tell browsers which frontend origins are allowed to read responses from your backend API.',
     category: 'networking',
     drawer: {
       plainEnglish:
-        'Browsers block JavaScript on `app.example.com` from reading responses from `api.example.com` unless the backend explicitly returns `Access-Control-Allow-Origin` for trusted origins.',
+        'Browsers block JavaScript on `app.example.com` from reading responses returned by `api.example.com`. The backend must send `Access-Control-Allow-Origin` for approved origins to allow those reads.',
       howItsUsed: [
-        'Whitelist your exact frontend origins instead of `*` whenever cookies or auth headers are sent.',
+        'Allow your exact frontend origins instead of `*` whenever requests include cookies or auth headers.',
       ],
       example: {
         filename: 'src/middleware/cors.ts',
@@ -1195,14 +1195,14 @@ export const mtlsDispatcher = new Agent({
     id: 'ip',
     term: 'IP',
     fullName: 'Internet Protocol (Address)',
-    shortTooltip: 'Numeric network address identifying a client or server machine on a network.',
+    shortTooltip: 'An IP address is a numeric network identifier assigned to a client or server machine.',
     category: 'networking',
     drawer: {
       plainEnglish:
-        'Every device and container communicates using an IP address. In cloud clusters, container IPs change every deploy—so always connect via DNS names and key edge rate limits by client IP + user ID.',
+        'Every device and container communicates over the network using an IP address. Container IPs change on every deploy, so connect to internal services through DNS names and key anonymous rate limits by client IP and user ID.',
       howItsUsed: [
-        'Rate-limiting anonymous login/public endpoints per client IP to block scrapers and bots.',
-        'Configure `trust proxy` carefully so attackers cannot spoof `X-Forwarded-For` headers.',
+        'Rate-limit anonymous login and public endpoints per client IP to block scrapers and bots.',
+        'Configure `trust proxy` carefully so clients cannot spoof `X-Forwarded-For` headers.',
       ],
       example: {
         filename: 'src/middleware/rateLimit.ts',
@@ -1220,14 +1220,14 @@ if (count > 100) return res.status(429).json({ error: 'Too many requests' });`,
     term: 'URI',
     aliases: ['URL', 'URLs'],
     fullName: 'Uniform Resource Identifier / Locator',
-    shortTooltip: 'Address string pointing to a web endpoint (`https://...`) or storage object (`s3://...`).',
+    shortTooltip: 'A URI is an address string pointing to a web endpoint such as `https://...` or a storage object such as `s3://...`.',
     category: 'networking',
     drawer: {
       plainEnglish:
-        'A URL is a web address (like `https://api.app.com/v1/orders`), while URI is the broader term also covering storage pointers like `s3://uploads-bucket/doc_42.pdf` used in the Claim Check pattern.',
+        'A URL is a web address such as `https://api.app.com/v1/orders`. URI is the broader term that also includes storage pointers such as `s3://uploads-bucket/doc_42.pdf` used in the Claim Check pattern.',
       howItsUsed: [
-        'Issue short-lived presigned S3/R2 URLs so browsers upload large binaries directly to storage.',
-        'Pass compact object URIs inside events instead of pushing megabyte files through Kafka.',
+        'Issue short-lived presigned S3 or R2 URLs so browsers upload large files directly to object storage.',
+        'Send compact object URIs inside events instead of pushing megabyte files through Kafka.',
       ],
       example: {
         filename: 'src/events/invoiceReady.ts',
@@ -1243,13 +1243,13 @@ if (count > 100) return res.status(429).json({ error: 'Too many requests' });`,
     id: 'mime',
     term: 'MIME',
     fullName: 'Multipurpose Internet Mail Extensions (Media Type)',
-    shortTooltip: 'Standard content type label like `application/json` or `image/png` describing payload format.',
+    shortTooltip: 'A MIME type is a media format label such as `application/json` or `image/png` that identifies payload bytes.',
     category: 'networking',
     drawer: {
       plainEnglish:
-        'MIME types tell browsers and backends what kind of bytes are being sent (`image/jpeg`, `application/pdf`, `application/json`). Always validate uploaded MIME types against a strict allowlist.',
+        'MIME types tell browsers and backends what kind of file or payload a request carries, such as `image/jpeg`, `application/pdf`, or `application/json`. Validate uploaded MIME types against an explicit allowlist.',
       howItsUsed: [
-        'Reject dangerous or unexpected file uploads before signing S3 URLs or resizing images.',
+        'Reject unsupported or dangerous file types before signing S3 upload URLs or resizing images.',
       ],
       example: {
         filename: 'src/uploads/validate.ts',
@@ -1270,14 +1270,14 @@ if (!ALLOWED_MIMES.has(contentType)) {
     term: 'JWT',
     aliases: ['JWTs'],
     fullName: 'JSON Web Token',
-    shortTooltip: 'Cryptographically signed stateless token carrying user identity (`sub`, `role`, `exp`).',
+    shortTooltip: 'A JWT is a signed stateless token carrying user claims such as `sub`, `role`, and `exp`.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'A JWT is a signed Base64 token sent in `Authorization: Bearer <token>`. Any API Gateway or microservice can verify its signature locally without querying an auth database on every request.',
+        'A JWT is a signed Base64 token sent in the `Authorization: Bearer <token>` header. An API Gateway or microservice verifies its signature locally without querying an auth database on every request.',
       howItsUsed: [
-        'Keep access JWTs short-lived (5–15 min) paired with revocable refresh tokens.',
-        'Never put secrets or sensitive PII inside a JWT—its payload is Base64-encoded, NOT encrypted!',
+        'Keep access JWTs short-lived, around 5 to 15 minutes, and pair them with revocable refresh tokens.',
+        'Never store secrets or sensitive PII inside a JWT because Base64 encoding is readable without a key.',
       ],
       example: {
         filename: 'src/middleware/authJwt.ts',
@@ -1286,7 +1286,7 @@ if (!ALLOWED_MIMES.has(contentType)) {
 const claims = jwt.verify(bearerToken, PUBLIC_KEY, { algorithms: ['RS256'] });
 req.auth = { userId: claims.sub, orgId: claims.orgId, role: claims.role };`,
       },
-      watchOut: 'Because JWTs are stateless, pair short expirations with a fast Redis revocation key when instant logout/offboarding is required.',
+      watchOut: 'Because JWTs are stateless, pair short expirations with a Redis revocation key when your application requires immediate logout or employee offboarding.',
       relatedTerms: ['rbac', 'sso', 'mfa', 'hmac'],
     },
   },
@@ -1294,14 +1294,14 @@ req.auth = { userId: claims.sub, orgId: claims.orgId, role: claims.role };`,
     id: 'hmac',
     term: 'HMAC',
     fullName: 'Hash-Based Message Authentication Code',
-    shortTooltip: 'Secret-key cryptographic signature proving a webhook payload was not forged or altered.',
+    shortTooltip: 'An HMAC is a secret-key cryptographic signature proving a webhook payload was not forged or altered.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'Webhook senders like Stripe and GitHub hash the raw request body with a shared secret key (`HMAC-SHA256`) and send the signature in a header so your backend can verify authenticity.',
+        'Webhook senders such as Stripe and GitHub hash the raw request body with a shared secret key using `HMAC-SHA256` and attach the signature in a header. Your backend recomputes that hash to verify authenticity.',
       howItsUsed: [
-        'Always hash the exact **raw request buffer** before JSON parsing.',
-        'Compare digests using `crypto.timingSafeEqual` and reject stale timestamps (>5 min old).',
+        'Hash the exact raw request buffer before parsing JSON.',
+        'Compare signatures with `crypto.timingSafeEqual` and reject timestamps older than 5 minutes.',
       ],
       example: {
         filename: 'src/shared/verifyHmac.ts',
@@ -1321,14 +1321,14 @@ export function verifyHmac(rawBody: Buffer, sigHex: string, secret: string) {
     term: 'SHA-256',
     aliases: ['SHA'],
     fullName: 'Secure Hash Algorithm 256-bit',
-    shortTooltip: 'One-way cryptographic hash producing a fixed 256-bit fingerprint for integrity and signatures.',
+    shortTooltip: 'SHA-256 is a one-way cryptographic hash that turns input bytes into a fixed 256-bit fingerprint.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'SHA-256 turns any input bytes into a unique 64-character hex fingerprint—changing even 1 bit completely changes the output. Used for webhook HMACs, GraphQL persisted query hashes, and idempotency payload checks.',
+        'SHA-256 turns any input bytes into a 64-character hex fingerprint where changing one bit alters the entire output. Backends use it for webhook HMACs, GraphQL persisted query hashes, and idempotency payload checks.',
       howItsUsed: [
-        'Hashing request payloads to ensure an `Idempotency-Key` is not reused with a different body.',
-        'Never use bare SHA-256 for user passwords—use slow salted hashes like Argon2id or bcrypt!',
+        'Hash request payloads to verify that a client does not reuse an `Idempotency-Key` with a different body.',
+        'Never hash user passwords with bare SHA-256. Use a slow salted password hash such as Argon2id or bcrypt.',
       ],
       example: {
         filename: 'src/shared/hashBody.ts',
@@ -1344,14 +1344,14 @@ export const sha256Hex = (input: string) =>
     id: 'idor',
     term: 'IDOR',
     fullName: 'Insecure Direct Object Reference',
-    shortTooltip: 'Authorization bug where User A accesses User B’s record just by changing an ID in the URL.',
+    shortTooltip: 'IDOR is an authorization bug where one user accesses another user\'s record by changing an ID in the URL.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'IDOR happens when an endpoint checks "is this user logged in?" but forgets to check "does this user/tenant own invoice #43?"—allowing trivial cross-customer data leaks.',
+        'IDOR happens when an endpoint verifies that a user is logged in but does not check whether that user or tenant owns invoice 43. Any authenticated user can then read or modify another customer\'s records.',
       howItsUsed: [
-        'Always pass the verified `orgId`/`userId` from the auth token into every repository `WHERE` clause.',
-        'Backstop with PostgreSQL Row-Level Security (RLS) in multi-tenant SaaS apps.',
+        'Pass the verified `orgId` or `userId` from the auth token into every repository `WHERE` clause.',
+        'Add PostgreSQL Row-Level Security as a second layer of protection in multi-tenant SaaS applications.',
       ],
       example: {
         filename: 'src/modules/billing/getInvoice.ts',
@@ -1369,14 +1369,14 @@ if (!invoice) return res.status(404).json({ error: 'Not found' });`,
     id: 'rbac',
     term: 'RBAC',
     fullName: 'Role-Based Access Control',
-    shortTooltip: 'Authorization model granting permissions based on user roles (e.g., `admin`, `editor`, `viewer`).',
+    shortTooltip: 'RBAC grants permissions based on assigned user roles such as `admin`, `editor`, or `viewer`.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'RBAC assigns each user a role within an organization and checks whether that role is allowed to perform an action (like deleting a project or managing billing).',
+        'RBAC assigns each user a role within an organization and checks whether that role permits an action, such as deleting a project or managing billing.',
       howItsUsed: [
-        'Great default for 90% of B2B SaaS apps; combine with tenant ownership checks to prevent IDOR.',
-        'Graduate to ABAC when rules depend on dynamic attributes (region, time, approval amount).',
+        'RBAC covers most B2B SaaS authorization needs when combined with tenant ownership checks to prevent IDOR.',
+        'Move to ABAC when access rules depend on dynamic attributes such as region, time, or approval amount.',
       ],
       example: {
         filename: 'src/middleware/requireRole.ts',
@@ -1394,13 +1394,13 @@ if (!invoice) return res.status(404).json({ error: 'Not found' });`,
     id: 'abac',
     term: 'ABAC',
     fullName: 'Attribute-Based Access Control',
-    shortTooltip: 'Fine-grained authorization checking attributes of user, resource, and context (not just role).',
+    shortTooltip: 'ABAC evaluates attributes of the user, resource, and request context to make fine-grained access decisions.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'While RBAC checks "is this user a Manager?", ABAC evaluates dynamic rules like "can approve expenses ONLY if `expense.department === user.department` AND `expense.amount < 5000`."',
+        'RBAC checks whether a user holds a role such as Manager. ABAC evaluates dynamic rules, for example allowing expense approval only when `expense.department === user.department` and `expense.amount < 5000`.',
       howItsUsed: [
-        'Complex enterprise policies involving ownership, resource status, department, or region.',
+        'Enterprise applications use ABAC for access policies that depend on resource ownership, status, department, or region.',
       ],
       example: {
         filename: 'src/auth/canApproveExpense.ts',
@@ -1417,13 +1417,13 @@ if (!invoice) return res.status(404).json({ error: 'Not found' });`,
     id: 'iam',
     term: 'IAM',
     fullName: 'Identity and Access Management',
-    shortTooltip: 'Cloud permission system controlling which functions/services may access specific buckets or tables.',
+    shortTooltip: 'IAM is the cloud permission system controlling which services and functions may access buckets or tables.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'Cloud IAM defines exact machine-to-machine permissions (e.g., "Resize Fn can read `uploads/*` and write `processed/*`, and touch NOTHING else").',
+        'Cloud IAM defines machine-to-machine permissions, for example allowing a resize function to read `uploads/*`, write `processed/*`, and access nothing else.',
       howItsUsed: [
-        'Apply Least Privilege: give every serverless function its own narrow IAM role—never share one admin role.',
+        'Follow least privilege by assigning each serverless function its own narrow IAM role instead of sharing one admin role.',
       ],
       example: {
         filename: 'infra/resize-fn-iam.json',
@@ -1440,13 +1440,13 @@ if (!invoice) return res.status(404).json({ error: 'Not found' });`,
     id: 'waf',
     term: 'WAF',
     fullName: 'Web Application Firewall',
-    shortTooltip: 'Edge security shield blocking bots, SQL injection patterns, and traffic floods before your app.',
+    shortTooltip: 'A WAF filters malicious bots, SQL injection payloads, and request floods at the network edge.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'A WAF runs in front of your API Gateway or CDN, automatically dropping malicious scrapers, DDoS floods, and common exploits before they invoke your Serverless functions or hit your database.',
+        'A WAF runs in front of your API Gateway or CDN. It drops malicious scrapers, DDoS floods, and known exploit payloads before they invoke serverless functions or reach your database.',
       howItsUsed: [
-        'Essential defense against "Denial-of-Wallet" bot floods on pay-per-request Serverless APIs.',
+        'A WAF protects pay-per-request serverless APIs against denial-of-wallet bot floods.',
       ],
       example: {
         filename: 'infra/waf-rate-rule.json',
@@ -1464,13 +1464,13 @@ if (!invoice) return res.status(404).json({ error: 'Not found' });`,
     term: 'DDoS',
     aliases: ['DoS'],
     fullName: 'Distributed Denial of Service',
-    shortTooltip: 'Attack (or accidental client loop) flooding a backend with traffic until it crashes or spikes bills.',
+    shortTooltip: 'A DDoS event floods a backend with requests until it runs out of capacity or drives up cloud bills.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'A DoS/DDoS flood overwhelms CPU, database connections, or serverless concurrency—whether caused by malicious bots, unbounded GraphQL queries, or 6 thin-event consumers hammering your own producer API.',
+        'A DoS or DDoS flood exhausts CPU, database connections, or serverless concurrency. Malicious bots, unbounded GraphQL queries, or thin-event consumers calling back into your own API can all cause it.',
       howItsUsed: [
-        'Mitigate with edge WAF rules, token-bucket rate limits (`429`), concurrency caps, and query depth limits.',
+        'Mitigate request floods with edge WAF rules, token-bucket rate limits returning `429`, concurrency caps, and GraphQL query depth limits.',
       ],
       example: {
         filename: 'src/middleware/protect.ts',
@@ -1485,13 +1485,13 @@ app.use(rateLimit({ windowMs: 60_000, max: 120 }));`,
     id: 'pii',
     term: 'PII',
     fullName: 'Personally Identifiable Information',
-    shortTooltip: 'Sensitive user data (email, phone, address, SSN) requiring encryption and careful privacy controls.',
+    shortTooltip: 'PII is personal data such as an email address, phone number, street address, or SSN that identifies a person.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'PII is any data that can identify a real person. Never dump raw PII into plain application logs or long-lived immutable Kafka topics where GDPR deletion becomes painful.',
+        'PII is any field that can identify a real person. Keep raw PII out of plain application logs and long-lived immutable Kafka topics where GDPR erasure is hard.',
       howItsUsed: [
-        'Emit only opaque `userId` values in logs and events; store PII in an encrypted reference store (or crypto-shred).',
+        'Emit opaque `userId` values in logs and events, and store PII in an encrypted table or crypto-shredded store.',
       ],
       example: {
         filename: 'src/shared/logger.ts',
@@ -1506,13 +1506,13 @@ logger.info({ userId: user.id, orderId: order.id }, 'Order confirmed');
     id: 'gdpr',
     term: 'GDPR',
     fullName: 'General Data Protection Regulation',
-    shortTooltip: 'EU privacy law granting users the "right to be forgotten" (erasing their personal data).',
+    shortTooltip: 'GDPR is an EU privacy law that gives users the right to erase their personal data.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'GDPR requires systems to minimize personal data collection and permanently erase or anonymize a user’s PII on request—which conflicts with storing raw emails inside immutable 90-day event logs.',
+        'GDPR requires services to minimize personal data collection and permanently erase or anonymize a user\'s PII on request. Storing raw email addresses in immutable 90-day event logs makes that erasure hard.',
       howItsUsed: [
-        'Keep PII in mutable encrypted tables (or encrypt event PII with per-user erasable DEKs via crypto-shredding).',
+        'Store PII in mutable encrypted tables, or encrypt event PII with per-user erasable DEKs for crypto-shredding.',
       ],
       example: {
         filename: 'src/modules/privacy/eraseUser.ts',
@@ -1529,13 +1529,13 @@ await db.transaction(async (tx) => {
     id: 'dek',
     term: 'DEK',
     fullName: 'Data Encryption Key',
-    shortTooltip: 'Per-record or per-user symmetric encryption key used to encrypt PII (and erased for crypto-shredding).',
+    shortTooltip: 'A DEK is a per-record or per-user symmetric key used to encrypt PII and deleted for crypto-shredding.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'In envelope encryption, each user gets their own fast AES Data Encryption Key (DEK), which is itself encrypted by your cloud KMS master key. Deleting one user’s DEK erases their encrypted history instantly.',
+        'In envelope encryption, each user receives an AES Data Encryption Key encrypted by your cloud KMS master key. Deleting that user\'s DEK makes all of their encrypted event history unreadable.',
       howItsUsed: [
-        'Powers crypto-shredding for GDPR compliance in immutable event logs and backups.',
+        'Per-user DEKs enable crypto-shredding for GDPR erasure across immutable event logs and backups.',
       ],
       example: {
         filename: 'src/crypto/encryptField.ts',
@@ -1555,13 +1555,13 @@ export function encryptWithDek(plaintext: string, dek: Buffer) {
     id: 'kms',
     term: 'KMS',
     fullName: 'Key Management Service',
-    shortTooltip: 'Managed cloud vault (AWS KMS, GCP KMS) that securely stores master keys and encrypts DEKs.',
+    shortTooltip: 'A KMS is a managed cloud key vault such as AWS KMS or GCP KMS that stores master keys and wraps DEKs.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'KMS holds your root encryption keys inside tamper-resistant hardware so master keys never live in `.env` files or Git repos.',
+        'KMS stores your root encryption keys inside tamper-resistant hardware. Master keys never appear in `.env` files or Git repositories.',
       howItsUsed: [
-        'Generates and unwraps per-user DEKs and encrypts database/S3 secrets at rest.',
+        'KMS generates and unwraps per-user DEKs and encrypts database and S3 secrets at rest.',
       ],
       example: {
         filename: 'src/crypto/kms.ts',
@@ -1576,14 +1576,14 @@ export function encryptWithDek(plaintext: string, dek: Buffer) {
     id: 'pci',
     term: 'PCI',
     fullName: 'Payment Card Industry (PCI-DSS)',
-    shortTooltip: 'Strict security compliance standard governing any system that stores or handles credit card numbers.',
+    shortTooltip: 'PCI-DSS is the security compliance standard for systems that store, process, or transmit credit card numbers.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'Any server or database touching raw card numbers falls under heavy PCI audits. Most teams minimize PCI scope either by using Stripe Elements/tokens or isolating card processing in one locked-down microservice.',
+        'Any server or database that touches raw credit card numbers falls under PCI-DSS audits. Teams reduce PCI scope by tokenizing cards in the browser with Stripe Elements or isolating card storage in one locked-down microservice.',
       howItsUsed: [
-        'Beginners: let Stripe/Adyen tokenize cards in the browser so raw card numbers NEVER touch your backend.',
-        'Large fintechs: isolate card vaults into dedicated Microservices + private network zones.',
+        'Let Stripe or Adyen tokenize cards in the browser so raw card numbers never reach your backend.',
+        'Large fintech companies isolate card vaults inside dedicated microservices and private network zones.',
       ],
       example: {
         filename: 'src/billing/charge.ts',
@@ -1600,14 +1600,14 @@ await stripe.paymentIntents.create(
     id: 'soc2',
     term: 'SOC2',
     fullName: 'System and Organization Controls 2',
-    shortTooltip: 'B2B security audit verifying access controls, encryption, change review, and audit logging.',
+    shortTooltip: 'SOC2 is a B2B security audit covering access controls, encryption, change review, and audit logging.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'Enterprise B2B customers ask for SOC2 compliance to prove your SaaS enforces tenant isolation, least-privilege access, instant employee offboarding, and tamper-evident audit logs.',
+        'Enterprise B2B customers request SOC2 reports to verify that your SaaS enforces tenant isolation, least-privilege access, immediate employee offboarding, and tamper-evident audit logs.',
       howItsUsed: [
-        'Log security-sensitive changes (role updates, exports, logins) to an append-only `audit_logs` table.',
-        'Revoke terminated users’ access immediately (no slow async RBAC propagation).',
+        'Record security-sensitive actions such as role updates, data exports, and logins in an append-only `audit_logs` table.',
+        'Revoke terminated users\' access immediately rather than waiting on slow asynchronous RBAC propagation.',
       ],
       example: {
         filename: 'src/modules/audit/logAction.ts',
@@ -1624,13 +1624,13 @@ await stripe.paymentIntents.create(
     id: 'sso',
     term: 'SSO',
     fullName: 'Single Sign-On',
-    shortTooltip: 'Enterprise login (SAML/OIDC) letting employees sign into your SaaS with Okta or Google Workspace.',
+    shortTooltip: 'SSO lets employees sign into your SaaS using a company identity provider such as Okta or Google Workspace.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'SSO delegates password and MFA checks to a customer company’s identity provider (Okta, Azure AD, Google), so IT admins can revoke a departing employee’s access from one central dashboard.',
+        'SSO delegates password and MFA verification to a customer company\'s identity provider, such as Okta, Azure AD, or Google. IT administrators can then revoke a departing employee\'s access from one central dashboard.',
       howItsUsed: [
-        'Usually integrated via OIDC/SAML libraries or auth providers (WorkOS, Auth0, Clerk, Firebase Auth).',
+        'Teams integrate SSO using OIDC or SAML libraries or auth providers such as WorkOS, Auth0, Clerk, or Firebase Auth.',
       ],
       example: {
         filename: 'src/auth/oidcCallback.ts',
@@ -1645,13 +1645,13 @@ const session = await createSession({ providerSub: sub, email, orgId });`,
     id: 'mfa',
     term: 'MFA',
     fullName: 'Multi-Factor Authentication',
-    shortTooltip: 'Requiring a second proof of identity (passkey, authenticator app) beyond just a password.',
+    shortTooltip: 'MFA requires a second proof of identity, such as a passkey or authenticator code, in addition to a password.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'MFA protects accounts even when passwords are leaked by requiring a second factor (authenticator TOTP code or WebAuthn passkey) owned strictly by the Auth module.',
+        'MFA protects accounts after a password leak by requiring a second factor, such as a TOTP authenticator code or a WebAuthn passkey. The Auth module owns and verifies those secrets.',
       howItsUsed: [
-        'Keep MFA secrets isolated in the Auth bounded context—Billing and Projects never touch them.',
+        'Keep MFA secrets isolated inside the Auth bounded context so Billing and Projects never read them.',
       ],
       example: {
         filename: 'src/modules/auth/verifyMfa.ts',
@@ -1670,14 +1670,14 @@ if (!valid) return res.status(401).json({ error: 'Invalid MFA code' });`,
     term: 'p95',
     aliases: ['p50', 'p99'],
     fullName: 'Latency Percentiles (p50 / p95 / p99)',
-    shortTooltip: 'Response time met by 50%, 95%, or 99% of requests — exposes tail slowness averages hide.',
+    shortTooltip: 'Latency percentiles show the response time met by 50%, 95%, or 99% of requests and expose tail slowness.',
     category: 'reliability',
     drawer: {
       plainEnglish:
-        'An "80ms average" can hide a brutal 4-second delay for 1 in 100 users. `p50` is the median user experience, while `p95` and `p99` measure your slowest 5% and 1% tail latency.',
+        'An 80 ms average can hide a 4-second delay for 1 in 100 users. `p50` is the median response time, while `p95` and `p99` measure the slowest 5% and 1% of requests.',
       howItsUsed: [
-        'Always set alerts and performance budgets on p95/p99 latency—never on averages.',
-        'One synchronous unindexed query or cold start shows up immediately in p99.',
+        'Set alerts and performance budgets on `p95` and `p99` latency rather than averages.',
+        'Unindexed database queries and serverless cold starts show up immediately in `p99`.',
       ],
       example: {
         filename: 'src/metrics/recordLatency.ts',
@@ -1695,13 +1695,13 @@ httpDurationHistogram.record(durationMs, { route: req.routePath });`,
     term: 'SLO',
     aliases: ['SLOs'],
     fullName: 'Service Level Objective',
-    shortTooltip: 'Internal reliability target (e.g., 99.9% uptime = ~43 min/mo budget) guiding engineering trade-offs.',
+    shortTooltip: 'An SLO is an internal reliability target, such as 99.9% uptime, that guides engineering priorities.',
     category: 'reliability',
     drawer: {
       plainEnglish:
-        'An SLO defines how reliable a service needs to be (like 99.9% success rate or p95 < 250ms). The remaining gap (0.1%) is your **Error Budget**—when it runs low, pause features and harden reliability.',
+        'An SLO defines how reliable a service must be, such as a 99.9% success rate or `p95` under 250 ms. The remaining 0.1%, about 43 minutes per month, is your error budget, and when it runs low you pause feature work to fix reliability.',
       howItsUsed: [
-        'Remember compounding math: 5 sequential 99.9% sync calls drop combined uptime to `0.999^5 ≈ 99.5%`!',
+        'Availability compounds across synchronous hops. Five sequential 99.9% calls drop combined uptime to about 99.5%.',
       ],
       example: {
         filename: 'src/ops/availabilityMath.ts',
@@ -1717,13 +1717,13 @@ const combinedAvailability = (perServiceSlo: number, hops: number) =>
     term: 'SLA',
     aliases: ['SLAs'],
     fullName: 'Service Level Agreement',
-    shortTooltip: 'External legal/commercial uptime promise to customers (usually looser than internal SLOs).',
+    shortTooltip: 'An SLA is a contractual uptime commitment to customers that is usually looser than internal SLOs.',
     category: 'reliability',
     drawer: {
       plainEnglish:
-        'An SLA is the binding contract with customers (often carrying billing credits if breached). Always set your internal SLO stricter than your public SLA so alarms fire before you break promises.',
+        'An SLA is a legal contract with customers that often carries billing credits if breached. Set your internal SLO stricter than your public SLA so alerts fire before you miss customer commitments.',
       howItsUsed: [
-        'Example: Promise customers a 99.5% SLA while engineering targets an internal 99.9% SLO.',
+        'Teams often promise customers a 99.5% SLA while targeting an internal 99.9% SLO.',
       ],
       example: {
         filename: 'docs/reliability-targets.md',
@@ -1737,13 +1737,13 @@ const combinedAvailability = (perServiceSlo: number, hops: number) =>
     id: 'rpo',
     term: 'RPO',
     fullName: 'Recovery Point Objective',
-    shortTooltip: 'Maximum acceptable amount of data loss (measured in time, e.g., 5 minutes) in a disaster.',
+    shortTooltip: 'RPO is the maximum amount of recent data loss, measured in time such as 5 minutes, acceptable in a disaster.',
     category: 'reliability',
     drawer: {
       plainEnglish:
-        'RPO answers: *"If the database burns down right now, how many minutes of recent writes can we afford to lose?"* Nightly backups = 24-hour RPO; continuous WAL archiving = near-zero RPO.',
+        'RPO defines how many minutes of recent writes a system can afford to lose if the primary database fails. Nightly backups give a 24-hour RPO, while continuous WAL archiving achieves a near-zero RPO.',
       howItsUsed: [
-        'Determines backup frequency and synchronous vs. asynchronous database replication.',
+        'RPO targets determine backup frequency and whether you need synchronous or asynchronous database replication.',
       ],
       example: {
         filename: 'infra/backup-policy.md',
@@ -1757,13 +1757,13 @@ const combinedAvailability = (perServiceSlo: number, hops: number) =>
     id: 'rto',
     term: 'RTO',
     fullName: 'Recovery Time Objective',
-    shortTooltip: 'Maximum acceptable downtime (e.g., 30 minutes) to get the system back online after a failure.',
+    shortTooltip: 'RTO is the maximum acceptable downtime, such as 30 minutes, to restore service after a major outage.',
     category: 'reliability',
     drawer: {
       plainEnglish:
-        'RTO answers: *"How quickly must we be back up after a major outage?"* Automated Multi-AZ failover achieves ~1–2 minute RTO, while restoring a huge backup manually may take hours.',
+        'RTO defines how fast engineers must restore service after a major outage. Automated Multi-AZ failover achieves a 1 to 2 minute RTO, while restoring a large backup manually can take hours.',
       howItsUsed: [
-        'Test your real RTO with regular restore drills—an untested backup is not a backup.',
+        'Verify your actual RTO with regular restore drills because an untested backup cannot be trusted during an outage.',
       ],
       example: {
         filename: 'infra/dr-drill.md',
@@ -1780,14 +1780,14 @@ const combinedAvailability = (perServiceSlo: number, hops: number) =>
     term: 'Multi-AZ',
     aliases: ['AZ'],
     fullName: 'Multiple Availability Zones',
-    shortTooltip: 'Running replicas across separate physical data centers in one region for automatic failover.',
+    shortTooltip: 'Multi-AZ deployments run replicas across separate physical data centers in one region for automatic failover.',
     category: 'reliability',
     drawer: {
       plainEnglish:
-        'Cloud regions contain isolated data centers called Availability Zones (AZs) with independent power and cooling. Running 2+ stateless app pods + a Multi-AZ database survives an entire data-center outage automatically.',
+        'Cloud regions contain isolated data centers called Availability Zones with independent power and cooling. Running two or more stateless application pods with a Multi-AZ database survives an entire data-center outage.',
       howItsUsed: [
-        'Best high-availability default—far cheaper and simpler than Multi-Region active-active.',
-        'Watch cross-AZ data transfer fees in chatty microservice clusters!',
+        'Multi-AZ is the standard high-availability setup and costs less than active-active multi-region deployments.',
+        'Watch cross-AZ data transfer fees in chatty microservice clusters.',
       ],
       example: {
         filename: 'infra/rds-ha.tf',
@@ -1803,13 +1803,13 @@ const combinedAvailability = (perServiceSlo: number, hops: number) =>
     id: 'sigterm',
     term: 'SIGTERM',
     fullName: 'Signal Terminate',
-    shortTooltip: 'Graceful shutdown OS signal sent before stopping a container so live requests can finish.',
+    shortTooltip: 'SIGTERM is the OS shutdown signal sent before stopping a container so active requests can finish.',
     category: 'ops',
     drawer: {
       plainEnglish:
-        'Before Kubernetes or a cloud host replaces a container during a deploy, it sends `SIGTERM` and waits ~30 seconds. Handling `SIGTERM` drains active payments and queue jobs instead of snapping connections mid-flight.',
+        'Before Kubernetes or a cloud host replaces a container during a deploy, it sends `SIGTERM` and waits about 30 seconds. Handling `SIGTERM` lets your server finish active payments and queue jobs instead of cutting off live connections.',
       howItsUsed: [
-        'Flip `/readyz` to `503`, close the HTTP server to new traffic, finish in-flight requests/jobs, close DB pools, and exit `0`.',
+        'When `SIGTERM` arrives, return `503` from `/readyz`, stop accepting new HTTP connections, finish in-flight work, close database pools, and exit with code `0`.',
       ],
       example: {
         filename: 'src/shutdown.ts',
@@ -1828,14 +1828,14 @@ const combinedAvailability = (perServiceSlo: number, hops: number) =>
     term: 'CI/CD',
     aliases: ['CI', 'CD'],
     fullName: 'Continuous Integration / Continuous Delivery',
-    shortTooltip: 'Automated pipelines that lint, test, check contracts, and safely deploy code on every commit.',
+    shortTooltip: 'CI/CD pipelines automate linting, testing, contract checks, and deployments on every code change.',
     category: 'ops',
     drawer: {
       plainEnglish:
-        'CI automatically runs typechecks, unit/contract tests, and module boundary lints on every pull request. CD automates safe rollouts (Rolling, Blue-Green, or Canary) to production.',
+        'CI runs typechecks, unit tests, contract tests, and module boundary lints on every pull request. CD automates Rolling, Blue-Green, or Canary rollouts to production.',
       howItsUsed: [
-        'Enforces Modular Monolith import boundaries (`eslint`) and Event Schema Registry checks before merge.',
-        'Microservices require independent CI/CD pipelines per service so squads never block each other.',
+        'CI enforces Modular Monolith import boundaries with ESLint and runs Event Schema Registry checks before merge.',
+        'Microservices need independent CI/CD pipelines per service so teams deploy without blocking each other.',
       ],
       example: {
         filename: '.github/workflows/ci.yml',
@@ -1852,13 +1852,13 @@ const combinedAvailability = (perServiceSlo: number, hops: number) =>
     id: 'qps',
     term: 'QPS',
     fullName: 'Queries Per Second',
-    shortTooltip: 'Throughput metric measuring how many requests or queries arrive every second.',
+    shortTooltip: 'QPS measures how many requests or queries arrive at a backend every second.',
     category: 'ops',
     drawer: {
       plainEnglish:
-        'QPS measures live traffic intensity (`dailyRequests / 86,400`). Always multiply average QPS by a peak burst factor (3x–10x) when sizing your backend—most early apps are far below 200 peak QPS.',
+        'QPS measures traffic throughput by dividing daily requests by 86,400 seconds. Multiply average QPS by a peak factor of 3x to 10x when sizing your backend, since most early applications stay well under 200 peak QPS.',
       howItsUsed: [
-        'Guides architecture sizing before over-engineering distributed infrastructure.',
+        'Estimating average and peak QPS helps teams size databases and compute before adding distributed infrastructure.',
       ],
       example: {
         filename: 'scripts/estimateQps.ts',
@@ -1873,13 +1873,13 @@ const peakQps = avgQps * 5; // plan for 5x rush-hour spikes`,
     id: 'dau',
     term: 'DAU',
     fullName: 'Daily Active Users',
-    shortTooltip: 'Number of unique users interacting with your application in a typical day.',
+    shortTooltip: 'DAU is the count of unique users who interact with an application during a typical day.',
     category: 'ops',
     drawer: {
       plainEnglish:
-        'DAU is the starting input for back-of-the-envelope capacity planning: multiply DAU by requests per user per day, divide by 86,400 seconds, and you instantly know your average QPS.',
+        'DAU is the starting number for capacity planning. Multiply DAU by average requests per user per day and divide by 86,400 seconds to calculate average QPS.',
       howItsUsed: [
-        '25,000 DAU × 40 req/day = 1M req/day ≈ 11.6 avg QPS — easily handled by one Modular Monolith!',
+        'At 25,000 DAU and 40 requests per user per day, an application handles 1 million requests per day, or about 11.6 average QPS, which fits one Modular Monolith.',
       ],
       example: {
         filename: 'scripts/sizing.ts',
@@ -1892,13 +1892,13 @@ const peakQps = avgQps * 5; // plan for 5x rush-hour spikes`,
     id: 'rpm',
     term: 'RPM',
     fullName: 'Requests Per Minute',
-    shortTooltip: 'Rate-limit unit commonly used by third-party APIs (like LLM providers and CRMs).',
+    shortTooltip: 'RPM is a rate-limit unit counting requests per minute, commonly enforced by LLM and CRM APIs.',
     category: 'ops',
     drawer: {
       plainEnglish:
-        'External APIs (OpenAI, HubSpot, Stripe) cap how many requests your workers can make per minute (RPM). Unthrottled bursts trigger HTTP `429 Too Many Requests`.',
+        'External APIs such as OpenAI, HubSpot, and Stripe cap how many requests your workers can send per minute. Unthrottled bursts trigger HTTP `429 Too Many Requests` responses.',
       howItsUsed: [
-        'Match your worker queue’s rate limiter to the provider’s RPM quota and delay `429` responses via `Retry-After`.',
+        'Configure your worker queue rate limiter to match the provider\'s RPM quota, and delay `429` retries using the `Retry-After` header.',
       ],
       example: {
         filename: 'src/workers/llmQueue.ts',
@@ -1914,13 +1914,13 @@ const worker = new Worker('embed-docs', processDoc, {
     id: 'ttft',
     term: 'TTFT',
     fullName: 'Time To First Token',
-    shortTooltip: 'How fast an AI/LLM endpoint starts streaming the first words back to the user.',
+    shortTooltip: 'TTFT measures how quickly an AI endpoint returns the first streamed token to the user.',
     category: 'reliability',
     drawer: {
       plainEnglish:
-        'For LLM chat apps, waiting 15 seconds for the entire answer feels broken. Streaming tokens over SSE drops perceived wait to TTFT (<1 second) while the rest of the answer types in live.',
+        'In LLM chat applications, waiting 15 seconds for a full response blocks the user from reading anything until generation finishes. Streaming tokens over SSE brings TTFT under 1 second while the rest of the response arrives live.',
       howItsUsed: [
-        'Use Server-Sent Events (SSE) on a lightweight web/streaming service for interactive AI chat.',
+        'Serve interactive AI chat with Server-Sent Events on a dedicated web or streaming service.',
       ],
       example: {
         filename: 'src/routes/chatStream.ts',
@@ -1938,13 +1938,13 @@ res.end();`,
     term: 'LLM',
     aliases: ['LLMs'],
     fullName: 'Large Language Model',
-    shortTooltip: 'AI model (like Gemini or GPT) with slow streaming responses and strict RPM rate limits.',
+    shortTooltip: 'An LLM is a generative AI model such as Gemini or GPT that streams slow responses under strict RPM limits.',
     category: 'architecture',
     drawer: {
       plainEnglish:
-        'LLM APIs behave very differently from fast SQL queries: calls take 5–40 seconds, stream tokens incrementally, and enforce strict RPM quotas—making hybrid async pipelines + SSE streaming essential.',
+        'LLM APIs behave differently from fast SQL queries. Calls take 5 to 40 seconds, stream tokens incrementally, and enforce RPM quotas, which calls for asynchronous worker pipelines and SSE streaming.',
       howItsUsed: [
-        'Use Event-Driven rate-limited workers for batch ingestion (OCR → Chunk → Embed) and SSE for live chat.',
+        'Use event-driven rate-limited workers for batch ingestion steps such as OCR, chunking, and embedding, and use SSE for live chat.',
       ],
       example: {
         filename: 'src/ai/embedWithBackoff.ts',
@@ -1960,13 +1960,13 @@ if (resp.status === 429) {
     id: 'ml',
     term: 'ML',
     fullName: 'Machine Learning',
-    shortTooltip: 'Predictive/ranking models (often Python/GPU) frequently isolated from core web request paths.',
+    shortTooltip: 'ML models handle prediction and ranking, often in Python on GPU servers isolated from core web routes.',
     category: 'architecture',
     drawer: {
       plainEnglish:
-        'ML ranking, fraud detection, or recommendation services often run in Python on specialized CPU/GPU hardware—one of the cleanest reasons to isolate them behind a timeout + fallback.',
+        'ML services for ranking, fraud detection, or recommendations often run in Python on dedicated CPU or GPU servers. Isolating them behind a short timeout and fallback protects core web latency.',
       howItsUsed: [
-        'Always wrap non-critical ML calls (like recommendations) in a short timeout + cached fallback.',
+        'Wrap non-critical ML calls such as recommendations in a short timeout with a cached fallback list.',
       ],
       example: {
         filename: 'home-bff/src/getPicks.ts',
@@ -1980,13 +1980,13 @@ if (resp.status === 429) {
     id: 'iot',
     term: 'IoT',
     fullName: 'Internet of Things',
-    shortTooltip: 'Connected physical devices (sensors, thermostats) emitting continuous telemetry streams.',
+    shortTooltip: 'IoT systems connect physical devices such as sensors and thermostats that emit continuous telemetry.',
     category: 'architecture',
     drawer: {
       plainEnglish:
-        'IoT platforms ingest tens of thousands of sensor readings per second—a textbook fit for Event-Driven streams (Kafka/Event Hubs) partitioned by `deviceId` with independent alerting vs. archival consumers.',
+        'IoT platforms ingest tens of thousands of sensor readings per second. Event-driven streams such as Kafka or Event Hubs partitioned by `deviceId` separate real-time alerting from long-term archival consumers.',
       howItsUsed: [
-        'Partition events by `deviceId` so each device’s readings stay strictly ordered.',
+        'Partition telemetry topics by `deviceId` so readings from each physical device stay in order.',
       ],
       example: {
         filename: 'ingest/src/publishReading.ts',
@@ -2002,13 +2002,13 @@ if (resp.status === 429) {
     id: 'io',
     term: 'I/O',
     fullName: 'Input / Output',
-    shortTooltip: 'Waiting on networks, databases, or disks (non-blocking in Node.js) vs. heavy CPU computation.',
+    shortTooltip: 'I/O is time spent waiting on networks, databases, or disks, which Node.js handles without blocking.',
     category: 'ops',
     drawer: {
       plainEnglish:
-        'Node.js handles thousands of concurrent I/O operations (waiting on Postgres, Redis, or HTTP) effortlessly on one thread—but heavy synchronous CPU work (PDF/CSV hashing) freezes the entire event loop.',
+        'Node.js handles thousands of concurrent I/O waits on PostgreSQL, Redis, or HTTP on one thread. Heavy synchronous CPU work such as PDF generation or CSV hashing blocks the event loop for all active requests.',
       howItsUsed: [
-        'Keep HTTP routes I/O-bound and push heavy CPU jobs into background worker processes or Serverless workers.',
+        'Keep HTTP routes I/O-bound and move heavy CPU jobs into background worker processes or serverless functions.',
       ],
       example: {
         filename: 'src/routes/export.ts',
@@ -2023,13 +2023,13 @@ return res.status(202).json({ status: 'queued' });`,
     id: 'oom',
     term: 'OOM',
     fullName: 'Out of Memory',
-    shortTooltip: 'Crash (SIGKILL) when a server or queue buffers too much data in RAM and exceeds its memory limit.',
+    shortTooltip: 'An OOM kill occurs when a process exceeds its RAM limit and the OS terminates it with SIGKILL.',
     category: 'reliability',
     drawer: {
       plainEnglish:
-        'When a container loads an entire 100,000-row export or unbounded in-memory queue into RAM, the OS kills the process instantly (`OOMKilled`), dropping all live requests.',
+        'When a container loads a 100,000-row export or an unbounded in-memory queue into RAM, the OS terminates the process immediately with `OOMKilled` and drops all active requests.',
       howItsUsed: [
-        'Stream large files/CSVs chunk-by-chunk, enforce max page limits, and bound queue depths.',
+        'Stream large files and CSV exports chunk by chunk, enforce maximum page sizes, and cap queue depths.',
       ],
       example: {
         filename: 'src/workers/streamCsv.ts',
@@ -2045,13 +2045,13 @@ for await (const row of db.cursor('SELECT id, title FROM tasks WHERE org_id = $1
     id: 'gc',
     term: 'GC',
     fullName: 'Garbage Collection',
-    shortTooltip: 'Automatic memory cleanup in Node/Java/Go that can briefly pause execution ("stop-the-world").',
+    shortTooltip: 'Garbage collection reclaims unused memory in Node.js, Java, and Go and can briefly pause execution.',
     category: 'reliability',
     drawer: {
       plainEnglish:
-        'Managed runtimes periodically pause your app for milliseconds (or seconds under heavy allocation) to reclaim unused RAM—which can cause p99 latency spikes or let a distributed Redis lock expire mid-work!',
+        'Managed runtimes periodically pause execution for milliseconds, or seconds under heavy allocation, to reclaim unused RAM. Those pauses can spike `p99` latency or let a distributed Redis lock expire mid-job.',
       howItsUsed: [
-        'Avoid allocating giant temporary arrays in HTTP handlers; use Fencing Tokens if relying on distributed locks.',
+        'Avoid allocating large temporary arrays inside HTTP handlers, and attach fencing tokens when relying on distributed locks.',
       ],
       example: {
         filename: 'src/workers/fencedUpdate.sql',
@@ -2065,13 +2065,13 @@ UPDATE jobs SET result = $1, last_token = $2 WHERE id = $3 AND last_token < $2;`
     id: 'vpc',
     term: 'VPC',
     fullName: 'Virtual Private Cloud',
-    shortTooltip: 'Isolated private cloud network where databases and internal services run off the public internet.',
+    shortTooltip: 'A VPC is an isolated private cloud network where databases and internal services run off the public internet.',
     category: 'ops',
     drawer: {
       plainEnglish:
-        'A VPC shields private databases (like RDS Postgres) from the public internet. Only attach Serverless functions to a VPC when they actually need private DB access (otherwise use HTTP proxies or keep them outside).',
+        'A VPC keeps private databases such as RDS PostgreSQL unreachable from the public internet. Attach serverless functions to a VPC only when they need direct access to private databases.',
       howItsUsed: [
-        'Databases sit in private subnets; API Gateways and Load Balancers sit in public subnets.',
+        'Place databases in private subnets, and place API Gateways and Load Balancers in public subnets.',
       ],
       example: {
         filename: 'infra/vpc-layout.md',
@@ -2085,13 +2085,13 @@ Private Subnet -> App Containers / RDS Postgres / Redis (no public IP)`,
     id: 'eni',
     term: 'ENI',
     fullName: 'Elastic Network Interface',
-    shortTooltip: 'Virtual network card attached to cloud compute instances or VPC-connected serverless functions.',
+    shortTooltip: 'An ENI is a virtual network interface attached to cloud instances or VPC-connected serverless functions.',
     category: 'ops',
     drawer: {
       plainEnglish:
-        'When a serverless function joins a private VPC, the cloud maps it through a virtual network interface (ENI). Keep non-DB functions outside the VPC to keep cold starts and network setup minimal.',
+        'When a serverless function runs inside a private VPC, the cloud provider connects it through a virtual network interface called an ENI. Keeping non-database functions outside the VPC reduces cold starts and networking overhead.',
       howItsUsed: [
-        'AWS Hyperplane ENIs made VPC Lambdas much faster, though skipping unnecessary VPC attachments is still cleaner.',
+        'AWS Hyperplane ENIs sped up VPC Lambda startup, though skipping unneeded VPC attachments still simplifies networking.',
       ],
       relatedTerms: ['vpc', 'faas', 'nat'],
     },
@@ -2100,13 +2100,13 @@ Private Subnet -> App Containers / RDS Postgres / Redis (no public IP)`,
     id: 'nat',
     term: 'NAT',
     fullName: 'Network Address Translation (Gateway)',
-    shortTooltip: 'Network router letting private-subnet servers make outbound internet calls (e.g., to Stripe).',
+    shortTooltip: 'A NAT gateway lets servers in private cloud subnets make outbound calls to public APIs such as Stripe.',
     category: 'ops',
     drawer: {
       plainEnglish:
-        'Containers inside a private VPC subnet have no public IP—a NAT Gateway lets them reach external APIs (Stripe, SendGrid) securely, though NAT gateways carry fixed monthly + per-GB charges.',
+        'Containers inside a private VPC subnet have no public IP address. A NAT Gateway routes their outbound calls to external APIs such as Stripe or SendGrid, and cloud providers bill both fixed monthly fees and per-GB transfer charges.',
       howItsUsed: [
-        'Account for NAT Gateway fees when estimating Microservices / private-VPC cloud bills.',
+        'Include NAT Gateway hourly and data-transfer costs when estimating cloud bills for private-VPC microservices.',
       ],
       relatedTerms: ['vpc', 'ip', 'dns'],
     },
@@ -2116,13 +2116,13 @@ Private Subnet -> App Containers / RDS Postgres / Redis (no public IP)`,
     term: 'SDK',
     aliases: ['SDKs'],
     fullName: 'Software Development Kit',
-    shortTooltip: 'Official client library (e.g., AWS SDK v3, Stripe SDK) for calling cloud or partner services.',
+    shortTooltip: 'An SDK is an official client library such as AWS SDK v3 or the Stripe SDK for calling external services.',
     category: 'ops',
     drawer: {
       plainEnglish:
-        'An SDK wraps raw HTTP auth and retries into typed methods. In Serverless functions, import small modular SDK v3 sub-packages and initialize the client **outside** the handler for fast cold starts.',
+        'An SDK wraps raw HTTP authentication, serialization, and retries into typed methods. In serverless functions, import modular AWS SDK v3 sub-packages and initialize clients outside the handler to cut cold-start latency.',
       howItsUsed: [
-        'Import `@aws-sdk/client-s3` (tiny) instead of monolithic bundles, and hoist `new S3Client()` to module scope.',
+        'Import modular packages such as `@aws-sdk/client-s3` instead of full bundles, and initialize `new S3Client()` once at module scope.',
       ],
       example: {
         filename: 'functions/upload.ts',
@@ -2138,13 +2138,13 @@ export async function handler() { /* reuse s3 */ }`,
     id: 'sre',
     term: 'SRE',
     fullName: 'Site Reliability Engineering',
-    shortTooltip: 'Engineering discipline managing production uptime, SLOs, observability, and deployment safety.',
+    shortTooltip: 'SRE is the engineering practice focused on production uptime, SLOs, observability, and deployment safety.',
     category: 'ops',
     drawer: {
       plainEnglish:
-        'SRE applies software engineering to infrastructure—automating CI/CD, alerts, distributed tracing, and disaster recovery drills. Microservices usually require dedicated SRE/platform support.',
+        'SRE applies software engineering to infrastructure operations. SRE teams automate CI/CD, alerting, distributed tracing, and disaster recovery drills. Microservice organizations usually need dedicated SRE or platform engineers.',
       howItsUsed: [
-        'Tracks the 4 Golden Signals: Latency (p95/p99), Traffic (QPS), Errors, and Saturation.',
+        'SRE teams monitor the four Golden Signals: latency at `p95` and `p99`, traffic in QPS, error rate, and saturation.',
       ],
       relatedTerms: ['slo', 'sla', 'ci-cd', 'p95'],
     },
@@ -2153,14 +2153,14 @@ export async function handler() { /* reuse s3 */ }`,
     id: 'uuid',
     term: 'UUID',
     fullName: 'Universally Unique Identifier',
-    shortTooltip: '128-bit random unique ID (`550e8400-...`) safe to generate independently without a central DB.',
+    shortTooltip: 'A UUID is a 128-bit unique identifier such as `550e8400-...` generated without a central database.',
     category: 'data',
     drawer: {
       plainEnglish:
-        'UUIDs (especially `crypto.randomUUID()` or time-sortable UUIDv7) let clients, gateways, and producers generate globally unique IDs for `eventId`, `Idempotency-Key`, and `x-request-id` without coordinating with one database.',
+        'UUIDs generated with `crypto.randomUUID()` or time-sortable UUIDv7 let clients, gateways, and event producers create globally unique values for `eventId`, `Idempotency-Key`, and `x-request-id` without querying a central database.',
       howItsUsed: [
-        'Assign every emitted event an `eventId: crypto.randomUUID()` for consumer deduplication.',
-        'Prefer UUIDv7 (time-ordered) over random UUIDv4 for high-write SQL primary keys to keep B-tree indexes compact.',
+        'Assign every published event an `eventId` from `crypto.randomUUID()` for consumer deduplication.',
+        'Use time-ordered UUIDv7 instead of random UUIDv4 for high-write SQL primary keys so B-tree indexes stay compact.',
       ],
       example: {
         filename: 'src/shared/ids.ts',
@@ -2179,70 +2179,70 @@ const requestId = req.headers['x-request-id'] ?? randomUUID();`,
     id: 'ai',
     term: 'AI',
     fullName: 'Artificial Intelligence',
-    shortTooltip: 'Machine-driven reasoning, generation, and classification systems (including LLMs and ML models).',
+    shortTooltip: 'AI covers machine-driven reasoning, text generation, and classification systems, including LLMs and ML models.',
     category: 'general',
   },
   {
     id: 'aws',
     term: 'AWS',
     fullName: 'Amazon Web Services',
-    shortTooltip: 'Cloud provider offering managed services like Lambda (FaaS), S3, SQS, SNS, and RDS.',
+    shortTooltip: 'AWS is a cloud provider offering managed services including Lambda, S3, SQS, SNS, and RDS.',
     category: 'ops',
   },
   {
     id: 'b2b',
     term: 'B2B',
     fullName: 'Business-to-Business',
-    shortTooltip: 'Software sold to companies/organizations (typically multi-tenant with org roles and billing).',
+    shortTooltip: 'B2B software serves companies and organizations, typically with multi-tenant isolation, roles, and organization billing.',
     category: 'general',
   },
   {
     id: 'cpu',
     term: 'CPU',
     fullName: 'Central Processing Unit',
-    shortTooltip: 'Main compute processor — heavy synchronous CPU loops freeze Node.js’s single event loop.',
+    shortTooltip: 'The CPU executes application instructions, and heavy synchronous CPU loops block Node.js\'s single event loop.',
     category: 'ops',
   },
   {
     id: 'crm',
     term: 'CRM',
     fullName: 'Customer Relationship Management',
-    shortTooltip: 'Sales/lead tracking platform like HubSpot or Salesforce (often synced via async webhooks).',
+    shortTooltip: 'A CRM platform such as HubSpot or Salesforce tracks sales leads and often syncs with backends through webhooks.',
     category: 'general',
   },
   {
     id: 'csv',
     term: 'CSV',
     fullName: 'Comma-Separated Values',
-    shortTooltip: 'Plain-text spreadsheet format often generated asynchronously in background export workers.',
+    shortTooltip: 'CSV is a plain-text spreadsheet format that backends usually generate asynchronously in background export workers.',
     category: 'general',
   },
   {
     id: 'dr',
     term: 'DR',
     fullName: 'Disaster Recovery',
-    shortTooltip: 'Plans, backups, and failover drills for restoring service after major outages (RPO & RTO).',
+    shortTooltip: 'Disaster recovery covers the backups, failover plans, and restore drills that meet RPO and RTO targets after major outages.',
     category: 'reliability',
   },
   {
     id: 'gb',
     term: 'GB',
     fullName: 'Gigabyte',
-    shortTooltip: 'Unit of data/memory (~1 billion bytes); serverless bills compute in GB-seconds.',
+    shortTooltip: 'A gigabyte equals about 1 billion bytes, and serverless platforms bill compute usage in GB-seconds.',
     category: 'ops',
   },
   {
     id: 'gpu',
     term: 'GPU',
     fullName: 'Graphics Processing Unit',
-    shortTooltip: 'Specialized parallel hardware used for AI inference, ML training, and video encoding.',
+    shortTooltip: 'A GPU is parallel compute hardware used for AI inference, ML model training, and video encoding.',
     category: 'ops',
   },
   {
     id: 'hr',
     term: 'HR',
     fullName: 'Human Resources',
-    shortTooltip: 'Employee directory, leave approvals, and payroll management domain.',
+    shortTooltip: 'HR software manages employee directories, leave approvals, and payroll workflows.',
     category: 'general',
   },
   {
@@ -2250,56 +2250,56 @@ const requestId = req.headers['x-request-id'] ?? randomUUID();`,
     term: 'ID',
     aliases: ['IDs'],
     fullName: 'Identifier',
-    shortTooltip: 'Unique reference key (like `userId`, `tripId`, or `eventId`) pointing to a specific record or request.',
+    shortTooltip: 'An ID is a unique key such as `userId`, `tripId`, or `eventId` that identifies one record or request.',
     category: 'general',
   },
   {
     id: 'it',
     term: 'IT',
     fullName: 'Information Technology',
-    shortTooltip: 'Organization’s internal systems, access management, and security operations team.',
+    shortTooltip: 'IT teams manage an organization\'s internal systems, access controls, and security operations.',
     category: 'general',
   },
   {
     id: 'js',
     term: 'JS',
     fullName: 'JavaScript',
-    shortTooltip: 'Dynamic language powering web browsers and Node.js backend runtimes.',
+    shortTooltip: 'JavaScript is the dynamic programming language that runs in web browsers and Node.js backend runtimes.',
     category: 'general',
   },
   {
     id: 'kb',
     term: 'KB',
     fullName: 'Kilobyte',
-    shortTooltip: 'Unit of data (~1,024 bytes), commonly used to measure average API JSON payload sizes.',
+    shortTooltip: 'A kilobyte equals about 1,024 bytes and is a common unit for measuring API JSON payload sizes.',
     category: 'ops',
   },
   {
     id: 'mvp',
     term: 'MVP',
     fullName: 'Minimum Viable Product',
-    shortTooltip: 'Lean first launch built quickly to validate real customer value before heavy scaling.',
+    shortTooltip: 'An MVP is an initial product release built to validate customer value before investing in heavy scale.',
     category: 'general',
   },
   {
     id: 'npm',
     term: 'NPM',
     fullName: 'Node Package Manager',
-    shortTooltip: 'JavaScript/TypeScript package registry and dependency manager.',
+    shortTooltip: 'NPM is the package registry and dependency manager for JavaScript and TypeScript projects.',
     category: 'ops',
   },
   {
     id: 'ocr',
     term: 'OCR',
     fullName: 'Optical Character Recognition',
-    shortTooltip: 'Extracting searchable text from scanned receipts, images, or PDFs (CPU-heavy background work).',
+    shortTooltip: 'OCR extracts searchable text from scanned receipts, images, or PDFs in CPU-heavy background jobs.',
     category: 'general',
   },
   {
     id: 'os',
     term: 'OS',
     fullName: 'Operating System',
-    shortTooltip: 'Underlying server software (e.g., Linux) that managed Serverless platforms patch for you.',
+    shortTooltip: 'An operating system such as Linux runs on cloud servers and is patched by managed serverless platforms.',
     category: 'ops',
   },
   {
@@ -2307,28 +2307,28 @@ const requestId = req.headers['x-request-id'] ?? randomUUID();`,
     term: 'PDF',
     aliases: ['PDFs'],
     fullName: 'Portable Document Format',
-    shortTooltip: 'Fixed-layout document format; generating PDFs is CPU-heavy and belongs off the HTTP request path.',
+    shortTooltip: 'PDF is a fixed-layout document format whose CPU-heavy generation belongs in background workers rather than HTTP handlers.',
     category: 'general',
   },
   {
     id: 'png',
     term: 'PNG',
     fullName: 'Portable Network Graphics',
-    shortTooltip: 'Lossless image format commonly resized/generated in async media worker functions.',
+    shortTooltip: 'PNG is a lossless image format often resized or generated by asynchronous media worker functions.',
     category: 'general',
   },
   {
     id: 'pos',
     term: 'POS',
     fullName: 'Point of Sale',
-    shortTooltip: 'In-store/restaurant order terminal software that receives live online order updates.',
+    shortTooltip: 'POS terminal software runs in stores and restaurants and receives live online order updates.',
     category: 'general',
   },
   {
     id: 'ram',
     term: 'RAM',
     fullName: 'Random Access Memory',
-    shortTooltip: 'Fast volatile server memory — cleared immediately on server crash or container restart.',
+    shortTooltip: 'RAM is fast volatile server memory that clears whenever a server crashes or a container restarts.',
     category: 'ops',
   },
   {
@@ -2336,11 +2336,11 @@ const requestId = req.headers['x-request-id'] ?? randomUUID();`,
     term: 'SAM',
     aliases: ['AWS SAM'],
     fullName: 'AWS Serverless Application Model',
-    shortTooltip: 'Official AWS framework and CLI for defining, locally testing, and deploying Lambda functions, APIs, and queues.',
+    shortTooltip: 'AWS SAM is an AWS framework and CLI for defining, testing, and deploying Lambda functions, APIs, and queues.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'AWS SAM extends CloudFormation with concise shorthand (`AWS::Serverless::Function`) so you declare Lambda functions, API Gateway routes, SQS queues, and least-privilege IAM policies in one `template.yaml` file.',
+        'AWS SAM extends CloudFormation with shorthand resources such as `AWS::Serverless::Function`. You declare Lambda functions, API Gateway routes, SQS queues, and least-privilege IAM policies in one `template.yaml` file.',
       howItsUsed: [
         'Run `sam local start-api` to test Lambda handlers locally in Docker before deploying to AWS.',
       ],
@@ -2354,56 +2354,56 @@ const requestId = req.headers['x-request-id'] ?? randomUUID();`,
     id: 'sms',
     term: 'SMS',
     fullName: 'Short Message Service',
-    shortTooltip: 'Text messaging alerts usually sent asynchronously via a consumer so Checkout never waits.',
+    shortTooltip: 'Background consumers send SMS text alerts asynchronously so checkout requests do not wait on mobile carriers.',
     category: 'general',
   },
   {
     id: 'tldr',
     term: 'TL;DR',
-    fullName: 'Too Long; Didn’t Read',
-    shortTooltip: 'Quick 2-sentence summary of the core takeaway.',
+    fullName: "Too Long; Didn't Read",
+    shortTooltip: 'TL;DR marks a short two-sentence summary of the main takeaway.',
     category: 'general',
   },
   {
     id: 'ts',
     term: 'TS',
     fullName: 'TypeScript',
-    shortTooltip: 'Statically typed superset of JavaScript used throughout this course’s backend examples.',
+    shortTooltip: 'TypeScript is a statically typed superset of JavaScript used throughout this course\'s backend examples.',
     category: 'general',
   },
   {
     id: 'tv',
     term: 'TV',
     fullName: 'Television',
-    shortTooltip: 'Smart TV / living-room client app consuming backend APIs.',
+    shortTooltip: 'Smart TV and living-room applications consume backend APIs alongside web and mobile clients.',
     category: 'general',
   },
   {
     id: 'uhd',
     term: 'UHD',
     fullName: 'Ultra High Definition (4K)',
-    shortTooltip: 'High-bitrate 4K video tier checked against user subscription entitlements.',
+    shortTooltip: 'UHD is a high-bitrate 4K video tier that streaming backends verify against user subscription entitlements.',
     category: 'general',
   },
   {
     id: 'ui',
     term: 'UI',
     fullName: 'User Interface',
-    shortTooltip: 'Visual screens and interactive controls users see in the web or mobile app.',
+    shortTooltip: 'The UI consists of the screens and interactive controls users see in a web or mobile application.',
     category: 'general',
   },
   {
     id: 'ux',
     term: 'UX',
     fullName: 'User Experience',
-    shortTooltip: 'Overall responsiveness, clarity, and feel of the product for end users.',
+    shortTooltip: 'UX describes how fast, clear, and predictable a product is for end users.',
     category: 'general',
   },
   {
     id: 'vip',
     term: 'VIP',
     fullName: 'Very Important Person',
-    shortTooltip: 'High-tier or enterprise customer requiring dedicated isolation or priority SLAs.',
+    shortTooltip: 'A VIP account is a high-tier or enterprise customer that may require dedicated isolation or priority SLAs.',
     category: 'general',
   },
   {
@@ -2411,7 +2411,7 @@ const requestId = req.headers['x-request-id'] ?? randomUUID();`,
     term: 'VM',
     aliases: ['VMs'],
     fullName: 'Virtual Machine',
-    shortTooltip: 'Always-on virtual cloud server running an operating system and backend process.',
+    shortTooltip: 'A virtual machine is an always-on cloud server running an operating system and backend processes.',
     category: 'ops',
   },
 ];

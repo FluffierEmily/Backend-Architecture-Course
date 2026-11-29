@@ -205,7 +205,7 @@ export function DecisionSimulator({
                         }`}
                       >
                         <span className="truncate">
-                          {idx + 1}. {s.company} — {s.title}
+                          {idx + 1}. {s.company}: {s.title}
                         </span>
                         {savedChoice && (
                           <Check
@@ -464,7 +464,7 @@ export function DecisionSimulator({
             <SubPanel>
               <div className="mb-4 flex items-center justify-between gap-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Trade-Off Scorecard (1–5)
+                  Trade-Off Scorecard (1-5)
                 </p>
                 {simulatedArch !== scenario.bestFit && (
                   <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
@@ -518,7 +518,7 @@ export function DecisionSimulator({
                   }
                   className="mt-5"
                 >
-                  {bestFitModule.name} — {bestFitOutcome.headline}
+                  {bestFitModule.name}. {bestFitOutcome.headline}
                 </CalloutBox>
               )}
 

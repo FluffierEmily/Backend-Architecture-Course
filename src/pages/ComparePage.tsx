@@ -25,31 +25,31 @@ const PRIORITY_FILTERS: PriorityFilter[] = [
     id: 'all',
     label: 'Show All Equally',
     recommended: [],
-    tip: 'Compare every trade-off side-by-side. Notice there is no single "best" architecture — only best fits for your constraints.',
+    tip: 'Compare each trade-off side by side. No single architecture fits every team, so choose based on your constraints.',
   },
   {
     id: 'small-team',
     label: 'Small Team & Fast MVP',
     recommended: ['modular-monolith', 'serverless'],
-    tip: 'Start with a Modular Monolith for cohesive CRUD/SaaS apps, or Serverless for tiny event/webhook glue.',
+    tip: 'Start with a Modular Monolith for cohesive CRUD and SaaS apps, or Serverless for small event and webhook handlers.',
   },
   {
     id: 'spiky',
     label: 'Spiky Traffic / Zero Idle Cost',
     recommended: ['serverless', 'event-driven'],
-    tip: 'Serverless shines when traffic sits idle most of the time and suddenly bursts; queues/EDA buffer downstream bottlenecks.',
+    tip: 'Serverless fits traffic that stays idle most of the time and spikes suddenly. Queues and EDA buffer downstream bottlenecks.',
   },
   {
     id: 'multi-team',
     label: 'Large Multi-Team Autonomy',
     recommended: ['microservices', 'event-driven'],
-    tip: 'Once 30+ engineers collide on deploys or need different languages/hardware, Microservices (often paired with EDA) unlock independent velocity.',
+    tip: 'Once more than 30 engineers block each other on deploys or need different languages and hardware, Microservices paired with EDA let teams ship independently.',
   },
   {
     id: 'fan-out',
     label: 'Real-Time Multi-Consumer Fan-Out',
     recommended: ['event-driven'],
-    tip: 'When one business fact triggers 4+ independent downstream reactions, Event-Driven Architecture keeps producers clean and resilient.',
+    tip: 'When one event triggers 4 or more independent downstream actions, Event-Driven Architecture decouples the producer from those consumers.',
   },
 ];
 
@@ -84,38 +84,38 @@ const HYBRID_COMBOS = [
   {
     architectures: ['modular-monolith', 'serverless'] as const,
     title: 'Modular Monolith + Serverless Workers',
-    pattern: 'Startup Sweet Spot',
+    pattern: 'Startup Default',
     detail:
-      'Keep core auth, users, and billing in one clean Modular Monolith, while offloading spiky PDF exports, image thumbnails, and webhook handlers to Serverless functions.',
+      'Keep auth, users, and billing in one Modular Monolith, and move spiky PDF exports, image thumbnails, and webhook handlers to Serverless functions.',
   },
   {
     architectures: ['modular-monolith', 'event-driven'] as const,
     title: 'Modular Monolith + Persistent Job Queue',
     pattern: 'Durable Async Without Microservices',
     detail:
-      'Add Redis (BullMQ) or Postgres (pg-boss) so one codebase runs both fast HTTP handlers and crash-safe background email/report workers.',
+      'Add Redis with BullMQ or Postgres with pg-boss so one codebase runs fast HTTP handlers alongside crash-safe background email and report workers.',
   },
   {
     architectures: ['microservices', 'event-driven'] as const,
     title: 'Microservices + Event-Driven Backbone',
     pattern: 'Large-Scale Standard',
     detail:
-      'Use synchronous HTTP/gRPC for user-facing reads (Search, Checkout), and publish domain events to Kafka/RabbitMQ so Billing, Analytics, and Notifications react without tight coupling.',
+      'Use synchronous HTTP or gRPC for user-facing requests such as Search and Checkout, and publish domain events to Kafka or RabbitMQ so Billing, Analytics, and Notifications react asynchronously.',
   },
 ] as const;
 
 const STRANGLER_STEPS = [
   {
     step: 'Step 1 · Place a Routing Layer in Front',
-    desc: 'Route all traffic through an API Gateway or reverse proxy in front of your existing monolith so clients never notice backend moves.',
+    desc: 'Route all traffic through an API Gateway or reverse proxy in front of your existing monolith so clients stay insulated from backend moves.',
   },
   {
     step: 'Step 2 · Extract One High-Pain Slice',
-    desc: 'Pick the single bottleneck module (e.g., Video Encoding or PDF Billing), build it as an isolated service/function with its own DB, and route just `/api/reports/*` to it.',
+    desc: 'Pick one bottleneck module, such as Video Encoding or PDF Billing. Build it as an isolated service or function with its own DB, and route `/api/reports/*` to it.',
   },
   {
     step: 'Step 3 · Verify, Observe & Repeat Only If Needed',
-    desc: 'Compare latency and error rates in production before deleting the old code path. Often extracting 1–2 hot modules solves 90% of scaling pain without splitting everything.',
+    desc: 'Compare latency and error rates in production before deleting the old code path. Extracting 1 or 2 hot modules often removes most scaling bottlenecks without splitting the whole app.',
   },
 ] as const;
 
@@ -123,22 +123,22 @@ const DB_SPLIT_STEPS = [
   {
     step: '1. Break SQL JOINs & FKs',
     detail:
-      'Replace cross-module foreign keys and JOINs with module API calls so tables are logically independent.',
+      'Replace cross-module foreign keys and JOINs with module API calls so each table group is independent.',
   },
   {
     step: '2. Outbox / CDC Sync',
     detail:
-      'Stream writes from old tables into the new DB via an Outbox or Debezium CDC (prefer over raw dual-writes, which drift on partial failures).',
+      'Stream writes from old tables into the new DB with an Outbox or Debezium CDC. Avoid raw dual-writes, which drift when one write fails.',
   },
   {
     step: '3. Backfill & Shadow Reads',
     detail:
-      'Copy past rows, then run shadow reads (query both DBs in the background, log diffs, and still return the old DB’s answer) until parity hits 100%.',
+      'Copy historical rows, then run shadow reads that query both DBs, log differences, and still return the old DB\'s answer until results match 100%.',
   },
   {
     step: '4. Cut Over & Retire',
     detail:
-      'Flip live reads/writes to the new service DB, pause before deleting, then drop legacy tables safely.',
+      'Switch live reads and writes to the new service DB, wait through a rollback window, and then drop the old tables.',
   },
 ] as const;
 
@@ -149,26 +149,26 @@ const ADR_TEMPLATE_MD = `# ADR-001: Choose Initial Backend Architecture
 - **Owners:** Backend / Product Engineering
 
 ## 1. Context & Non-Functional Requirements (NFRs)
-- **Team size & skills:** e.g., 5 TypeScript engineers, no dedicated SRE
-- **Traffic profile:** e.g., ~25 avg QPS, ~150 peak QPS (~65M req/month)
-- **Consistency & latency:** e.g., Strong ACID for billing; p95 < 250ms
-- **Compliance / isolation:** e.g., B2B multi-tenant with Postgres RLS
+- **Team size & skills:** 5 TypeScript engineers, no dedicated SRE
+- **Traffic profile:** 25 average QPS, 150 peak QPS, about 65M requests per month
+- **Consistency & latency:** Strong ACID for billing; p95 under 250ms
+- **Compliance / isolation:** B2B multi-tenant with Postgres RLS
 
 ## 2. Options Considered
-1. **Modular Monolith** — Fast MVP velocity, ACID transactions, lowest ops overhead.
-2. **Microservices** — High ops cost for 5 devs; premature without squad bottlenecks.
-3. **Serverless** — Great for spiky PDF/webhook workers, heavier for relational CRUD.
-4. **Event-Driven** — Unneeded broker overhead for core synchronous flows.
+1. **Modular Monolith.** Fast MVP delivery, ACID transactions, lowest ops overhead.
+2. **Microservices.** High ops cost for 5 engineers without squad bottlenecks.
+3. **Serverless.** Good fit for spiky PDF and webhook workers, heavier for relational CRUD.
+4. **Event-Driven.** Unneeded broker overhead for core synchronous flows.
 
 ## 3. Decision
-Adopt a **Modular Monolith** (Postgres with per-module schemas + ESLint boundaries) paired with a **persistent job queue / Serverless worker** for bursty async PDF exports.
+Adopt a Modular Monolith using Postgres with per-module schemas and ESLint boundaries, paired with a persistent job queue or Serverless worker for bursty async PDF exports.
 
 ## 4. Consequences & Revisit Triggers
 - **Positive:** Single deploy pipeline, fast in-process integration tests, predictable cost.
-- **Trade-offs:** Shared process blast radius — enforce worker separation for CPU-heavy tasks.
-- **Revisit triggers (when to extract via Strangler Fig):**
-  - Engineering org grows past ~30 developers colliding on deploys, OR
-  - One module requires specialized hardware (GPU/ML) or 10x independent scaling.`;
+- **Trade-offs:** All modules share one process, so run CPU-heavy tasks in a separate worker process.
+- **Revisit triggers for Strangler Fig extraction:**
+  - Engineering org grows past 30 developers blocking each other on deploys, OR
+  - One module requires specialized GPU or ML hardware or 10x independent scaling.`;
 
 type CompareStepId = (typeof COMPARE_STEPS)[number]['id'];
 
@@ -188,83 +188,83 @@ const COST_TIERS: Record<
   { label: string; summary: string; takeaway: string; items: CostEstimateItem[] }
 > = {
   '10k': {
-    label: '10k req / month (Side Project / Early MVP)',
+    label: '10k requests per month (Side Project / Early MVP)',
     summary:
-      'Rough order-of-magnitude monthly cloud bill (compute + core infra, excluding engineering salaries) for a low-traffic or bursty early app.',
+      'Order-of-magnitude monthly cloud bill for compute and core infrastructure, excluding engineering salaries, on a low-traffic or bursty early app.',
     takeaway:
-      'At early scale, Serverless ($0–$10/mo) and a single Modular Monolith container ($15–$40/mo) win by a mile. Running Kubernetes or managed Kafka clusters for 10k requests burns hundreds of dollars on idle baseline overhead.',
+      'At early scale, Serverless at $0 to $10 per month and a single Modular Monolith container at $15 to $40 per month cost the least. Running Kubernetes or managed Kafka clusters for 10k requests spends hundreds of dollars on idle baseline overhead.',
     items: [
       {
         id: 'serverless',
         name: 'Serverless Functions',
         monthlyRange: '$0 – $10 / mo',
-        opsDriver: 'Pay-per-request (mostly inside free tier)',
-        note: 'Scales to zero overnight — ideal for prototypes, webhooks, and sporadic batch tasks.',
+        opsDriver: 'Pay-per-request, mostly inside the free tier',
+        note: 'Scales to zero overnight, which fits prototypes, webhooks, and sporadic batch tasks.',
         verdict: 'cheapest',
       },
       {
         id: 'modular-monolith',
         name: 'Modular Monolith',
         monthlyRange: '$15 – $40 / mo',
-        opsDriver: '1 small app container + 1 managed Postgres',
-        note: 'Predictable flat bill with zero surprise traffic-spike invoices and minimal setup.',
+        opsDriver: '1 small app container and 1 managed Postgres instance',
+        note: 'Predictable flat bill with no surprise spike invoices and minimal setup.',
         verdict: 'cheapest',
       },
       {
         id: 'event-driven',
         name: 'Event-Driven (Managed Broker + Workers)',
         monthlyRange: '$80 – $350 / mo',
-        opsDriver: 'Always-on broker + consumer containers + DB',
-        note: 'A tiny Redis/SQS queue inside a monolith is cheap, but a dedicated managed Kafka cluster has high idle cost.',
+        opsDriver: 'Always-on broker, consumer containers, and DB',
+        note: 'A small Redis or SQS queue inside a monolith is cheap, while a dedicated managed Kafka cluster carries high idle cost.',
         verdict: 'balanced',
       },
       {
         id: 'microservices',
         name: 'Microservices Cluster',
         monthlyRange: '$250 – $900+ / mo',
-        opsDriver: 'Multiple containers, load balancers, NAT gateways, separate DBs, observability',
-        note: 'Fixed baseline infrastructure + platform engineering time far outweigh compute savings at low traffic.',
+        opsDriver: 'Multiple containers, load balancers, NAT gateways, separate DBs, and observability',
+        note: 'Fixed baseline infrastructure and platform engineering time outweigh any compute savings at low traffic.',
         verdict: 'pricey',
       },
     ],
   },
   '10m': {
-    label: '10M req / month (Growing Production)',
+    label: '10M requests per month (Growing Production)',
     summary:
-      'Rough order-of-magnitude monthly cloud bill at ~4–10 steady requests/sec (or spiky bursts totaling 10M requests/month).',
+      'Order-of-magnitude monthly cloud bill at 4 to 10 steady requests per second, or spiky bursts totaling 10M requests per month.',
     takeaway:
-      'At steady high volume, always-on containers (Modular Monolith or right-sized Microservices) become very cost-efficient per request, while Serverless costs depend heavily on execution duration and burstiness vs. 24/7 steady load.',
+      'At steady high volume, always-on containers in a Modular Monolith or right-sized Microservices lower per-request cost. Serverless bills depend on execution duration and whether load is bursty or steady 24/7.',
     items: [
       {
         id: 'modular-monolith',
         name: 'Modular Monolith',
         monthlyRange: '$120 – $350 / mo',
-        opsDriver: '2–4 stateless replicas + pooled Postgres + Redis cache',
-        note: 'Surprisingly far-reaching: a few well-indexed Node.js/Postgres nodes handle 10M+ req/mo comfortably.',
+        opsDriver: '2 to 4 stateless replicas, pooled Postgres, and Redis cache',
+        note: 'A few indexed Node.js and Postgres nodes handle more than 10M requests per month.',
         verdict: 'cheapest',
       },
       {
         id: 'serverless',
         name: 'Serverless Functions',
         monthlyRange: '$80 – $450 / mo',
-        opsDriver: 'Invocations + GB-seconds + API Gateway fees',
-        note: 'Still very affordable if fast (<150ms) and bursty — but slow 2-second functions or unthrottled bots can spike bills fast.',
+        opsDriver: 'Invocations, GB-seconds, and API Gateway fees',
+        note: 'Stays affordable for fast functions under 150ms with bursty traffic. Slow 2-second functions or unthrottled bots raise bills fast.',
         verdict: 'balanced',
       },
       {
         id: 'event-driven',
         name: 'Event-Driven (Broker + Workers)',
         monthlyRange: '$300 – $1,200 / mo',
-        opsDriver: 'Managed Kafka/RabbitMQ + auto-scaled consumer groups + storage',
-        note: 'Pays for itself when buffering heavy fan-out spikes and protecting downstream databases from scaling up 5x.',
+        opsDriver: 'Managed Kafka or RabbitMQ, auto-scaled consumer groups, and storage',
+        note: 'Justifies its cost when buffering heavy fan-out spikes prevents scaling downstream databases up 5x.',
         verdict: 'balanced',
       },
       {
         id: 'microservices',
         name: 'Microservices Cluster',
         monthlyRange: '$800 – $3,000+ / mo',
-        opsDriver: 'Per-service DBs, cross-AZ network transfer, tracing/log ingestion, SRE tooling',
-        note: 'The cloud bill isn’t just CPU — cross-service traffic, multiple databases, and observability logs dominate costs.',
+        opsDriver: 'Per-service DBs, cross-AZ network transfer, tracing and log ingestion, and SRE tooling',
+        note: 'Cross-service network traffic, separate databases, and observability logs drive the bill more than CPU does.',
         verdict: 'pricey',
       },
     ],
@@ -292,10 +292,10 @@ const SizingEstimator = memo(function SizingEstimator() {
 
   const sizingVerdict =
     peakQps < 200
-      ? 'A single well-indexed Modular Monolith (1–2 replicas + Postgres) or Serverless handles this workload easily — prioritize team velocity over distributed complexity.'
+      ? 'A single indexed Modular Monolith with 1 or 2 replicas and Postgres, or Serverless, handles this workload. Prioritize team delivery speed over distributed complexity.'
       : peakQps < 2000
-        ? 'A horizontally scaled Modular Monolith with Redis caching, read replicas, and async queues handles this comfortably; extract only genuinely hot or spiky slices.'
-        : 'High sustained throughput! Plan for caching/CDN layers, read replicas or specialized stores, event-driven buffering for bursts, and independent scaling of hot services.';
+        ? 'A horizontally scaled Modular Monolith with Redis caching, read replicas, and async queues handles this workload. Extract only hot or spiky slices.'
+        : 'Sustained high throughput calls for CDN and cache layers, read replicas or specialized stores, event-driven buffering for bursts, and independent scaling of hot services.';
 
   return (
     <SurfaceCard>
@@ -306,7 +306,7 @@ const SizingEstimator = memo(function SizingEstimator() {
         5-Minute Back-of-the-Envelope Sizing Estimator
       </h2>
       <p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
-        <CourseText text="Before choosing distributed infrastructure, estimate your actual QPS, burstiness, and daily egress — most teams overestimate traffic by 10x." />
+        <CourseText text="Before choosing distributed infrastructure, estimate your actual QPS, burstiness, and daily egress. Most teams overestimate traffic by 10x." />
       </p>
 
       <div className="mt-5 grid gap-4 sm:mt-6 sm:gap-5 lg:grid-cols-2">
@@ -488,8 +488,8 @@ const AdrTemplateCard = memo(function AdrTemplateCard() {
             <CourseText text="Lightweight Architecture Decision Record (ADR) Template" interactive={false} />
           </h2>
           <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
-            Document <strong>why</strong> you chose an architecture — and define explicit revisit triggers so
-            future engineers know when to evolve it.
+            Document <strong>why</strong> you chose an architecture, and list explicit triggers that
+            tell future engineers when to revisit it.
           </p>
         </div>
 
@@ -650,7 +650,7 @@ export function ComparePage() {
           {/* Comparison Table */}
           <div className="space-y-1.5">
             <p className="px-1 text-[11px] font-medium text-slate-500 md:hidden dark:text-slate-400">
-              Swipe horizontally to compare all 4 architectures ↔
+              Swipe horizontally to compare all 4 architectures.
             </p>
             <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white shadow-xs dark:border-slate-700/80 dark:bg-[#162033]">
               <table className="w-full min-w-[680px] border-collapse text-left text-sm">
@@ -799,8 +799,8 @@ export function ComparePage() {
                 The Hardest Part · Splitting the Shared Database Safely
               </p>
               <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                Routing HTTP URLs is the easy half of Strangler Fig. Extracting a module’s tables
-                without downtime takes four deliberate steps:
+                Routing HTTP URLs is the easy half of Strangler Fig. Extracting a module's tables
+                without downtime takes four steps:
               </p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {DB_SPLIT_STEPS.map((item) => (

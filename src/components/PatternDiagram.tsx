@@ -6,7 +6,7 @@ interface PatternDiagramProps {
 
 const PATTERN_META: Record<string, { caption: string; ariaLabel: string }> = {
   'mm-bounded-contexts': {
-    caption: 'Shared mega-model coupling vs. clean Bounded Contexts sharing only an immutable userId',
+    caption: 'Shared mega-model coupling versus Bounded Contexts sharing only an immutable userId',
     ariaLabel: 'Diagram comparing a shared monolithic User table against isolated Auth, Billing, and Projects bounded contexts',
   },
   'ms-sagas': {
@@ -14,19 +14,19 @@ const PATTERN_META: Record<string, { caption: string; ariaLabel: string }> = {
     ariaLabel: 'Saga workflow diagram showing Reserve Stock, Charge Card, failed Shipping, and compensating Refund and Release steps',
   },
   'ms-cross-queries': {
-    caption: 'Avoiding cross-service SQL JOINs: parallel batched BFF calls vs. event-synced CQRS Read Model',
+    caption: 'Avoiding cross-service SQL JOINs: parallel batched BFF calls versus an event-synced CQRS Read Model',
     ariaLabel: 'Diagram comparing BFF parallel batch aggregation with an event-synced CQRS local read model',
   },
   'sl-edge-vs-regional': {
-    caption: 'Why Edge compute + a distant single-region DB loses to co-located Regional compute on multi-query routes',
+    caption: 'Why Edge compute with a distant single-region DB loses to co-located Regional compute on multi-query routes',
     ariaLabel: 'Latency comparison diagram of Tokyo Edge function making four cross-ocean queries versus a regional function next to the primary database',
   },
   'eda-queue-vs-log': {
-    caption: 'Queue (delete on ack) vs. Pub/Sub (live broadcast) vs. Replayable Event Log (independent offsets)',
+    caption: 'Queue (delete on ack), Pub/Sub (live broadcast), and Replayable Event Log (independent offsets)',
     ariaLabel: 'Three-lane diagram comparing Point-to-Point Queue, Pub/Sub fanout, and a replayable Kafka-style Event Log with consumer offsets',
   },
   'eda-choreography-vs-orchestration': {
-    caption: 'Choreography (decoupled fan-out) vs. Orchestration (explicit multi-step state tracker)',
+    caption: 'Choreography (decoupled fan-out) versus Orchestration (explicit multi-step state tracker)',
     ariaLabel: 'Side-by-side diagram comparing event choreography via a broker with centralized workflow orchestration',
   },
 };

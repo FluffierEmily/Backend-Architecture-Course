@@ -16,7 +16,7 @@ export const ArchitectureDecisionFlowchart = memo(function ArchitectureDecisionF
           </h2>
         </div>
         <span className="text-[11px] font-medium text-slate-500 sm:hidden dark:text-slate-400">
-          Swipe diagram ↔
+          Swipe diagram
         </span>
       </div>
 
@@ -147,7 +147,7 @@ export const ArchitectureDecisionFlowchart = memo(function ArchitectureDecisionF
 export const StranglerFigDiagram = memo(function StranglerFigDiagram() {
   return (
     <DiagramFrame
-      caption="Strangler Fig evolution: shift one path & its data at a time — zero big-bang rewrite."
+      caption="Strangler Fig evolution: shift one route and its data at a time without a big-bang rewrite."
       className="mt-5 p-3 sm:p-4"
     >
         <svg

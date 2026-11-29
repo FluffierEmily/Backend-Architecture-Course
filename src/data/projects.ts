@@ -5,16 +5,16 @@ export const HYBRID_CAPSTONE_PROJECTS: PracticeProject[] = [
   {
     id: 'proj-hybrid-strangler-extract',
     architectureId: 'hybrid',
-    title: 'Strangler Fig Capstone: Extract a Heavy Report Slice from a Monolith',
+    title: 'Strangler Fig capstone for extracting a heavy report slice from a monolith',
     difficulty: 'stretch',
     estimatedTime: '1 weekend',
     summary:
-      'Start with a healthy Modular Monolith (Auth, Orders, Reports), then use the Strangler Fig pattern to extract ONLY the CPU-heavy PDF report export into a queue-triggered Serverless/standalone worker with zero downtime.',
+      'Start with a Modular Monolith containing Auth, Orders, and Reports. Then use the Strangler Fig pattern to move only the CPU-heavy PDF report export into a queue-triggered Serverless or standalone worker with zero downtime.',
     suggestedStack: [
-      'Node.js + TypeScript',
-      'Fastify (Gateway + Monolith)',
-      'SQLite / PostgreSQL',
-      'BullMQ / SQS + Serverless Worker',
+      'Node.js and TypeScript',
+      'Fastify for Gateway and Monolith',
+      'SQLite or PostgreSQL',
+      'BullMQ or SQS with a Serverless worker',
     ],
     folderStructure: `strangler-capstone/
 ├── gateway/               (L7 proxy: routes /api/reports/* -> worker intake)
@@ -26,36 +26,36 @@ export const HYBRID_CAPSTONE_PROJECTS: PracticeProject[] = [
         id: 'hyb-p1-m1',
         title: 'Write a 1-page ADR justifying the extraction',
         detail:
-          'Document the current bottleneck (PDF bursts stalling Checkout p99), options considered, and revisit triggers before writing code.',
+          'Document the bottleneck where PDF bursts stall Checkout p99, list the options considered, and define revisit triggers before writing code.',
       },
       {
         id: 'hyb-p1-m2',
-        title: 'Put a thin L7 reverse proxy in front of the monolith',
+        title: 'Place a thin L7 reverse proxy in front of the monolith',
         detail:
-          'Route all `/api/*` traffic through the gateway so clients never change URLs when `/api/reports/*` moves.',
+          'Route all `/api/*` traffic through the gateway so clients keep the same URLs when `/api/reports/*` moves.',
       },
       {
         id: 'hyb-p1-m3',
-        title: 'Extract PDF generation behind a `202 Accepted` queue + job status endpoint',
+        title: 'Extract PDF generation behind a `202 Accepted` queue and job status endpoint',
         detail:
-          'Move CPU-heavy export code into `report-worker` with its own private job-status store and short-polling/SSE progress endpoint.',
+          'Move CPU-heavy export code into `report-worker` with its own private job-status store and a short-polling or SSE progress endpoint.',
       },
       {
         id: 'hyb-p1-m4',
-        title: 'Decouple data access (zero cross-DB SQL JOINs)',
+        title: 'Decouple data access with zero cross-DB SQL JOINs',
         detail:
-          'Have the monolith pass a compact snapshot or Claim Check storage key in the job payload so the worker never touches the monolith’s Orders tables.',
+          'Have the monolith pass a compact snapshot or Claim Check storage key in the job payload so the worker never reads the monolith Orders tables.',
       },
       {
         id: 'hyb-p1-m5',
-        title: 'Break it on purpose: Flood 50 heavy reports while hitting Checkout',
+        title: 'Break it on purpose by flooding 50 heavy reports during Checkout',
         detail:
-          'Trigger 50 concurrent PDF exports while hammering `POST /api/orders` (with `Idempotency-Key`) and verify Checkout stays under 100ms p95 even if `report-worker` is stopped.',
+          'Trigger 50 concurrent PDF exports while sending `POST /api/orders` requests with an `Idempotency-Key`. Verify that Checkout stays under 100ms p95 even when `report-worker` is stopped.',
       },
     ],
     architectureRules: [
-      'Keep Auth and Orders inside the Modular Monolith — do NOT do a big-bang rewrite into microservices.',
-      'The extracted worker must never open the monolith’s database directly.',
+      'Keep Auth and Orders inside the Modular Monolith. Do not perform a big-bang rewrite into microservices.',
+      'The extracted worker must never open the monolith database directly.',
     ],
   },
 ];

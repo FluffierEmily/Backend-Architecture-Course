@@ -26,7 +26,7 @@ function getNextRecommendedStep(progress: CourseProgressState): {
     return {
       label: 'Start with Foundations',
       to: '/foundations',
-      note: 'Recommended first step · 5-min beginner on-ramp',
+      note: 'Recommended first step · 5-minute beginner on-ramp',
     };
   }
 
@@ -45,7 +45,7 @@ function getNextRecommendedStep(progress: CourseProgressState): {
   return {
     label: 'Open Decision Simulator',
     to: '/simulator',
-    note: `All modules complete · Test your instincts on ${COURSE_COUNTS.simulatorScenarios} company briefs`,
+    note: `All modules complete · Test your judgment on ${COURSE_COUNTS.simulatorScenarios} company briefs`,
   };
 }
 
@@ -64,13 +64,9 @@ export function HomePage({ progress, overallPercent }: HomePageProps) {
           Learn How to Choose &amp; Design Backend Architectures
         </h1>
         <p className="mt-3 text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">
-          Master <strong>Modular Monoliths</strong>, <strong>Microservices</strong>,{' '}
-          <strong>Serverless</strong>, and <strong>Event-Driven Architecture</strong> one calm chunk
-          at a time — with visual flow diagrams, highlighted{' '}
-          <em className="font-medium text-slate-900 dark:text-slate-100">
-            Problematic vs. Refactored
-          </em>{' '}
-          TypeScript examples, and a Decision Simulator.
+          Study Modular Monoliths, Microservices, Serverless, and Event-Driven Architecture step by
+          step with flow diagrams, annotated Problematic versus Refactored TypeScript examples, and
+          a Decision Simulator.
         </p>
 
         {/* Single Primary CTA + Quiet Secondary Links */}

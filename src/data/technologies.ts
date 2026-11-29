@@ -9,14 +9,14 @@ export const TECHNOLOGIES: AbbreviationEntry[] = [
     term: 'PostgreSQL',
     aliases: ['Postgres'],
     fullName: 'Open-Source Relational Database',
-    shortTooltip: 'Feature-rich ACID SQL database with JSONB, Row-Level Security (RLS), SKIP LOCKED queues, and logical replication.',
+    shortTooltip: 'PostgreSQL is an ACID SQL database with JSONB, Row-Level Security, SKIP LOCKED queues, and logical replication.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'PostgreSQL is the default relational database for most modern backends. Beyond rock-solid ACID tables and joins, it ships with Row-Level Security for multi-tenant SaaS, JSONB for semi-structured fields, and logical WAL replication for CDC.',
+        'PostgreSQL is the standard relational database for most backend systems. It provides ACID tables and joins, Row-Level Security for multi-tenant SaaS, JSONB for semi-structured data, and logical WAL replication for CDC.',
       howItsUsed: [
-        'Primary system of record for Modular Monoliths, billing ledgers, and transactional Outbox tables.',
-        'Isolate modules with separate PostgreSQL schemas (`auth.*`, `billing.*`) or separate databases per Microservice.',
+        'Use PostgreSQL as the primary system of record for modular monoliths, billing ledgers, and transactional outbox tables.',
+        'Isolate modules with separate PostgreSQL schemas such as `auth.*` and `billing.*`, or assign a separate database to each microservice.',
       ],
       example: {
         filename: 'migrations/001_module_schemas.sql',
@@ -27,7 +27,7 @@ CREATE TABLE billing.invoices (
   total_cents INT NOT NULL CHECK (total_cents >= 0)
 );`,
       },
-      watchOut: 'In Serverless workloads, always connect through a connection pooler (PgBouncer, RDS Proxy, or Hyperdrive) so bursty invocations do not exhaust `max_connections`.',
+      watchOut: 'In serverless workloads, connect through a connection pooler such as PgBouncer, RDS Proxy, or Hyperdrive so traffic spikes do not exhaust `max_connections`.',
       relatedTerms: ['sql', 'acid', 'rls', 'wal', 'pgbouncer', 'rds-proxy'],
       officialLinks: [
         { label: 'PostgreSQL Official Documentation', url: 'https://www.postgresql.org/docs/current/' },
@@ -40,14 +40,14 @@ CREATE TABLE billing.invoices (
     term: 'SQLite',
     aliases: ['better-sqlite3'],
     fullName: 'Embedded Relational SQL Database',
-    shortTooltip: 'Zero-server file-based SQL database ideal for local prototypes, tests, edge apps, and lightweight single-node services.',
+    shortTooltip: 'SQLite is a file-based SQL database for local prototypes, tests, edge apps, and single-node services.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'SQLite runs directly inside your application process reading a single `.db` file with full ACID transactions and zero network hops—making local development, integration tests, and single-node apps extraordinarily fast.',
+        'SQLite runs inside your application process and reads a single `.db` file with full ACID transactions. Because it avoids network hops, local development, integration tests, and single-node apps stay fast.',
       howItsUsed: [
-        'Great for local Practice Projects and fast in-process integration tests (`better-sqlite3` in Node.js).',
-        'Enable `PRAGMA journal_mode = WAL;` so concurrent reads never block writes.',
+        'Use SQLite with `better-sqlite3` in Node.js for local practice projects and fast in-process integration tests.',
+        'Enable `PRAGMA journal_mode = WAL;` so concurrent reads do not block writes.',
       ],
       example: {
         filename: 'src/shared/sqlite.ts',
@@ -57,7 +57,7 @@ export const db = new Database('app.db');
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');`,
       },
-      watchOut: 'Because SQLite lives on local disk, horizontal multi-server scaling requires moving to PostgreSQL (or using replicated SQLite solutions).',
+      watchOut: 'SQLite stores data on local disk. Horizontal scaling across multiple servers requires moving to PostgreSQL or a replicated SQLite setup.',
       relatedTerms: ['sql', 'acid', 'postgresql', 'wal'],
       officialLinks: [
         { label: 'SQLite Official Documentation', url: 'https://www.sqlite.org/docs.html' },
@@ -69,14 +69,14 @@ db.pragma('foreign_keys = ON');`,
     id: 'mysql',
     term: 'MySQL',
     fullName: 'Relational SQL Database',
-    shortTooltip: 'Widely deployed open-source relational database powering high-volume web applications.',
+    shortTooltip: 'MySQL is an open-source relational database used in high-volume web applications.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'MySQL is a battle-tested ACID relational database (InnoDB engine) known for fast read-heavy web workloads and broad managed cloud support across AWS RDS, Google Cloud SQL, and PlanetScale.',
+        'MySQL is an ACID relational database backed by the InnoDB storage engine. It handles read-heavy web workloads well and has managed cloud support on AWS RDS, Google Cloud SQL, and PlanetScale.',
       howItsUsed: [
-        'Transactional OLTP workloads with primary/read-replica scaling.',
-        'Supports `SELECT ... FOR UPDATE SKIP LOCKED` (MySQL 8+) for safe transactional Outbox relays.',
+        'Run transactional OLTP workloads with a primary database and read replicas.',
+        'Use `SELECT ... FOR UPDATE SKIP LOCKED` in MySQL 8 and later to build transactional outbox relays.',
       ],
       relatedTerms: ['sql', 'acid', 'rds', 'postgresql'],
       officialLinks: [
@@ -89,21 +89,21 @@ db.pragma('foreign_keys = ON');`,
     term: 'Redis',
     aliases: ['Redis Streams'],
     fullName: 'In-Memory Data Store, Cache & Streams',
-    shortTooltip: 'Sub-millisecond RAM store powering Cache-Aside lookups, rate limiters, Pub/Sub fan-out, BullMQ jobs, and Redis Streams.',
+    shortTooltip: 'Redis is an in-memory data store for caching, rate limiting, Pub/Sub, BullMQ jobs, and Redis Streams.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Redis keeps data in memory for ~1–2ms reads and atomic counters. Beyond simple caching, its built-in data structures power sliding-window rate limiters, cross-pod WebSocket Pub/Sub, BullMQ job queues, and append-only Redis Streams.',
+        'Redis keeps data in RAM for 1 to 2 ms reads and atomic counters. Its built-in data structures run sliding-window rate limiters, cross-pod WebSocket Pub/Sub, BullMQ job queues, and append-only Redis Streams.',
       howItsUsed: [
-        'Cache-Aside layer in front of PostgreSQL with randomized TTL jitter to prevent cache stampedes.',
-        'Lightweight event streaming (`Redis Streams`) or durable job queues (`BullMQ`) before adopting Kafka.',
+        'Place Redis as a cache-aside layer in front of PostgreSQL and add randomized TTL jitter to prevent cache stampedes.',
+        'Use Redis Streams for event streaming or BullMQ for durable job queues before adopting Kafka.',
       ],
       example: {
         filename: 'src/shared/redisStream.ts',
         snippet: `// Append an event to a Redis Stream (durable log with consumer groups)
 await redis.xadd('orders:stream', '*', 'eventType', 'OrderPlaced', 'orderId', orderId);`,
       },
-      watchOut: 'Always set a TTL on cache keys and configure an eviction policy (`allkeys-lru`) so Redis never runs out of memory.',
+      watchOut: 'Set a TTL on cache keys and configure an eviction policy such as `allkeys-lru` so Redis does not run out of memory.',
       relatedTerms: ['kv', 'ttl', 'bullmq', 'ws', 'postgresql'],
       officialLinks: [
         { label: 'Redis Official Documentation', url: 'https://redis.io/docs/latest/' },
@@ -115,16 +115,16 @@ await redis.xadd('orders:stream', '*', 'eventType', 'OrderPlaced', 'orderId', or
     id: 'dynamodb',
     term: 'DynamoDB',
     fullName: 'Amazon DynamoDB (Managed NoSQL)',
-    shortTooltip: 'Serverless AWS key-value & document database offering single-digit-millisecond reads over HTTP with zero connection pools.',
+    shortTooltip: 'DynamoDB is a managed AWS key-value and document database that serves single-digit millisecond reads over HTTP without connection pools.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'DynamoDB is AWS’s fully managed NoSQL store accessed over stateless HTTPS requests—making it a natural fit for high-concurrency AWS Lambda functions because it never suffers from TCP connection-pool exhaustion.',
+        'DynamoDB is a managed AWS NoSQL database accessed over stateless HTTPS requests. It works well with high-concurrency AWS Lambda functions because it does not exhaust TCP connection pools.',
       howItsUsed: [
-        'High-scale key-access data like video playback progress, session tokens, and idempotency lock tables.',
-        'Pairs natively with DynamoDB Streams to trigger downstream event-driven Lambdas.',
+        'Store high-scale key-access data such as video playback progress, session tokens, and idempotency lock tables.',
+        'Attach DynamoDB Streams to trigger downstream event-driven AWS Lambda functions.',
       ],
-      watchOut: 'Model your exact partition/sort key access patterns upfront—DynamoDB does not support arbitrary SQL JOINs.',
+      watchOut: 'Design your partition and sort key access patterns up front. DynamoDB does not support arbitrary SQL JOIN queries.',
       relatedTerms: ['nosql', 'kv', 'aws-lambda', 'faas'],
       officialLinks: [
         { label: 'Amazon DynamoDB Documentation', url: 'https://docs.aws.amazon.com/dynamodb/' },
@@ -136,14 +136,14 @@ await redis.xadd('orders:stream', '*', 'eventType', 'OrderPlaced', 'orderId', or
     id: 'mongodb',
     term: 'MongoDB',
     fullName: 'Document NoSQL Database',
-    shortTooltip: 'JSON-like document database designed for flexible, nested schemas and horizontal sharding.',
+    shortTooltip: 'MongoDB is a document database built for flexible nested schemas and horizontal sharding.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'MongoDB stores records as flexible BSON/JSON documents inside collections—handy when data is naturally tree-shaped (like CMS blocks or product catalogs with wildly varying attributes) and rarely joined across tables.',
+        'MongoDB stores records as BSON and JSON documents inside collections. It fits tree-shaped data such as CMS blocks or product catalogs with varying attributes that rarely need cross-table joins.',
       howItsUsed: [
-        'Document-centric catalog, content management, or activity-log microservices.',
-        'Keep strict document validation schemas (e.g., Zod + JSON Schema) so documents do not drift into inconsistent shapes.',
+        'Use MongoDB for document-focused catalog, content management, or activity-log microservices.',
+        'Enforce validation schemas with Zod and JSON Schema so stored documents keep consistent shapes.',
       ],
       relatedTerms: ['nosql', 'json', 'postgresql'],
       officialLinks: [
@@ -155,14 +155,14 @@ await redis.xadd('orders:stream', '*', 'eventType', 'OrderPlaced', 'orderId', or
     id: 'cassandra',
     term: 'Cassandra',
     fullName: 'Apache Cassandra (Wide-Column NoSQL)',
-    shortTooltip: 'Massively write-scalable distributed NoSQL database built for multi-region uptime and time-series workloads.',
+    shortTooltip: 'Cassandra is a distributed wide-column NoSQL database built for high write throughput and multi-region uptime.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Apache Cassandra distributes data across a leaderless ring of nodes with tunable consistency—excelling at huge append-heavy workloads (telemetry, chat history, watch progress) where writes must stay available across data centers.',
+        'Apache Cassandra distributes data across a leaderless ring of nodes with tunable consistency. It handles heavy append-only workloads such as telemetry, chat history, and watch progress when writes must remain available across data centers.',
       howItsUsed: [
-        'High-volume append-only writes partitioned by entity + time bucket.',
-        'Favors AP (Availability) by default, with tunable quorum reads/writes when stronger consistency is needed.',
+        'Partition high-volume append-only writes by entity and time bucket.',
+        'Use the default AP availability settings, or raise reads and writes to quorum when you need stronger consistency.',
       ],
       relatedTerms: ['nosql', 'cap', 'ap', 'iot'],
       officialLinks: [
@@ -174,14 +174,14 @@ await redis.xadd('orders:stream', '*', 'eventType', 'OrderPlaced', 'orderId', or
     id: 'pgbouncer',
     term: 'PgBouncer',
     fullName: 'Lightweight PostgreSQL Connection Pooler',
-    shortTooltip: 'Proxy that multiplexes thousands of short-lived app/serverless connections into a small pool of Postgres sessions.',
+    shortTooltip: 'PgBouncer is a proxy that multiplexes thousands of short-lived client connections into a small pool of PostgreSQL sessions.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'PostgreSQL allocates a separate OS process per client connection, so 500 concurrent Serverless functions can crush it. PgBouncer sits in front of Postgres in transaction-pooling mode so 500 callers safely share ~20 real DB connections.',
+        'PostgreSQL allocates a separate OS process for each client connection, so 500 concurrent serverless functions can exhaust its connection limit. PgBouncer runs in front of PostgreSQL in transaction-pooling mode so 500 callers share about 20 database connections.',
       howItsUsed: [
-        'Essential in front of PostgreSQL whenever running Serverless functions or large fleets of app containers.',
-        'Always use transaction-scoped `SET LOCAL` (not session `SET`) when pairing PgBouncer with RLS.',
+        'Deploy PgBouncer in front of PostgreSQL when running serverless functions or large fleets of application containers.',
+        'Use transaction-scoped `SET LOCAL` instead of session-scoped `SET` when combining PgBouncer with RLS.',
       ],
       relatedTerms: ['postgresql', 'rds-proxy', 'rls', 'tcp'],
       officialLinks: [
@@ -194,14 +194,14 @@ await redis.xadd('orders:stream', '*', 'eventType', 'OrderPlaced', 'orderId', or
     id: 'rds-proxy',
     term: 'RDS Proxy',
     fullName: 'Amazon RDS Proxy',
-    shortTooltip: 'Fully managed AWS database connection pooler protecting RDS Postgres/MySQL from Lambda connection storms.',
+    shortTooltip: 'RDS Proxy is a managed AWS connection pooler that protects RDS PostgreSQL and MySQL from AWS Lambda connection spikes.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'AWS RDS Proxy sits between your AWS Lambda functions (or containers) and Amazon RDS, pooling TCP connections and absorbing automatic Multi-AZ database failovers with minimal dropped requests.',
+        'AWS RDS Proxy runs between your AWS Lambda functions or containers and Amazon RDS. It pools TCP connections and handles Multi-AZ database failovers with fewer dropped requests.',
       howItsUsed: [
-        'Point serverless `DATABASE_URL` at the RDS Proxy endpoint instead of the raw RDS host.',
-        'Pairs with IAM authentication so functions connect without static database passwords.',
+        'Point your serverless `DATABASE_URL` to the RDS Proxy endpoint instead of the raw RDS host.',
+        'Pair RDS Proxy with IAM authentication so functions connect without static database passwords.',
       ],
       relatedTerms: ['rds', 'pgbouncer', 'aws-lambda', 'multi-az'],
       officialLinks: [
@@ -213,13 +213,13 @@ await redis.xadd('orders:stream', '*', 'eventType', 'OrderPlaced', 'orderId', or
     id: 'hyperdrive',
     term: 'Hyperdrive',
     fullName: 'Cloudflare Hyperdrive',
-    shortTooltip: 'Global edge connection pooler & query cache that accelerates Cloudflare Workers talking to regional Postgres/MySQL.',
+    shortTooltip: 'Hyperdrive is a global edge connection pooler and query cache that speeds up Cloudflare Workers talking to regional SQL databases.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Cloudflare Hyperdrive eliminates repeated cross-ocean TCP/TLS handshakes by pooling regional database connections at Cloudflare’s edge and caching eligible read queries close to users.',
+        'Cloudflare Hyperdrive removes repeated cross-ocean TCP and TLS handshakes by pooling regional PostgreSQL and MySQL connections at the edge. It also caches eligible read queries closer to users.',
       howItsUsed: [
-        'Connect Cloudflare Workers to existing regional PostgreSQL/MySQL databases without exhausting connection limits.',
+        'Connect Cloudflare Workers to regional PostgreSQL or MySQL databases without exhausting connection limits.',
       ],
       relatedTerms: ['cloudflare-workers', 'postgresql', 'pgbouncer'],
       officialLinks: [
@@ -231,16 +231,16 @@ await redis.xadd('orders:stream', '*', 'eventType', 'OrderPlaced', 'orderId', or
     id: 'prisma',
     term: 'Prisma',
     fullName: 'TypeScript ORM & Schema Migration Toolkit',
-    shortTooltip: 'Declarative schema-first TypeScript ORM generating type-safe database clients and SQL migrations.',
+    shortTooltip: 'Prisma is a schema-first TypeScript ORM that generates type-safe database clients and SQL migrations.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Prisma generates a strongly typed database client directly from a declarative `schema.prisma` file, catching missing columns and type mismatches at compile time.',
+        'Prisma generates a strongly typed database client from a declarative `schema.prisma` file. It catches missing columns and type mismatches at compile time.',
       howItsUsed: [
-        'Fast CRUD velocity in TypeScript Modular Monoliths and API services.',
-        'Keep Prisma calls encapsulated inside each module’s repository and return plain DTOs from `publicApi.ts`.',
+        'Use Prisma for fast CRUD development in TypeScript modular monoliths and API services.',
+        'Keep Prisma calls inside each module\'s repository and return plain DTOs from `publicApi.ts`.',
       ],
-      watchOut: 'Avoid importing one giant shared `User` model across every domain module—and watch serverless bundle sizes.',
+      watchOut: 'Do not import one shared `User` model across every domain module, and monitor your serverless bundle size.',
       relatedTerms: ['orm', 'typescript', 'postgresql', 'dto', 'drizzle'],
       officialLinks: [
         { label: 'Prisma Official Documentation', url: 'https://www.prisma.io/docs' },
@@ -251,13 +251,13 @@ await redis.xadd('orders:stream', '*', 'eventType', 'OrderPlaced', 'orderId', or
     id: 'drizzle',
     term: 'Drizzle',
     fullName: 'Drizzle ORM (SQL-First TypeScript ORM)',
-    shortTooltip: 'Lightweight, zero-dependency TypeScript ORM with SQL-like syntax and tiny serverless bundle footprint.',
+    shortTooltip: 'Drizzle is a zero-dependency TypeScript ORM with SQL-like syntax and a small serverless bundle size.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Drizzle lets you define tables directly in TypeScript and write strongly typed queries that map 1-to-1 to real SQL—with near-zero cold-start overhead for Serverless and Edge functions.',
+        'Drizzle lets you define tables in TypeScript and write strongly typed queries that map one-to-one to SQL. Its small footprint keeps cold-start latency low in serverless and edge functions.',
       howItsUsed: [
-        'Popular choice for Serverless functions (AWS Lambda, Cloudflare Workers) where bundle size drives cold-start latency.',
+        'Choose Drizzle for serverless functions on AWS Lambda or Cloudflare Workers when bundle size affects cold-start latency.',
       ],
       relatedTerms: ['orm', 'sql', 'typescript', 'prisma'],
       officialLinks: [
@@ -269,13 +269,13 @@ await redis.xadd('orders:stream', '*', 'eventType', 'OrderPlaced', 'orderId', or
     id: 'typeorm',
     term: 'TypeORM',
     fullName: 'TypeScript Object-Relational Mapper',
-    shortTooltip: 'Decorator-based TypeScript ORM supporting Active Record and Data Mapper patterns across SQL databases.',
+    shortTooltip: 'TypeORM is a decorator-based TypeScript ORM that supports Active Record and Data Mapper patterns across SQL databases.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'TypeORM maps TypeScript entity classes to SQL tables using decorators and repositories—frequently paired with NestJS and Express backends.',
+        'TypeORM maps TypeScript entity classes to SQL tables using decorators and repositories. Teams often pair it with NestJS and Express backends.',
       howItsUsed: [
-        'Always prefer explicit migrations over `synchronize: true` in production to prevent accidental column drops.',
+        'Run explicit migrations instead of `synchronize: true` in production to prevent accidental column drops.',
       ],
       relatedTerms: ['orm', 'typescript', 'sql', 'prisma'],
       officialLinks: [
@@ -287,13 +287,13 @@ await redis.xadd('orders:stream', '*', 'eventType', 'OrderPlaced', 'orderId', or
     id: 'elasticsearch',
     term: 'Elasticsearch',
     fullName: 'Distributed Full-Text Search & Analytics Engine',
-    shortTooltip: 'Inverted-index search engine built for fuzzy text search, faceted filtering, and log analytics.',
+    shortTooltip: 'Elasticsearch is a distributed search engine built for fuzzy text search, faceted filtering, and log analytics.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Relational SQL `LIKE "%term%"` scans entire tables slowly. Elasticsearch builds inverted indexes so autocomplete, typo-tolerant search, and multi-facet filtering return in milliseconds.',
+        'SQL `LIKE "%term%"` queries scan entire tables slowly. Elasticsearch builds inverted indexes so autocomplete, typo-tolerant search, and multi-facet filtering return in milliseconds.',
       howItsUsed: [
-        'Keep PostgreSQL as the transactional source of truth and sync documents to Elasticsearch asynchronously via Outbox/CDC (CQRS read model).',
+        'Keep PostgreSQL as your transactional source of truth and sync documents to Elasticsearch asynchronously through an outbox or CDC as a CQRS read model.',
       ],
       relatedTerms: ['opensearch', 'cqrs', 'cdc', 'postgresql'],
       officialLinks: [
@@ -305,13 +305,13 @@ await redis.xadd('orders:stream', '*', 'eventType', 'OrderPlaced', 'orderId', or
     id: 'opensearch',
     term: 'OpenSearch',
     fullName: 'Open-Source Search & Log Analytics Suite',
-    shortTooltip: 'Apache-2.0 licensed search and observability engine forked from Elasticsearch for full-text search and logs.',
+    shortTooltip: 'OpenSearch is an Apache-2.0 search and log analytics engine forked from Elasticsearch.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'OpenSearch provides full-text search, faceted filtering, vector search, and centralized log analytics under an open-source license—commonly used as a CQRS search projection synced from Postgres events.',
+        'OpenSearch provides full-text search, faceted filtering, vector search, and centralized log analytics under an open-source license. Teams often run it as a CQRS search projection synced from PostgreSQL events.',
       howItsUsed: [
-        'Powers fast search bars and log dashboards without overloading your primary OLTP database.',
+        'Serve fast search bars and log dashboards from OpenSearch so search traffic does not overload your primary OLTP database.',
       ],
       relatedTerms: ['elasticsearch', 'cqrs', 'cdc', 'opentelemetry'],
       officialLinks: [
@@ -327,14 +327,14 @@ await redis.xadd('orders:stream', '*', 'eventType', 'OrderPlaced', 'orderId', or
     id: 'kafka',
     term: 'Kafka',
     fullName: 'Apache Kafka (Distributed Event Log)',
-    shortTooltip: 'High-throughput, partitioned, replayable event streaming platform with independent consumer group offsets.',
+    shortTooltip: 'Kafka is a partitioned, replayable event streaming platform with independent consumer group offsets.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Unlike traditional queues that delete messages once read, Kafka appends events to durable, partitioned log topics retained for days or weeks—letting multiple independent consumer groups read at their own pace and replay history anytime.',
+        'Traditional queues delete messages after delivery. Kafka appends events to durable, partitioned topics retained for days or weeks, so independent consumer groups read at their own pace and replay history when needed.',
       howItsUsed: [
-        'Set the message key (`tripId`, `deviceId`) so related events land on the same partition in strict order.',
-        'Best for high-volume streaming, multi-consumer fan-out, and event replay; overkill for a 5-person startup’s email queue.',
+        'Set a message key such as `tripId` or `deviceId` so related events land on the same partition in order.',
+        'Use Kafka for high-volume streaming, multi-consumer fan-out, and event replay. Choose a simpler queue for a small startup\'s email jobs.',
       ],
       example: {
         filename: 'src/events/kafkaProducer.ts',
@@ -343,7 +343,7 @@ await redis.xadd('orders:stream', '*', 'eventType', 'OrderPlaced', 'orderId', or
   messages: [{ key: trip.id, value: JSON.stringify(eventPayload) }],
 });`,
       },
-      watchOut: 'Managed Kafka clusters carry meaningful fixed baseline costs—use BullMQ, pg-boss, or SNS+SQS if you only need simple background jobs.',
+      watchOut: 'Managed Kafka clusters have high fixed baseline costs. Use BullMQ, pg-boss, or SNS with SQS if you only need background jobs.',
       relatedTerms: ['eda', 'redpanda', 'debezium', 'schema-registry', 'dlq'],
       officialLinks: [
         { label: 'Apache Kafka Documentation', url: 'https://kafka.apache.org/documentation/' },
@@ -355,13 +355,13 @@ await redis.xadd('orders:stream', '*', 'eventType', 'OrderPlaced', 'orderId', or
     id: 'redpanda',
     term: 'Redpanda',
     fullName: 'Kafka-Compatible Streaming Platform',
-    shortTooltip: 'Single-binary C++ event streaming engine compatible with Kafka clients, with no JVM or ZooKeeper overhead.',
+    shortTooltip: 'Redpanda is a single-binary C++ event streaming engine compatible with Kafka clients and free of JVM or ZooKeeper overhead.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Redpanda implements the exact Apache Kafka protocol in a lean single binary—giving teams Kafka’s replayable partitioned log semantics with lower tail latency and simpler local/cloud operations.',
+        'Redpanda implements the Apache Kafka protocol in a single C++ binary. It gives teams Kafka\'s replayable partitioned log semantics with lower tail latency and simpler operations.',
       howItsUsed: [
-        'Drop-in Kafka replacement for local Docker development or managed event-driven production streams.',
+        'Run Redpanda as a drop-in Kafka replacement for local Docker development or managed production event streams.',
       ],
       relatedTerms: ['kafka', 'eda', 'docker'],
       officialLinks: [
@@ -373,14 +373,14 @@ await redis.xadd('orders:stream', '*', 'eventType', 'OrderPlaced', 'orderId', or
     id: 'rabbitmq',
     term: 'RabbitMQ',
     fullName: 'AMQP Message Broker',
-    shortTooltip: 'Battle-tested message broker with flexible topic/fan-out exchanges, acknowledgments, and built-in Dead Letter Exchanges.',
+    shortTooltip: 'RabbitMQ is an AMQP message broker with topic and fan-out exchanges, message acknowledgments, and Dead Letter Exchanges.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'RabbitMQ excels at flexible message routing: producers publish to an Exchange, which copies messages into each consumer’s own durable Queue with per-message ACKs, retries, and dead-letter routing.',
+        'RabbitMQ routes messages through exchanges. Producers publish to an exchange, and RabbitMQ copies matching messages into each consumer\'s durable queue with per-message acknowledgments, retries, and dead-letter routing.',
       howItsUsed: [
-        'Reliable work queues and topic-based Event-Driven fan-out when you do not need Kafka-style multi-week log replay.',
-        'Easy to run locally in Docker Compose for practicing EDA patterns.',
+        'Use RabbitMQ for work queues and topic-based event-driven fan-out when you do not need multi-week log replay.',
+        'Run RabbitMQ locally in Docker Compose to practice event-driven architecture patterns.',
       ],
       relatedTerms: ['eda', 'dlq', 'kafka', 'sqs'],
       officialLinks: [
@@ -393,14 +393,14 @@ await redis.xadd('orders:stream', '*', 'eventType', 'OrderPlaced', 'orderId', or
     id: 'bullmq',
     term: 'BullMQ',
     fullName: 'Redis-Backed Node.js Job Queue',
-    shortTooltip: 'TypeScript background job queue on Redis supporting retries, exponential backoff, rate limiting, and delayed jobs.',
+    shortTooltip: 'BullMQ is a Redis-backed TypeScript job queue with retries, exponential backoff, rate limiting, and delayed jobs.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'BullMQ is the go-to async worker library for Node.js Modular Monoliths—giving you crash-safe background PDF exports, email retries, and per-minute API rate limiting using Redis you already run.',
+        'BullMQ is a standard async worker library for Node.js modular monoliths. It runs crash-safe background PDF exports, email retries, and per-minute API rate limits on top of Redis.',
       howItsUsed: [
-        'Offloads slow CPU or third-party HTTP work off the HTTP request path so routes reply `202 Accepted` in milliseconds.',
-        'Supports built-in worker rate limiters to stay inside external LLM or CRM RPM quotas.',
+        'Move slow CPU or third-party HTTP work off the request path so HTTP routes reply with `202 Accepted` in milliseconds.',
+        'Use BullMQ worker rate limiters to stay within external LLM or CRM RPM quotas.',
       ],
       example: {
         filename: 'src/workers/exportWorker.ts',
@@ -422,13 +422,13 @@ new Worker('pdf-exports', async (job) => renderPdf(job.data), {
     id: 'pg-boss',
     term: 'pg-boss',
     fullName: 'PostgreSQL-Backed Node.js Job Queue',
-    shortTooltip: 'Zero-extra-infra job queue built on PostgreSQL SKIP LOCKED — enqueue jobs inside the same ACID transaction.',
+    shortTooltip: 'pg-boss is a Node.js job queue built on PostgreSQL SKIP LOCKED that enqueues jobs inside ACID transactions.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'pg-boss turns your existing PostgreSQL database into a reliable job queue using `FOR UPDATE SKIP LOCKED`, letting you enqueue background jobs inside the exact same SQL transaction as your domain write—zero Redis required!',
+        'pg-boss turns PostgreSQL into a job queue with `FOR UPDATE SKIP LOCKED`. You can enqueue background jobs in the same SQL transaction as your domain write without adding Redis.',
       howItsUsed: [
-        'Ideal for lean Modular Monoliths wanting transactional Outbox / background workers without adding another broker.',
+        'Use pg-boss in modular monoliths when you want a transactional outbox or background workers without operating another broker.',
       ],
       relatedTerms: ['postgresql', 'acid', 'bullmq', 'nodejs'],
       officialLinks: [
@@ -440,14 +440,14 @@ new Worker('pdf-exports', async (job) => renderPdf(job.data), {
     id: 'debezium',
     term: 'Debezium',
     fullName: 'Open-Source Change Data Capture (CDC) Platform',
-    shortTooltip: 'Streams committed row changes directly from Postgres/MySQL WAL logs into Kafka with sub-second latency.',
+    shortTooltip: 'Debezium is a Change Data Capture platform that streams committed row changes from PostgreSQL or MySQL WAL logs into Kafka.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Debezium tails your database’s internal transaction log (WAL) and publishes every committed insert/update as an event—eliminating dual-write bugs and outbox polling queries at high scale.',
+        'Debezium reads your database\'s write-ahead log and publishes every committed insert, update, and delete as an event. This prevents dual-write bugs and removes outbox polling queries at high scale.',
       howItsUsed: [
-        'Routes `outbox_events` rows straight to Kafka topics using its built-in Outbox Event Router.',
-        'Keeps a newly extracted microservice database synced with legacy monolith tables during Strangler Fig migrations.',
+        'Route `outbox_events` rows to Kafka topics with Debezium\'s built-in Outbox Event Router.',
+        'Keep a newly extracted microservice database synced with legacy monolith tables during Strangler Fig migrations.',
       ],
       relatedTerms: ['cdc', 'wal', 'kafka', 'postgresql'],
       officialLinks: [
@@ -460,14 +460,14 @@ new Worker('pdf-exports', async (job) => renderPdf(job.data), {
     id: 'eventbridge',
     term: 'EventBridge',
     fullName: 'Amazon EventBridge (Serverless Event Bus)',
-    shortTooltip: 'Managed AWS event router matching JSON domain events by content rules to Lambda, SQS, or Step Functions.',
+    shortTooltip: 'EventBridge is a managed AWS event bus that routes JSON domain events by content rules to AWS Lambda, SQS, or Step Functions.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'EventBridge acts as a serverless central event bus: services publish structured domain events once, and declarative JSON filter rules route matching events to any number of downstream queues, functions, or SaaS targets.',
+        'EventBridge is a serverless central event bus. Services publish structured domain events once, and JSON filter rules route matching events to downstream queues, functions, or SaaS targets.',
       howItsUsed: [
-        'Serverless Event-Driven fan-out and scheduled cron triggers without managing brokers.',
-        'Includes a Schema Registry and event archive/replay capability.',
+        'Run serverless event-driven fan-out and scheduled cron triggers without managing brokers.',
+        'Use its Schema Registry and event archive to validate and replay events.',
       ],
       relatedTerms: ['eda', 'aws-lambda', 'sqs', 'sns', 'step-functions'],
       officialLinks: [
@@ -479,13 +479,13 @@ new Worker('pdf-exports', async (job) => renderPdf(job.data), {
     id: 'kinesis',
     term: 'Kinesis',
     fullName: 'Amazon Kinesis Data Streams',
-    shortTooltip: 'Managed AWS real-time sharded data streaming service for high-volume telemetry, clickstreams, and IoT.',
+    shortTooltip: 'Kinesis is a managed AWS sharded data streaming service for telemetry, clickstreams, and IoT workloads.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Kinesis Data Streams is AWS’s managed, shard-partitioned event log—similar in mental model to Kafka partitions, tightly integrated with AWS Lambda event source mappings.',
+        'Amazon Kinesis Data Streams is a managed, shard-partitioned event log on AWS. It uses a partitioned log model like Kafka and connects to AWS Lambda through event source mappings.',
       howItsUsed: [
-        'Ingesting continuous IoT sensor readings, clickstreams, and real-time analytics pipelines on AWS.',
+        'Ingest continuous IoT sensor readings, clickstreams, and real-time analytics streams on AWS.',
       ],
       relatedTerms: ['kafka', 'eda', 'iot', 'aws-lambda'],
       officialLinks: [
@@ -497,13 +497,13 @@ new Worker('pdf-exports', async (job) => renderPdf(job.data), {
     id: 'event-hubs',
     term: 'Event Hubs',
     fullName: 'Azure Event Hubs',
-    shortTooltip: 'Managed Azure big-data event streaming platform with built-in Apache Kafka protocol compatibility.',
+    shortTooltip: 'Event Hubs is a managed Azure event streaming platform with built-in Apache Kafka protocol compatibility.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Azure Event Hubs ingests millions of telemetry and domain events per second into partitioned streams—and exposes a Kafka-compatible endpoint so standard Kafka clients work out of the box.',
+        'Azure Event Hubs ingests millions of telemetry and domain events per second into partitioned streams. It exposes a Kafka-compatible endpoint so standard Kafka clients connect without code rewrites.',
       howItsUsed: [
-        'IoT ingestion and Event-Driven backbones in Azure cloud environments.',
+        'Use Event Hubs for IoT ingestion and event-driven messaging in Azure environments.',
       ],
       relatedTerms: ['kafka', 'eda', 'iot'],
       officialLinks: [
@@ -516,13 +516,13 @@ new Worker('pdf-exports', async (job) => renderPdf(job.data), {
     term: 'Upstash QStash',
     aliases: ['Upstash', 'QStash'],
     fullName: 'HTTP-Based Serverless Queue & Scheduler',
-    shortTooltip: 'Serverless message queue that delivers jobs, retries, and schedules via signed HTTP POST callbacks.',
+    shortTooltip: 'Upstash QStash is a serverless queue that delivers jobs, retries, and schedules through signed HTTP POST callbacks.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Upstash QStash is built specifically for Serverless/Edge functions (Vercel, Cloudflare Workers): you enqueue jobs over HTTP, and QStash calls your worker endpoint back with automatic retries, backoff, and Dead Letter Queue handling.',
+        'Upstash QStash is built for serverless and edge platforms such as Vercel and Cloudflare Workers. You enqueue jobs over HTTP, and QStash calls your worker endpoint back with retries, backoff, and a DLQ.',
       howItsUsed: [
-        'Decouples webhook intake from slow processing on serverless platforms that do not run long-lived worker loops.',
+        'Decouple webhook intake from slow processing on serverless platforms that cannot run long-lived worker loops.',
       ],
       relatedTerms: ['faas', 'vercel', 'cloudflare-workers', 'dlq', 'hmac'],
       officialLinks: [
@@ -534,14 +534,14 @@ new Worker('pdf-exports', async (job) => renderPdf(job.data), {
     id: 'temporal',
     term: 'Temporal',
     fullName: 'Durable Workflow Execution Engine',
-    shortTooltip: 'Code-first workflow orchestrator that persists multi-step Sagas, timers, and retries across crashes.',
+    shortTooltip: 'Temporal is a durable workflow engine that persists multi-step sagas, timers, and retries across crashes.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Temporal lets you write multi-step, long-running workflows (like order Sagas with compensating refunds or 7-day onboarding drips) as ordinary TypeScript/Go code whose execution state survives server crashes and deploys.',
+        'Temporal lets you write multi-step, long-running workflows such as order sagas with compensating refunds or 7-day onboarding sequences in TypeScript or Go. Its execution state persists across server crashes and deployments.',
       howItsUsed: [
-        'Orchestrating complex multi-service Sagas where every step needs deterministic retries and compensation tracking.',
-        'Replaces fragile glue scripts and scattered cron tables when workflows span hours or days.',
+        'Orchestrate multi-service sagas when every step requires deterministic retries and compensation tracking.',
+        'Replace custom glue scripts and scattered cron tables when workflows span hours or days.',
       ],
       relatedTerms: ['inngest', 'step-functions', 'eda'],
       officialLinks: [
@@ -554,13 +554,13 @@ new Worker('pdf-exports', async (job) => renderPdf(job.data), {
     id: 'inngest',
     term: 'Inngest',
     fullName: 'Event-Driven Durable Functions Platform',
-    shortTooltip: 'TypeScript-friendly durable workflow engine supporting `step.run`, `step.sleep`, rate limits, and retries on serverless.',
+    shortTooltip: 'Inngest is a durable workflow platform that adds `step.run`, `step.sleep`, rate limits, and retries to serverless functions.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Inngest adds durable multi-step execution, sleep timers, concurrency caps, and automatic retries directly to standard HTTP/Serverless endpoints without managing queues or state machines by hand.',
+        'Inngest adds durable multi-step execution, sleep timers, concurrency caps, and retries to standard HTTP and serverless endpoints. You do not need to manage queues or state machines by hand.',
       howItsUsed: [
-        'Multi-step AI/document pipelines (OCR → Chunk → Embed) and delayed follow-ups in Serverless apps.',
+        'Build multi-step AI and document pipelines such as OCR, chunking, and embedding, or run delayed follow-ups in serverless apps.',
       ],
       relatedTerms: ['temporal', 'step-functions', 'faas', 'eda'],
       officialLinks: [
@@ -573,13 +573,13 @@ new Worker('pdf-exports', async (job) => renderPdf(job.data), {
     term: 'Step Functions',
     aliases: ['AWS Step Functions'],
     fullName: 'AWS Serverless Workflow Orchestrator',
-    shortTooltip: 'Managed AWS state-machine service coordinating multi-step Lambda workflows, parallel branches, retries, and rollbacks.',
+    shortTooltip: 'Step Functions is a managed AWS state-machine service that coordinates multi-step AWS Lambda workflows, branches, retries, and rollbacks.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'AWS Step Functions coordinates chains of Serverless functions cleanly outside individual Lambda timeouts—letting a workflow pause for hours, branch in parallel, and execute compensating rollback steps if a step fails.',
+        'AWS Step Functions coordinates chains of serverless functions outside individual AWS Lambda timeouts. A workflow can pause for hours, branch in parallel, and run compensating rollback steps when a task fails.',
       howItsUsed: [
-        'Replaces fragile synchronous Lambda-calling-Lambda chains with observable, crash-safe state machines.',
+        'Replace synchronous chains of AWS Lambda functions calling other AWS Lambda functions with observable, crash-safe state machines.',
       ],
       relatedTerms: ['aws-lambda', 'temporal', 'inngest', 'eventbridge'],
       officialLinks: [
@@ -591,13 +591,13 @@ new Worker('pdf-exports', async (job) => renderPdf(job.data), {
     id: 'cloudflare-workflows',
     term: 'Cloudflare Workflows',
     fullName: 'Durable Execution Engine on Cloudflare Workers',
-    shortTooltip: 'Built-in durable multi-step execution and sleep timers for Cloudflare Workers.',
+    shortTooltip: 'Cloudflare Workflows provides durable multi-step execution and sleep timers for Cloudflare Workers.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Cloudflare Workflows lets Cloudflare Workers run multi-step durable tasks that automatically retry individual steps and sleep for minutes or days without holding open compute.',
+        'Cloudflare Workflows lets Cloudflare Workers run multi-step durable tasks that retry individual steps. Workflows can sleep for minutes or days without holding open compute.',
       howItsUsed: [
-        'Coordinating multi-step webhooks, billing checks, and async pipelines directly on Cloudflare’s edge.',
+        'Coordinate multi-step webhooks, billing checks, and async pipelines on Cloudflare\'s edge.',
       ],
       relatedTerms: ['cloudflare-workers', 'durable-objects', 'inngest', 'temporal'],
       officialLinks: [
@@ -609,13 +609,13 @@ new Worker('pdf-exports', async (job) => renderPdf(job.data), {
     id: 'schema-registry',
     term: 'Schema Registry',
     fullName: 'Central Event Contract Registry',
-    shortTooltip: 'Versioned catalog (Avro / Protobuf / JSON Schema) that blocks breaking event payload changes in CI/CD.',
+    shortTooltip: 'Schema Registry is a versioned catalog for Avro, Protobuf, and JSON Schema that blocks breaking event changes in CI/CD.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'A Schema Registry stores every version of your event schemas and enforces compatibility rules (like Backward Compatibility) so a producer cannot silently rename or drop a field that breaks downstream consumers.',
+        'A Schema Registry stores every version of your event schemas and enforces compatibility rules such as backward compatibility. Producers cannot rename or drop fields that break downstream consumers.',
       howItsUsed: [
-        'Checked automatically in CI/CD before deploying producer changes in Event-Driven architectures.',
+        'Run Schema Registry compatibility checks in CI/CD before deploying producer changes in event-driven systems.',
       ],
       relatedTerms: ['kafka', 'avro', 'protobuf', 'eda', 'ci-cd'],
       officialLinks: [
@@ -631,14 +631,14 @@ new Worker('pdf-exports', async (job) => renderPdf(job.data), {
     id: 'nodejs',
     term: 'Node.js',
     fullName: 'JavaScript Backend Runtime (V8 Event Loop)',
-    shortTooltip: 'Non-blocking event-driven JS/TS runtime ideal for high-concurrency I/O APIs, BFFs, and serverless functions.',
+    shortTooltip: 'Node.js is a non-blocking JavaScript and TypeScript runtime built for high-concurrency I/O APIs, BFFs, and serverless functions.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Node.js runs JavaScript/TypeScript on the server using a single-threaded non-blocking event loop—handling thousands of concurrent HTTP/database I/O calls effortlessly as long as heavy CPU tasks stay off the main thread.',
+        'Node.js runs JavaScript and TypeScript on the server with a single-threaded, non-blocking event loop. It handles thousands of concurrent HTTP and database I/O calls as long as heavy CPU tasks stay off the main thread.',
       howItsUsed: [
-        'Powers fast Modular Monoliths, BFF aggregation layers, and low-cold-start Serverless handlers.',
-        'Always offload heavy synchronous CPU work (PDF rendering, image resizing, large CSVs) to background workers.',
+        'Run modular monoliths, BFF aggregation layers, and low-cold-start serverless handlers on Node.js.',
+        'Offload heavy synchronous CPU tasks such as PDF rendering, image resizing, and large CSV exports to background workers.',
       ],
       relatedTerms: ['typescript', 'io', 'fastify', 'express', 'sigterm'],
       officialLinks: [
@@ -651,14 +651,14 @@ new Worker('pdf-exports', async (job) => renderPdf(job.data), {
     id: 'typescript',
     term: 'TypeScript',
     fullName: 'Statically Typed JavaScript',
-    shortTooltip: 'Typed superset of JavaScript that enforces API contracts, DTOs, and module boundaries at compile time.',
+    shortTooltip: 'TypeScript is a statically typed superset of JavaScript that checks API contracts, DTOs, and module boundaries at compile time.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'TypeScript adds static types to JavaScript so mismatched DTO fields, missing error cases, and broken internal module interfaces fail at build time rather than in production.',
+        'TypeScript adds static types to JavaScript. Mismatched DTO fields, unhandled error cases, and broken module interfaces fail at build time instead of in production.',
       howItsUsed: [
-        'Pairs with Zod to validate untrusted runtime JSON and infer exact TypeScript types automatically.',
-        'Enables safe refactoring across large Modular Monolith codebases.',
+        'Pair TypeScript with Zod to validate untrusted runtime JSON and infer exact types.',
+        'Refactor large modular monolith codebases with compiler checks across module boundaries.',
       ],
       relatedTerms: ['nodejs', 'zod', 'dto', 'eslint'],
       officialLinks: [
@@ -670,13 +670,13 @@ new Worker('pdf-exports', async (job) => renderPdf(job.data), {
     id: 'python',
     term: 'Python',
     fullName: 'High-Level Language for APIs, Data & AI/ML',
-    shortTooltip: 'Dominant language for ML/AI inference, data pipelines, and rapid backend APIs (FastAPI, Django).',
+    shortTooltip: 'Python is a high-level language widely used for ML inference, data pipelines, and web APIs with FastAPI or Django.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Python is the undisputed ecosystem leader for Machine Learning, LLM orchestration, OCR, and data science—one of the most legitimate reasons a TypeScript/Go team extracts a dedicated polyglot microservice.',
+        'Python has the broadest library ecosystem for machine learning, LLM orchestration, OCR, and data science. Needing Python libraries is one of the strongest reasons a TypeScript or Go team extracts a dedicated polyglot microservice.',
       howItsUsed: [
-        'Isolated ML/recommendation/fraud services or GPU workers communicating via HTTP/gRPC or event queues.',
+        'Run isolated ML, recommendation, or fraud services and GPU workers that communicate over HTTP, gRPC, or event queues.',
       ],
       relatedTerms: ['ml', 'llm', 'grpc'],
       officialLinks: [
@@ -689,13 +689,13 @@ new Worker('pdf-exports', async (job) => renderPdf(job.data), {
     id: 'go-lang',
     term: 'Go',
     fullName: 'Go (Golang) Compiled Backend Language',
-    shortTooltip: 'Fast, statically compiled language with lightweight goroutines prized for proxies, high-QPS services, and infra tools.',
+    shortTooltip: 'Go is a statically compiled language with lightweight goroutines used for proxies, high-QPS services, and infrastructure tools.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Go compiles to tiny, fast single binaries with low memory usage and simple concurrency primitives (goroutines)—powering Docker, Kubernetes, and high-throughput backend microservices.',
+        'Go compiles to small single binaries with low memory usage and built-in goroutines for concurrency. Teams use it for Docker, Kubernetes, and high-throughput backend microservices.',
       howItsUsed: [
-        'High-throughput API gateways, low-latency microservices, and compute-heavy concurrent workers.',
+        'Build high-throughput API gateways, low-latency microservices, and compute-heavy concurrent workers in Go.',
       ],
       relatedTerms: ['rust', 'grpc', 'kubernetes', 'docker'],
       officialLinks: [
@@ -707,13 +707,13 @@ new Worker('pdf-exports', async (job) => renderPdf(job.data), {
     id: 'rust',
     term: 'Rust',
     fullName: 'Systems Programming Language',
-    shortTooltip: 'Memory-safe compiled language with zero garbage-collection pauses for ultra-low-latency & CPU-heavy services.',
+    shortTooltip: 'Rust is a memory-safe compiled language without garbage-collection pauses for low-latency and CPU-heavy services.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Rust delivers C-level speed with compile-time memory safety and zero garbage-collection pauses—ideal when a specific realtime engine, proxy, or media processor hits hard p99 latency or CPU limits.',
+        'Rust runs at C-level speed with compile-time memory safety and no garbage-collection pauses. It fits real-time engines, proxies, and media processors that face tight p99 latency or CPU limits.',
       howItsUsed: [
-        'Specialized hot-path services (realtime engines, high-frequency routers, media/crypto workers) in polyglot orgs.',
+        'Build specialized hot-path services such as real-time engines, high-frequency routers, and media or cryptography workers in polyglot organizations.',
       ],
       relatedTerms: ['gc', 'p95', 'go-lang'],
       officialLinks: [
@@ -725,13 +725,13 @@ new Worker('pdf-exports', async (job) => renderPdf(job.data), {
     id: 'java',
     term: 'Java',
     fullName: 'Enterprise JVM Backend Language',
-    shortTooltip: 'Mature, strongly typed JVM language widely used for large-scale financial and enterprise microservices.',
+    shortTooltip: 'Java is a strongly typed JVM language widely used for large-scale financial and enterprise microservices.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Java (and the Spring Boot ecosystem) powers huge enterprise and banking backends with strong multi-threaded throughput, rich observability tooling, and decades of production battle-testing.',
+        'Java and the Spring Boot ecosystem run large enterprise and banking backends. The JVM delivers high multi-threaded throughput and mature observability tooling.',
       howItsUsed: [
-        'Large multi-squad enterprise microservices and high-throughput Kafka stream processors.',
+        'Build multi-team enterprise microservices and high-throughput Kafka stream processors in Java.',
       ],
       relatedTerms: ['kafka', 'gc', 'go-lang'],
       officialLinks: [
@@ -744,13 +744,13 @@ new Worker('pdf-exports', async (job) => renderPdf(job.data), {
     id: 'fastify',
     term: 'Fastify',
     fullName: 'High-Performance Node.js Web Framework',
-    shortTooltip: 'Low-overhead Node.js HTTP framework with built-in JSON schema validation, plugin encapsulation, and structured Pino logging.',
+    shortTooltip: 'Fastify is a low-overhead Node.js HTTP framework with JSON schema validation, plugin encapsulation, and Pino logging.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Fastify is a fast, modern Node.js web framework whose plugin encapsulation model maps cleanly onto Modular Monolith boundaries—complete with built-in schema validation and fast JSON logging.',
+        'Fastify is a fast Node.js web framework whose plugin encapsulation model matches modular monolith boundaries. It includes JSON schema validation and structured Pino logging.',
       howItsUsed: [
-        'Register each domain module as an encapsulated Fastify plugin (`app.register(billingRoutes, { prefix: "/billing" })`).',
+        'Register each domain module as an encapsulated Fastify plugin, such as `app.register(billingRoutes, { prefix: "/billing" })`.',
       ],
       example: {
         filename: 'src/server.ts',
@@ -771,13 +771,13 @@ await app.listen({ port: 3000, host: '0.0.0.0' });`,
     term: 'Express',
     aliases: ['Express.js'],
     fullName: 'Minimalist Node.js Web Framework',
-    shortTooltip: 'The classic, ubiquitous Node.js HTTP router and middleware framework.',
+    shortTooltip: 'Express is a minimalist Node.js HTTP router and middleware framework.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Express provides a tiny, familiar middleware and routing layer (`app.get`, `app.post`, `app.use`) with the largest library ecosystem in Node.js.',
+        'Express provides a small middleware and routing layer with `app.get`, `app.post`, and `app.use`. It has the largest middleware ecosystem in Node.js.',
       howItsUsed: [
-        'Great for quick APIs and Modular Monoliths—pair with explicit body size limits, Zod validation, and centralized error middleware.',
+        'Use Express for simple APIs and modular monoliths, and add explicit body size limits, Zod validation, and centralized error middleware.',
       ],
       relatedTerms: ['nodejs', 'fastify', 'rest', 'cors'],
       officialLinks: [
@@ -789,16 +789,16 @@ await app.listen({ port: 3000, host: '0.0.0.0' });`,
     id: 'graphql',
     term: 'GraphQL',
     fullName: 'Typed API Query Language & Runtime',
-    shortTooltip: 'API layer letting clients request exact nested fields in one round-trip — great for BFFs, needs depth limits & DataLoader.',
+    shortTooltip: 'GraphQL is a typed API query language that lets clients request exact nested fields in one round-trip.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'GraphQL exposes a strongly typed schema so web and mobile clients fetch exactly the fields they need in a single query—eliminating over-fetching and chatty REST waterfalls.',
+        'GraphQL exposes a strongly typed schema so web and mobile clients fetch only the fields they need in a single query. This prevents over-fetching and replaces multiple sequential REST requests.',
       howItsUsed: [
-        'Popular inside a BFF aggregating several backend modules or microservices.',
-        'Always pair with DataLoader (to prevent N+1 queries), query depth/cost limits, and Automatic Persisted Queries (APQ) for CDN caching.',
+        'Run GraphQL inside a BFF that aggregates several backend modules or microservices.',
+        'Pair GraphQL with DataLoader to prevent N+1 queries, enforce query depth and cost limits, and use Automatic Persisted Queries for CDN caching.',
       ],
-      watchOut: 'Without query complexity/depth caps, a single malicious nested query can trigger an accidental DoS against your database.',
+      watchOut: 'Without query complexity and depth caps, a single deeply nested query can cause a DoS against your database.',
       relatedTerms: ['apq', 'bff', 'apollo', 'rest', 'ddos'],
       officialLinks: [
         { label: 'GraphQL Official Learn Guide', url: 'https://graphql.org/learn/' },
@@ -809,13 +809,13 @@ await app.listen({ port: 3000, host: '0.0.0.0' });`,
     id: 'apollo',
     term: 'Apollo',
     fullName: 'Apollo GraphQL Server & Federation',
-    shortTooltip: 'Popular TypeScript GraphQL server toolkit supporting persisted queries, caching plugins, and federated subgraphs.',
+    shortTooltip: 'Apollo is a TypeScript GraphQL server toolkit that supports persisted queries, caching plugins, and federated subgraphs.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Apollo Server powers production GraphQL APIs and BFFs in Node.js/TypeScript, offering built-in Automatic Persisted Queries (APQ), tracing plugins, and Apollo Federation for multi-team microservice schemas.',
+        'Apollo Server runs production GraphQL APIs and BFFs in Node.js and TypeScript. It includes Automatic Persisted Queries, tracing plugins, and Apollo Federation for multi-team microservice schemas.',
       howItsUsed: [
-        'Common GraphQL runtime for BFF layers aggregating multiple REST/gRPC microservices.',
+        'Use Apollo Server as the GraphQL runtime for BFF layers that aggregate REST and gRPC microservices.',
       ],
       relatedTerms: ['graphql', 'apq', 'bff', 'nodejs'],
       officialLinks: [
@@ -827,13 +827,13 @@ await app.listen({ port: 3000, host: '0.0.0.0' });`,
     id: 'trpc',
     term: 'tRPC',
     fullName: 'End-to-End Typesafe TypeScript RPC',
-    shortTooltip: 'Zero-codegen RPC framework sharing TypeScript types directly between backend procedures and frontend clients.',
+    shortTooltip: 'tRPC is a zero-codegen RPC framework that shares TypeScript types between backend procedures and frontend clients.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'tRPC lets TypeScript monorepos call backend functions from the frontend with full autocomplete and compile-time type safety—no OpenAPI/GraphQL code generation step required.',
+        'tRPC lets TypeScript monorepos call backend functions from the frontend with autocomplete and compile-time type safety. It requires no OpenAPI or GraphQL code generation step.',
       howItsUsed: [
-        'Ideal when both frontend and backend live in the same TypeScript repo; stick to REST/OpenAPI for external or polyglot consumers.',
+        'Use tRPC when both frontend and backend live in the same TypeScript repository, and use REST with OpenAPI for external or polyglot consumers.',
       ],
       relatedTerms: ['rpc', 'typescript', 'zod', 'rest'],
       officialLinks: [
@@ -845,13 +845,13 @@ await app.listen({ port: 3000, host: '0.0.0.0' });`,
     id: 'zod',
     term: 'Zod',
     fullName: 'TypeScript-First Runtime Schema Validator',
-    shortTooltip: 'Validates untrusted JSON payloads, webhooks, and events at runtime while inferring exact TypeScript types.',
+    shortTooltip: 'Zod is a TypeScript-first schema library that validates untrusted JSON payloads, webhooks, and events at runtime.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'TypeScript types vanish at runtime. Zod checks incoming HTTP bodies, environment variables, and queue events at runtime so malformed payloads are rejected (`400` or DLQ) before corrupting your database.',
+        'The TypeScript compiler erases static types at build time. Zod validates incoming HTTP bodies, environment variables, and queue events at runtime so malformed payloads fail with HTTP `400` or route to a DLQ before corrupting your database.',
       howItsUsed: [
-        'Validate every API route input and every Event-Driven consumer payload before processing.',
+        'Validate every API route input and every event-driven consumer payload with Zod before processing it.',
       ],
       example: {
         filename: 'src/schemas/webhook.ts',
@@ -872,13 +872,13 @@ export const WebhookEventSchema = z.object({
     id: 'openapi',
     term: 'OpenAPI',
     fullName: 'OpenAPI Specification (formerly Swagger)',
-    shortTooltip: 'Standard YAML/JSON specification for describing REST endpoints, schemas, auth, and generating typed SDKs.',
+    shortTooltip: 'OpenAPI is a YAML and JSON specification for describing REST endpoints, schemas, and authentication, and for generating typed SDKs.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'OpenAPI documents every REST route, request/response shape, and error status in a machine-readable spec—powering interactive docs, contract validation, and auto-generated client SDKs across polyglot teams.',
+        'OpenAPI documents every REST route, request and response shape, and error status in a machine-readable specification. Teams use it for interactive docs, contract checks, and generated client SDKs across polyglot services.',
       howItsUsed: [
-        'Prevents breaking API changes between microservices and frontend/mobile teams.',
+        'Publish OpenAPI specs to prevent breaking API changes between microservices and frontend or mobile teams.',
       ],
       relatedTerms: ['rest', 'api', 'json', 'pact'],
       officialLinks: [
@@ -891,13 +891,13 @@ export const WebhookEventSchema = z.object({
     id: 'protobuf',
     term: 'Protobuf',
     fullName: 'Protocol Buffers (Google Binary Serialization)',
-    shortTooltip: 'Compact, strongly typed binary schema format powering gRPC and backward-compatible Kafka events.',
+    shortTooltip: 'Protobuf is a compact, strongly typed binary schema format used by gRPC and backward-compatible Kafka events.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Protocol Buffers compile `.proto` schemas into fast, compact binary encoders across Go, TypeScript, Java, and Python—using numbered field tags so additive schema evolution stays safe across deployments.',
+        'Protocol Buffers compile `.proto` schemas into compact binary encoders for Go, TypeScript, Java, and Python. Numbered field tags keep additive schema changes compatible across deployments.',
       howItsUsed: [
-        'Default wire format for internal gRPC calls and strict Schema Registry event topics.',
+        'Use Protobuf as the default wire format for internal gRPC calls and strict Schema Registry event topics.',
       ],
       relatedTerms: ['grpc', 'avro', 'schema-registry'],
       officialLinks: [
@@ -909,13 +909,13 @@ export const WebhookEventSchema = z.object({
     id: 'avro',
     term: 'Avro',
     fullName: 'Apache Avro (Binary Data Serialization)',
-    shortTooltip: 'Compact schema-based binary format widely paired with Apache Kafka and Schema Registry for safe event evolution.',
+    shortTooltip: 'Avro is a schema-based binary format often paired with Apache Kafka and Schema Registry for safe event evolution.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Apache Avro serializes events tightly using a separate JSON schema stored in a Schema Registry—giving Kafka streams low wire overhead and strict backward/forward compatibility checks.',
+        'Apache Avro serializes events in a compact binary format using a JSON schema stored in a Schema Registry. This gives Kafka streams low wire overhead and strict backward and forward compatibility checks.',
       howItsUsed: [
-        'Standard event payload format for large Kafka analytics and Event-Driven enterprise backbones.',
+        'Use Avro as the event payload format for large Kafka analytics pipelines and enterprise event-driven systems.',
       ],
       relatedTerms: ['kafka', 'schema-registry', 'protobuf', 'eda'],
       officialLinks: [
@@ -932,16 +932,16 @@ export const WebhookEventSchema = z.object({
     term: 'AWS Lambda',
     aliases: ['Lambda'],
     fullName: 'AWS Function-as-a-Service (Serverless Compute)',
-    shortTooltip: 'Event-driven AWS serverless runtime that scales from zero to thousands of concurrent executions automatically.',
+    shortTooltip: 'AWS Lambda is an event-driven serverless runtime that scales from zero to thousands of concurrent executions.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'AWS Lambda runs your stateless handler functions in response to API Gateway requests, S3 uploads, SQS batches, or EventBridge rules—billing strictly per request and GB-second used.',
+        'AWS Lambda runs stateless handler functions in response to API Gateway requests, S3 uploads, SQS batches, or EventBridge rules. AWS bills per request and per GB-second of execution.',
       howItsUsed: [
-        'Initialize SDK clients and pooled DB clients at module scope so warm containers reuse them.',
-        'Set reserved concurrency caps and alarms to avoid runaway costs or downstream DB overload.',
+        'Initialize SDK clients and pooled database clients at module scope so warm containers reuse them.',
+        'Set reserved concurrency caps and billing alarms to prevent runaway costs and downstream database overload.',
       ],
-      watchOut: 'Never chain Lambdas synchronously (`A awaits B awaits C`)—double-billing idle wait time and compounding cold starts.',
+      watchOut: 'Do not chain AWS Lambda functions synchronously so one function waits on another. Synchronous chains double-bill idle wait time and stack cold starts.',
       relatedTerms: ['faas', 'sqs', 's3', 'rds-proxy', 'step-functions', 'sam'],
       officialLinks: [
         { label: 'AWS Lambda Developer Guide', url: 'https://docs.aws.amazon.com/lambda/latest/dg/welcome.html' },
@@ -953,15 +953,15 @@ export const WebhookEventSchema = z.object({
     id: 'cloudflare-workers',
     term: 'Cloudflare Workers',
     fullName: 'Global V8 Isolate Edge Compute',
-    shortTooltip: 'Ultra-low cold-start (~0–5ms) serverless functions running across 300+ global edge locations.',
+    shortTooltip: 'Cloudflare Workers runs V8 isolate serverless functions with 0 to 5 ms cold starts across more than 300 global edge locations.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Instead of booting full Linux containers, Cloudflare Workers run lightweight V8 isolates directly on Cloudflare’s global edge—giving near-zero cold starts for auth checks, redirects, webhooks, and edge caching.',
+        'Cloudflare Workers runs lightweight V8 isolates on Cloudflare\'s global edge instead of booting Linux containers. Cold starts stay near zero for authentication checks, redirects, webhooks, and edge caching.',
       howItsUsed: [
-        'Best for edge routing, JWT checks, webhook verification, and geo-distributed reads (pair with Hyperdrive for regional SQL).',
+        'Use Cloudflare Workers for edge routing, JWT checks, webhook verification, and geo-distributed reads, paired with Hyperdrive for regional SQL databases.',
       ],
-      watchOut: 'Avoid running multi-query relational writes from Tokyo against a single `us-east-1` Postgres DB—co-locate DB-heavy routes regionally!',
+      watchOut: 'Do not run multi-query relational writes from Tokyo against a single `us-east-1` PostgreSQL database. Co-locate database-heavy routes in the same region.',
       relatedTerms: ['faas', 'cloudflare', 'hyperdrive', 'durable-objects', 'cloudflare-workflows'],
       officialLinks: [
         { label: 'Cloudflare Workers Documentation', url: 'https://developers.cloudflare.com/workers/' },
@@ -973,14 +973,14 @@ export const WebhookEventSchema = z.object({
     term: 'Cloudflare',
     aliases: ['Cloudflare KV', 'Cloudflare R2'],
     fullName: 'Global Edge Network, CDN, WAF & Storage',
-    shortTooltip: 'Edge cloud platform providing CDN caching, DDoS/WAF protection, zero-egress R2 storage, KV, and Workers.',
+    shortTooltip: 'Cloudflare is an edge cloud platform that provides CDN caching, DDoS and WAF protection, zero-egress R2 storage, KV, and Workers.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Cloudflare sits in front of backends worldwide to absorb DDoS attacks, cache public GET responses at the edge, store files in S3-compatible zero-egress R2 buckets, and run edge Workers.',
+        'Cloudflare runs in front of backends worldwide to block DDoS attacks and cache public GET responses at the edge. It also stores files in S3-compatible R2 buckets with zero egress fees and runs edge Workers.',
       howItsUsed: [
-        'Edge WAF & rate limiting in front of Serverless or Monolith APIs.',
-        'Cloudflare R2 as a zero-egress-fee alternative to AWS S3 for media and PDF downloads.',
+        'Place Cloudflare WAF and rate limiting in front of serverless or monolith APIs.',
+        'Use Cloudflare R2 as a zero-egress-fee alternative to AWS S3 for media and PDF downloads.',
       ],
       relatedTerms: ['cdn', 'waf', 's3', 'cloudflare-workers', 'kv'],
       officialLinks: [
@@ -993,13 +993,13 @@ export const WebhookEventSchema = z.object({
     id: 'durable-objects',
     term: 'Durable Objects',
     fullName: 'Cloudflare Stateful Edge Actors',
-    shortTooltip: 'Globally unique, single-threaded stateful edge instances ideal for WebSocket rooms, rate limiters, and locks.',
+    shortTooltip: 'Durable Objects are globally unique, single-threaded stateful edge instances for WebSocket rooms, rate limiters, and locks.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Standard serverless functions are stateless and ephemeral. Cloudflare Durable Objects give each room, document, or tenant a single strongly consistent stateful actor with attached storage and WebSocket hibernation.',
+        'Standard serverless functions are stateless and ephemeral. Cloudflare Durable Objects give each room, document, or tenant a single strongly consistent stateful instance with attached storage and WebSocket hibernation.',
       howItsUsed: [
-        'Collaborative rooms, live chat channels, and strongly consistent per-tenant rate limiters without running persistent Node servers.',
+        'Build collaborative rooms, live chat channels, and strongly consistent per-tenant rate limiters without running persistent Node.js servers.',
       ],
       relatedTerms: ['cloudflare-workers', 'ws', 'cloudflare-workflows'],
       officialLinks: [
@@ -1012,14 +1012,14 @@ export const WebhookEventSchema = z.object({
     term: 'Vercel',
     aliases: ['Vercel Functions'],
     fullName: 'Frontend Cloud & Serverless Functions Platform',
-    shortTooltip: 'Zero-config hosting and Serverless/Edge Function platform integrated with Git deployments and global CDN.',
+    shortTooltip: 'Vercel is a hosting and serverless function platform integrated with Git deployments and a global CDN.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Vercel deploys web apps alongside Serverless API functions automatically on every Git push—great for fast MVPs, webhook endpoints, and lightweight BFF routes.',
+        'Vercel deploys web apps alongside serverless API functions on every Git push. Teams use it for MVPs, webhook endpoints, and lightweight BFF routes.',
       howItsUsed: [
-        'Choose regional function execution co-located with your primary Postgres DB for multi-query API routes.',
-        'Pair with Upstash QStash or Inngest when background work exceeds HTTP function timeouts.',
+        'Run regional functions co-located with your primary PostgreSQL database for multi-query API routes.',
+        'Pair Vercel with Upstash QStash or Inngest when background work exceeds HTTP function timeouts.',
       ],
       relatedTerms: ['faas', 'cdn', 'upstash-qstash', 'inngest'],
       officialLinks: [
@@ -1031,13 +1031,13 @@ export const WebhookEventSchema = z.object({
     id: 'serverless-framework',
     term: 'Serverless Framework',
     fullName: 'Infrastructure-as-Code CLI for Serverless',
-    shortTooltip: 'Declarative `serverless.yml` toolkit for deploying AWS Lambda functions, HTTP routes, queues, and IAM roles.',
+    shortTooltip: 'Serverless Framework is an infrastructure-as-code CLI that deploys AWS Lambda functions, HTTP routes, queues, and IAM roles from `serverless.yml`.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Serverless Framework packages your functions, API Gateway routes, SQS triggers, and per-function IAM permissions into one version-controlled `serverless.yml` file.',
+        'Serverless Framework defines your functions, API Gateway routes, SQS triggers, and per-function IAM permissions in one version-controlled `serverless.yml` file.',
       howItsUsed: [
-        'Keeps serverless infrastructure reproducible across dev, staging, and production environments.',
+        'Keep serverless infrastructure reproducible across development, staging, and production environments.',
       ],
       relatedTerms: ['aws-lambda', 'sam', 'iam', 'faas'],
       officialLinks: [
@@ -1049,13 +1049,13 @@ export const WebhookEventSchema = z.object({
     id: 'firebase',
     term: 'Firebase',
     fullName: 'Google Managed Backend & App Platform',
-    shortTooltip: 'Google developer platform offering Authentication, Cloud Firestore, Cloud Functions, and global Hosting.',
+    shortTooltip: 'Firebase is a Google backend platform with Authentication, Cloud Firestore, Cloud Functions, and global Hosting.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Firebase bundles managed authentication (OIDC/SSO/email), real-time NoSQL/SQL backends, serverless Cloud Functions, and global static/SSR hosting so small teams ship fast with minimal ops.',
+        'Firebase bundles managed authentication for OIDC, SSO, and email with real-time databases, serverless Cloud Functions, and global static or SSR hosting. Small teams can ship with minimal operational work.',
       howItsUsed: [
-        'Authentication (`Firebase Auth`) verifying signed JWTs, static/SPA Hosting, and managed serverless triggers.',
+        'Use Firebase Auth to verify signed JWTs alongside static or SPA Hosting and managed serverless triggers.',
       ],
       relatedTerms: ['jwt', 'sso', 'faas'],
       officialLinks: [
@@ -1067,13 +1067,13 @@ export const WebhookEventSchema = z.object({
     id: 'cloudfront',
     term: 'CloudFront',
     fullName: 'Amazon CloudFront (Global CDN)',
-    shortTooltip: 'AWS Content Delivery Network caching static assets, media, and public API responses at global edge locations.',
+    shortTooltip: 'CloudFront is the AWS Content Delivery Network that caches static assets, media, and public API responses at edge locations.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Amazon CloudFront sits in front of S3 buckets, Load Balancers, and API Gateways to serve cached files and public GET responses close to users while reducing origin load and egress latency.',
+        'Amazon CloudFront runs in front of S3 buckets, Load Balancers, and API Gateways to serve cached files and public GET responses close to users. Caching at the edge lowers origin load and egress latency.',
       howItsUsed: [
-        'Pairs with S3 for image/video delivery and AWS WAF for edge bot/DDoS filtering.',
+        'Pair CloudFront with S3 for image and video delivery and with AWS WAF for edge bot and DDoS filtering.',
       ],
       relatedTerms: ['cdn', 's3', 'waf', 'ttl'],
       officialLinks: [
@@ -1085,13 +1085,13 @@ export const WebhookEventSchema = z.object({
     id: 'fastly',
     term: 'Fastly',
     fullName: 'Programmable Edge Cloud & CDN',
-    shortTooltip: 'High-speed edge CDN with instant cache purging (~150ms) and WebAssembly edge compute.',
+    shortTooltip: 'Fastly is an edge CDN with about 150 ms cache purging and WebAssembly edge compute.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Fastly is an edge CDN popular for APIs and high-traffic media sites that need instant global cache invalidation and programmable VCL/Wasm logic at the edge.',
+        'Fastly is an edge CDN used by APIs and high-traffic media sites that need fast global cache invalidation. It supports programmable VCL and WebAssembly logic at the edge.',
       howItsUsed: [
-        'Caches public catalog/media GET responses with surrogate keys for instant targeted purges on update.',
+        'Cache public catalog and media GET responses with surrogate keys for instant targeted purges on update.',
       ],
       relatedTerms: ['cdn', 'ttl', 'http'],
       officialLinks: [
@@ -1108,14 +1108,14 @@ export const WebhookEventSchema = z.object({
     term: 'Docker',
     aliases: ['Docker Compose'],
     fullName: 'Container Runtime & Local Multi-Service Orchestration',
-    shortTooltip: 'Packages backend apps and dependencies into portable containers; Docker Compose boots local DBs/brokers with one command.',
+    shortTooltip: 'Docker packages backend apps and dependencies into portable containers, and Docker Compose boots local databases and brokers with one command.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Docker guarantees your backend runs identically on your laptop and in production by bundling code and runtime into an immutable image. Docker Compose spins up Postgres, Redis, RabbitMQ, and your API together locally.',
+        'Docker bundles code and runtime dependencies into an immutable image so your backend runs the same way on your laptop and in production. Docker Compose starts PostgreSQL, Redis, RabbitMQ, and your API together locally.',
       howItsUsed: [
-        'Standard packaging format for Modular Monoliths, Microservices, and background worker containers.',
-        'Always handle `SIGTERM` inside Docker containers for zero-downtime rolling restarts.',
+        'Package modular monoliths, microservices, and background workers as Docker containers.',
+        'Handle `SIGTERM` inside Docker containers for zero-downtime rolling restarts.',
       ],
       relatedTerms: ['kubernetes', 'sigterm', 'ci-cd'],
       officialLinks: [
@@ -1129,15 +1129,15 @@ export const WebhookEventSchema = z.object({
     term: 'Kubernetes',
     aliases: ['K8s'],
     fullName: 'Container Orchestration Platform',
-    shortTooltip: 'Automates container scheduling, autoscaling, rolling deploys, readiness probes, and cluster DNS across servers.',
+    shortTooltip: 'Kubernetes automates container scheduling, autoscaling, rolling deployments, readiness probes, and cluster DNS across servers.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Kubernetes manages fleets of Docker containers—restarting crashed pods, rolling out new versions gradually using `/readyz` checks, scaling replicas on CPU/queue depth, and wiring internal service DNS.',
+        'Kubernetes manages fleets of Docker containers across a cluster. It restarts crashed pods, rolls out new versions with `/readyz` checks, scales replicas on CPU or queue depth, and manages internal service DNS.',
       howItsUsed: [
-        'Core platform for medium-to-large Microservices fleets; usually unnecessary ops overhead for a 5-person startup.',
+        'Use Kubernetes for medium and large microservice fleets, and skip its operational overhead for a 5-person startup.',
       ],
-      watchOut: 'Running Kubernetes for a tiny MVP burns time and baseline cloud spend—wait until multi-service scale justifies it.',
+      watchOut: 'Running Kubernetes for a small MVP wastes engineering time and baseline cloud spend. Wait until multi-service scale justifies it.',
       relatedTerms: ['docker', 'dns', 'sigterm', 'istio', 'sre'],
       officialLinks: [
         { label: 'Kubernetes Official Documentation', url: 'https://kubernetes.io/docs/home/' },
@@ -1148,13 +1148,13 @@ export const WebhookEventSchema = z.object({
     id: 'nginx',
     term: 'NGINX',
     fullName: 'High-Performance L7 Reverse Proxy & Load Balancer',
-    shortTooltip: 'Lightweight HTTP reverse proxy used for TLS termination, path-based Strangler Fig routing, and load balancing.',
+    shortTooltip: 'NGINX is a lightweight HTTP reverse proxy used for TLS termination, Strangler Fig path routing, and load balancing.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'NGINX sits in front of your backend processes to terminate HTTPS, spread traffic across replicas, and route specific URL prefixes (like `/api/reports/*`) to newly extracted services during Strangler Fig migrations.',
+        'NGINX runs in front of backend processes to terminate HTTPS and distribute traffic across replicas. It also routes URL prefixes such as `/api/reports/*` to newly extracted services during Strangler Fig migrations.',
       howItsUsed: [
-        'Simple, reliable L7 routing layer in front of Modular Monoliths and hybrid architectures.',
+        'Deploy NGINX as an L7 routing layer in front of modular monoliths and hybrid architectures.',
       ],
       relatedTerms: ['l7', 'lb', 'tls', 'envoy'],
       officialLinks: [
@@ -1166,13 +1166,13 @@ export const WebhookEventSchema = z.object({
     id: 'envoy',
     term: 'Envoy',
     fullName: 'Cloud-Native L7 Edge & Service Proxy',
-    shortTooltip: 'Modern C++ proxy powering API gateways and Service Meshes with retries, circuit breaking, and OpenTelemetry tracing.',
+    shortTooltip: 'Envoy is a C++ L7 proxy for API gateways and service meshes with retries, circuit breaking, and OpenTelemetry tracing.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Envoy is an observability-first L7 proxy designed for dynamic microservice clusters—handling canary traffic splits, automatic retries, circuit breaking, and mTLS sidecars (used under the hood by Istio).',
+        'Envoy is an L7 proxy designed for dynamic microservice clusters. It handles canary traffic splits, retries, circuit breaking, and mTLS sidecars, and Istio uses it internally.',
       howItsUsed: [
-        'Edge API gateway or sidecar proxy in large Kubernetes microservice platforms.',
+        'Run Envoy as an edge API gateway or sidecar proxy in large Kubernetes microservice platforms.',
       ],
       relatedTerms: ['istio', 'l7', 'mtls', 'opentelemetry'],
       officialLinks: [
@@ -1184,13 +1184,13 @@ export const WebhookEventSchema = z.object({
     id: 'istio',
     term: 'Istio',
     fullName: 'Kubernetes Service Mesh',
-    shortTooltip: 'Injects Envoy sidecars across microservices for automatic mTLS, distributed tracing, and Canary traffic shifting.',
+    shortTooltip: 'Istio is a Kubernetes service mesh that injects Envoy sidecars for mTLS, distributed tracing, and canary traffic shifting.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Istio automates cross-cutting microservice networking—mutually encrypted mTLS, traffic mirroring, and fine-grained Canary splits—by placing an Envoy proxy next to every pod.',
+        'Istio places an Envoy proxy next to every pod to manage microservice networking. It adds mTLS encryption, traffic mirroring, and canary traffic splits without changes to application code.',
       howItsUsed: [
-        'Valuable at 20+ microservices with platform engineers; skip it early and rely on plain cluster DNS + OpenTelemetry.',
+        'Adopt Istio when you have more than 20 microservices and dedicated platform engineers. Earlier on, use plain cluster DNS and OpenTelemetry.',
       ],
       relatedTerms: ['envoy', 'kubernetes', 'mtls', 'dns'],
       officialLinks: [
@@ -1202,13 +1202,13 @@ export const WebhookEventSchema = z.object({
     id: 'opentelemetry',
     term: 'OpenTelemetry',
     fullName: 'Vendor-Neutral Observability Standard (Traces, Metrics, Logs)',
-    shortTooltip: 'Open standard SDKs that propagate a single `traceId` across HTTP, queues, and SQL queries end-to-end.',
+    shortTooltip: 'OpenTelemetry is a vendor-neutral observability SDK that propagates a single `traceId` across HTTP, queues, and SQL queries.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'OpenTelemetry (OTel) instruments your backend once to emit distributed traces, latency histograms (p95/p99), and correlated logs to any backend (Grafana, Datadog, Jaeger, Honeycomb) without vendor lock-in.',
+        'OpenTelemetry instruments your backend once to emit distributed traces, p95 and p99 latency histograms, and correlated logs. You can export telemetry to Grafana, Datadog, Jaeger, or Honeycomb without vendor lock-in.',
       howItsUsed: [
-        'Essential in Microservices and Event-Driven systems so you can trace one user checkout across 5 services and 2 queues.',
+        'Use OpenTelemetry in microservices and event-driven systems to trace one user checkout across 5 services and 2 queues.',
         'Propagate W3C `traceparent` headers over HTTP and inside event metadata envelopes.',
       ],
       relatedTerms: ['p95', 'prometheus', 'sre', 'uuid'],
@@ -1222,13 +1222,13 @@ export const WebhookEventSchema = z.object({
     id: 'prometheus',
     term: 'Prometheus',
     fullName: 'Open-Source Metrics & Alerting System',
-    shortTooltip: 'Time-series metrics engine scraping QPS, error rates, queue depth, and p95/p99 latency histograms.',
+    shortTooltip: 'Prometheus is a time-series metrics engine that scrapes QPS, error rates, queue depth, and p95 and p99 latency histograms.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Prometheus collects numeric metrics from your services on a regular interval and powers dashboards (Grafana) and SLO alerts (like "p99 > 400ms for 5 minutes" or "DLQ depth > 0").',
+        'Prometheus collects numeric metrics from your services on a fixed interval. It feeds Grafana dashboards and triggers SLO alerts such as p99 latency above 400 ms for 5 minutes or a non-empty DLQ.',
       howItsUsed: [
-        'Tracks the 4 Golden Signals (Latency, Traffic, Errors, Saturation) across monoliths and microservices.',
+        'Track latency, traffic, errors, and saturation across monoliths and microservices.',
       ],
       relatedTerms: ['opentelemetry', 'p95', 'slo', 'sre'],
       officialLinks: [
@@ -1244,13 +1244,13 @@ export const WebhookEventSchema = z.object({
     id: 'eslint',
     term: 'ESLint',
     fullName: 'JavaScript / TypeScript Static Linter',
-    shortTooltip: 'Static analyzer that enforces Modular Monolith import boundaries automatically in CI so modules stay decoupled.',
+    shortTooltip: 'ESLint is a static analyzer that enforces modular monolith import boundaries in CI so modules stay decoupled.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Beyond code style, ESLint (with `eslint-plugin-boundaries` or `no-restricted-imports`) is the architectural guardrail of a Modular Monolith—blocking pull requests that reach into another module’s private database repository.',
+        'ESLint checks code style and enforces architectural boundaries in a modular monolith. With `eslint-plugin-boundaries` or `no-restricted-imports`, it blocks pull requests that import another module\'s private database repository.',
       howItsUsed: [
-        'Fail CI builds automatically whenever `modules/projects` tries to import `modules/billing/internal/*`.',
+        'Fail CI builds when `modules/projects` tries to import `modules/billing/internal/*`.',
       ],
       example: {
         filename: 'eslint.config.js',
@@ -1269,13 +1269,13 @@ rules: {
     id: 'esbuild',
     term: 'esbuild',
     fullName: 'Ultra-Fast JS/TS Bundler & Tree-Shaker',
-    shortTooltip: 'Go-based bundler that strips unused code to shrink Serverless function bundles and speed up cold starts.',
+    shortTooltip: 'esbuild is a Go-based bundler that strips unused code to shrink serverless bundles and cut cold starts.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'esbuild compiles and tree-shakes TypeScript into tiny single-file bundles in milliseconds—dramatically cutting AWS Lambda and Edge cold-start times by stripping dead `node_modules` code.',
+        'esbuild compiles and tree-shakes TypeScript into small single-file bundles in milliseconds. Removing unused `node_modules` code cuts AWS Lambda and edge cold-start times.',
       howItsUsed: [
-        'Bundle each Serverless function with only the exact modular SDK commands it actually calls.',
+        'Bundle each serverless function with only the modular SDK commands it calls.',
       ],
       relatedTerms: ['aws-lambda', 'typescript', 'sdk', 'faas'],
       officialLinks: [
@@ -1287,13 +1287,13 @@ rules: {
     id: 'vitest',
     term: 'Vitest',
     fullName: 'Fast TypeScript Test Runner',
-    shortTooltip: 'Modern Vite-powered unit and integration testing framework with built-in TypeScript support.',
+    shortTooltip: 'Vitest is a Vite-powered unit and integration test runner with built-in TypeScript support.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Vitest runs unit tests, boundary checks, and fast in-process integration tests for TypeScript backends with instant watch mode and Jest-compatible assertions.',
+        'Vitest runs unit tests, boundary checks, and in-process integration tests for TypeScript backends. It provides fast watch mode and Jest-compatible assertions.',
       howItsUsed: [
-        'Test Modular Monolith domain rules and database transactions quickly in CI without spinning up full microservice clusters.',
+        'Test modular monolith domain rules and database transactions in CI without booting full microservice clusters.',
       ],
       relatedTerms: ['typescript', 'ci-cd', 'pact'],
       officialLinks: [
@@ -1305,13 +1305,13 @@ rules: {
     id: 'pact',
     term: 'Pact',
     fullName: 'Consumer-Driven Contract Testing Framework',
-    shortTooltip: 'Verifies microservice API and event schemas stay compatible without running brittle full-stack staging suites.',
+    shortTooltip: 'Pact is a contract testing framework that checks microservice API and event schemas without full-stack staging suites.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Instead of deploying 20 microservices into one fragile staging environment to catch breaking JSON changes, Pact lets each consumer publish its expected API/event contract and verifies the provider against it in CI.',
+        'Deploying 20 microservices into one staging environment to catch breaking JSON changes is slow and prone to breakage. Pact lets each consumer publish its expected API and event contract and verifies the provider against that contract in CI.',
       howItsUsed: [
-        'Prevents breaking REST or Event-Driven contracts between independent microservice teams.',
+        'Prevent breaking REST and event-driven contracts between independent microservice teams.',
       ],
       relatedTerms: ['ci-cd', 'openapi', 'schema-registry', 'vitest'],
       officialLinks: [
@@ -1323,13 +1323,13 @@ rules: {
     id: 'sharp',
     term: 'Sharp',
     fullName: 'High-Speed Node.js Image Processing Library',
-    shortTooltip: 'Native libvips-backed Node.js library for fast resizing, WebP conversion, and thumbnail generation in async workers.',
+    shortTooltip: 'Sharp is a libvips-backed Node.js library for fast image resizing, WebP conversion, and thumbnail generation in workers.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Sharp resizes and optimizes JPEG, PNG, and WebP images at native C speed inside Node.js—ideal for Serverless image-pipeline workers triggered by S3/R2 uploads.',
+        'Sharp resizes and optimizes JPEG, PNG, and WebP images at native C speed inside Node.js. It fits serverless image-pipeline workers triggered by S3 or R2 uploads.',
       howItsUsed: [
-        'Run inside background workers or Serverless functions—never block interactive HTTP upload handlers.',
+        'Run Sharp inside background workers or serverless functions instead of blocking interactive HTTP upload handlers.',
       ],
       relatedTerms: ['nodejs', 's3', 'faas', 'io'],
       officialLinks: [
@@ -1341,14 +1341,14 @@ rules: {
     id: 'stripe',
     term: 'Stripe',
     fullName: 'Payments & Billing API Platform',
-    shortTooltip: 'Payment infrastructure demonstrating real-world Idempotency-Key headers, PCI tokenization, and HMAC-signed webhooks.',
+    shortTooltip: 'Stripe is a payments platform that uses Idempotency-Key headers, PCI tokenization, and HMAC-signed webhooks.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Stripe handles credit-card vaulting (keeping raw card numbers off your servers for PCI compliance) and models gold-standard backend API patterns: idempotency keys on charges and HMAC-signed webhooks for async payment events.',
+        'Stripe handles credit-card vaulting so raw card numbers stay off your servers for PCI compliance. Its API relies on idempotency keys for charges and HMAC-signed webhooks for async payment events.',
       howItsUsed: [
-        'Always pass an `idempotencyKey` on payment charges so network retries never double-bill a customer.',
-        'Verify `Stripe-Signature` on the raw request body, enqueue the webhook immediately, and reply `200`/`202` fast.',
+        'Pass an `idempotencyKey` on payment charges so network retries do not double-bill a customer.',
+        'Verify `Stripe-Signature` on the raw request body, enqueue the webhook, and reply with HTTP `200` or `202` right away.',
       ],
       relatedTerms: ['pci', 'hmac', 'api', 'sdk'],
       officialLinks: [
@@ -1363,13 +1363,13 @@ rules: {
     term: 'GitHub',
     aliases: ['GitHub Actions'],
     fullName: 'Git Hosting, Webhooks & CI/CD Platform',
-    shortTooltip: 'Code hosting and CI/CD automation (GitHub Actions) plus HMAC-SHA256 signed repository webhooks.',
+    shortTooltip: 'GitHub hosts Git repositories, runs CI/CD automation through GitHub Actions, and sends HMAC-SHA256 signed webhooks.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'GitHub hosts repositories and runs automated CI/CD workflows via GitHub Actions (linting module boundaries, running tests, and deploying containers/functions). Its webhook system is also a classic example of HMAC-signed server-to-server callbacks.',
+        'GitHub hosts code repositories and runs automated CI/CD workflows through GitHub Actions for linting module boundaries, running tests, and deploying containers or functions. Its webhook system sends HMAC-signed server-to-server callbacks.',
       howItsUsed: [
-        'Automate ESLint boundary checks, contract tests, and safe Canary/Rolling deployments on merge.',
+        'Automate ESLint boundary checks, contract tests, and canary or rolling deployments on merge.',
       ],
       relatedTerms: ['ci-cd', 'hmac', 'eslint'],
       officialLinks: [
@@ -1382,13 +1382,13 @@ rules: {
     id: 'oidc',
     term: 'OIDC',
     fullName: 'OpenID Connect',
-    shortTooltip: 'Modern identity layer on top of OAuth 2.0 that verifies user sign-ins using signed JWT ID tokens.',
+    shortTooltip: 'OIDC is an identity layer on top of OAuth 2.0 that verifies user sign-ins with signed JWT ID tokens.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'OpenID Connect (OIDC) is the standard protocol behind "Sign in with Google" and enterprise SSO—issuing cryptographically signed JWT ID tokens so your backend verifies identity without handling user passwords.',
+        'OpenID Connect is the standard protocol behind Sign in with Google and enterprise SSO. It issues cryptographically signed JWT ID tokens so your backend verifies identity without storing user passwords.',
       howItsUsed: [
-        'Preferred modern standard over legacy XML-based SAML whenever identity providers support it.',
+        'Choose OIDC over legacy XML-based SAML whenever the identity provider supports it.',
       ],
       relatedTerms: ['sso', 'jwt', 'saml', 'okta', 'auth0'],
       officialLinks: [
@@ -1400,13 +1400,13 @@ rules: {
     id: 'saml',
     term: 'SAML',
     fullName: 'Security Assertion Markup Language 2.0',
-    shortTooltip: 'Enterprise XML-based SSO protocol widely used by corporate identity providers like Okta and Entra ID.',
+    shortTooltip: 'SAML is an enterprise XML-based SSO protocol used by corporate identity providers such as Okta and Entra ID.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'SAML 2.0 is the classic enterprise Single Sign-On standard many large B2B customers require for connecting Okta or corporate Active Directory to your SaaS app.',
+        'SAML 2.0 is an enterprise Single Sign-On standard that large B2B customers often require when connecting Okta or corporate Active Directory to a SaaS app.',
       howItsUsed: [
-        'Typically integrated via audited libraries or auth brokers (WorkOS, Auth0, Okta) rather than hand-parsing XML signatures.',
+        'Integrate SAML through audited libraries or auth brokers such as WorkOS, Auth0, or Okta instead of hand-parsing XML signatures.',
       ],
       relatedTerms: ['sso', 'oidc', 'workos', 'okta', 'soc2'],
       officialLinks: [
@@ -1418,13 +1418,13 @@ rules: {
     id: 'auth0',
     term: 'Auth0',
     fullName: 'Managed Identity & Authentication Platform',
-    shortTooltip: 'Hosted auth provider handling OIDC/SAML SSO, MFA, JWT issuance, and RBAC roles out of the box.',
+    shortTooltip: 'Auth0 is a hosted identity provider that handles OIDC and SAML SSO, MFA, JWT issuance, and RBAC roles.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Auth0 offloads login UIs, password hashing, MFA, and enterprise SSO so backend teams focus on domain logic and simply verify signed JWTs at the API edge.',
+        'Auth0 handles login UIs, password hashing, MFA, and enterprise SSO. Backend teams focus on domain logic and verify signed JWTs at the API edge.',
       howItsUsed: [
-        'Verify Auth0 JWKS public keys in your API middleware and map `sub`/`org_id` to local tenant authorization.',
+        'Verify Auth0 JWKS public keys in your API middleware and map `sub` and `org_id` to local tenant authorization.',
       ],
       relatedTerms: ['jwt', 'sso', 'oidc', 'mfa', 'clerk'],
       officialLinks: [
@@ -1436,13 +1436,13 @@ rules: {
     id: 'clerk',
     term: 'Clerk',
     fullName: 'Developer-First Auth & Organizations Platform',
-    shortTooltip: 'Managed authentication and B2B multi-tenant organization management with JWT sessions and MFA.',
+    shortTooltip: 'Clerk is a managed authentication and B2B organization platform with JWT sessions and MFA.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'Clerk provides drop-in authentication, organization switching, RBAC roles, and short-lived JWT sessions tailored for modern TypeScript SaaS apps.',
+        'Clerk provides drop-in authentication, organization switching, RBAC roles, and short-lived JWT sessions for TypeScript SaaS apps.',
       howItsUsed: [
-        'Pairs with PostgreSQL RLS by passing the verified Clerk `orgId` into every database transaction.',
+        'Pair Clerk with PostgreSQL RLS by passing the verified `orgId` into every database transaction.',
       ],
       relatedTerms: ['jwt', 'saas', 'rls', 'rbac', 'auth0'],
       officialLinks: [
@@ -1454,13 +1454,13 @@ rules: {
     id: 'workos',
     term: 'WorkOS',
     fullName: 'Enterprise B2B Auth, SSO & Directory Sync API',
-    shortTooltip: 'Unified API adding enterprise SAML/OIDC SSO, SCIM user offboarding, and audit logs to B2B SaaS apps.',
+    shortTooltip: 'WorkOS is a unified API that adds enterprise SAML and OIDC SSO, SCIM user offboarding, and audit logs to B2B SaaS apps.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'WorkOS bridges your SaaS backend to enterprise customer identity providers (Okta, Azure AD, Google Workspace) so adding SAML SSO and instant employee offboarding takes days instead of months.',
+        'WorkOS connects your SaaS backend to enterprise identity providers such as Okta, Azure AD, and Google Workspace. Adding SAML SSO and instant employee offboarding takes days instead of months.',
       howItsUsed: [
-        'Common way startups unlock enterprise SOC2 / SSO deals without building custom SAML parsers.',
+        'Use WorkOS to meet enterprise SOC2 and SSO requirements without building custom SAML parsers.',
       ],
       relatedTerms: ['sso', 'saml', 'oidc', 'soc2', 'okta'],
       officialLinks: [
@@ -1472,13 +1472,13 @@ rules: {
     id: 'okta',
     term: 'Okta',
     fullName: 'Enterprise Identity Provider (IdP)',
-    shortTooltip: 'Corporate SSO and workforce identity directory used by enterprises to manage employee access across SaaS tools.',
+    shortTooltip: 'Okta is a corporate SSO and workforce identity directory that enterprises use to manage employee access across SaaS tools.',
     category: 'technology',
     drawer: {
       plainEnglish:
-        'When an enterprise company adopts your B2B SaaS, their IT team often requires Okta SSO so employees log in with corporate credentials and lose access immediately upon offboarding.',
+        'When an enterprise adopts your B2B SaaS, its IT team often requires Okta SSO. Employees sign in with corporate credentials and lose access right away upon offboarding.',
       howItsUsed: [
-        'Connects to your SaaS via OIDC or SAML 2.0 (directly or through WorkOS/Auth0).',
+        'Connect Okta to your SaaS app through OIDC or SAML 2.0, either directly or through WorkOS or Auth0.',
       ],
       relatedTerms: ['sso', 'oidc', 'saml', 'workos', 'soc2'],
       officialLinks: [
@@ -1490,13 +1490,13 @@ rules: {
     id: 'webauthn',
     term: 'WebAuthn',
     fullName: 'Web Authentication API (Passkeys)',
-    shortTooltip: 'Phishing-resistant W3C browser standard for biometric and hardware-key sign-ins (Passkeys).',
+    shortTooltip: 'WebAuthn is a phishing-resistant W3C browser standard for biometric and hardware-key sign-ins with Passkeys.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'WebAuthn replaces shared secrets with public-key cryptography bound to a device’s biometrics (Touch ID / Face ID) or security key—eliminating password reuse and phishing attacks.',
+        'WebAuthn replaces shared secrets with public-key cryptography bound to a device\'s Touch ID, Face ID, or hardware security key. It prevents password reuse and phishing attacks.',
       howItsUsed: [
-        'Strongest modern MFA / passwordless factor stored strictly inside the Auth module.',
+        'Use WebAuthn as a strong MFA or passwordless factor and store its credentials inside the Auth module.',
       ],
       relatedTerms: ['mfa', 'sso', 'tls'],
       officialLinks: [
@@ -1509,13 +1509,13 @@ rules: {
     term: 'Argon2id',
     aliases: ['bcrypt'],
     fullName: 'Memory-Hard Password Hashing Algorithms',
-    shortTooltip: 'Slow, salted cryptographic password hash functions resistant to GPU brute-force cracking.',
+    shortTooltip: 'Argon2id and bcrypt are slow, salted cryptographic password hash functions resistant to GPU brute-force cracking.',
     category: 'security',
     drawer: {
       plainEnglish:
-        'Fast hashes like SHA-256 can be brute-forced billions of times per second on GPUs. Argon2id (current OWASP #1 recommendation) and bcrypt intentionally consume CPU/memory per guess with a unique random salt.',
+        'Attackers can brute-force fast hashes like SHA-256 billions of times per second on GPUs. Argon2id, the top OWASP recommendation, and bcrypt consume CPU and memory per guess with a unique random salt.',
       howItsUsed: [
-        'Always use Argon2id (or bcrypt) for storing user passwords—never bare SHA-256 or plaintext.',
+        'Hash user passwords with Argon2id or bcrypt, and never store bare SHA-256 hashes or plaintext passwords.',
       ],
       relatedTerms: ['sha-256', 'mfa', 'pii'],
       officialLinks: [

@@ -11,13 +11,13 @@ export function CircuitBreakerLab() {
   const [state, setState] = useState<BreakerState>('closed');
   const [consecutiveFailures, setConsecutiveFailures] = useState(0);
   const [lastEvent, setLastEvent] = useState(
-    'Healthy: calls flow normally to Recommendations Service (~45ms).'
+    'Healthy. Calls reach the Recommendations Service in about 45ms.'
   );
 
   const handleHealthyCall = () => {
     if (state === 'open') {
       setLastEvent(
-        'Short-circuited! Breaker is OPEN — returned cached Trending fallback in 5ms without calling the struggling service.'
+        'Breaker is OPEN. Returned the cached Trending fallback in 5ms without calling the failing service.'
       );
       return;
     }
@@ -25,7 +25,7 @@ export function CircuitBreakerLab() {
       setState('closed');
       setConsecutiveFailures(0);
       setLastEvent(
-        'Probe succeeded! Breaker transitioned HALF-OPEN → CLOSED. Full live traffic resumed (~45ms).'
+        'Probe succeeded. Breaker moved from HALF-OPEN to CLOSED, and full traffic resumed at about 45ms.'
       );
       return;
     }
@@ -36,7 +36,7 @@ export function CircuitBreakerLab() {
   const handleInjectFailure = () => {
     if (state === 'open') {
       setLastEvent(
-        'Protected! Breaker is already OPEN — caller received cached fallback in 5ms instead of hanging for 5,000ms.'
+        'Breaker is already OPEN. The caller received the cached fallback in 5ms instead of waiting 5,000ms.'
       );
       return;
     }
@@ -44,7 +44,7 @@ export function CircuitBreakerLab() {
       setState('open');
       setConsecutiveFailures(BREAKER_FAILURE_THRESHOLD);
       setLastEvent(
-        'Probe failed! Breaker snapped HALF-OPEN → OPEN again so the sick dependency gets another cooldown window.'
+        'Probe failed. Breaker moved from HALF-OPEN back to OPEN so the failing dependency gets another cooldown window.'
       );
       return;
     }
@@ -54,7 +54,7 @@ export function CircuitBreakerLab() {
     if (nextFailures >= BREAKER_FAILURE_THRESHOLD) {
       setState('open');
       setLastEvent(
-        `3 consecutive timeouts hit! Breaker tripped CLOSED → OPEN. All new requests now fail fast with cached fallback (5ms).`
+        '3 consecutive timeouts hit. Breaker moved from CLOSED to OPEN, so new requests now return the cached fallback in 5ms.'
       );
     } else {
       setLastEvent(
@@ -69,14 +69,14 @@ export function CircuitBreakerLab() {
     if (state !== 'open') return;
     setState('half-open');
     setLastEvent(
-      'Cooldown expired! Breaker moved OPEN → HALF-OPEN. Next request acts as a single probe to test recovery.'
+      'Cooldown expired. Breaker moved from OPEN to HALF-OPEN. The next request acts as a single probe to test recovery.'
     );
   };
 
   const handleReset = () => {
     setState('closed');
     setConsecutiveFailures(0);
-    setLastEvent('Reset to CLOSED: calls flow normally to Recommendations Service (~45ms).');
+    setLastEvent('Reset to CLOSED. Calls reach the Recommendations Service in about 45ms.');
   };
 
   const stateBadge =
@@ -94,11 +94,11 @@ export function CircuitBreakerLab() {
             Interactive Resilience Lab
           </span>
           <h2 className="mt-1 text-xl font-extrabold text-slate-900 dark:text-white">
-            Circuit Breaker State Machine (Closed → Open → Half-Open)
+            Circuit Breaker State Machine (Closed, Open, Half-Open)
           </h2>
           <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
-            Inject failures to trip the breaker open, observe fast fallbacks, then fast-forward the
-            cooldown to test recovery safely.
+            Inject failures to open the breaker, observe fast fallbacks, and advance the cooldown
+            to test recovery.
           </p>
         </div>
 
@@ -356,13 +356,14 @@ export function AvailabilityAndOutboxLab() {
               <code className="font-mono">
                 ({perServiceSlo}%)^{hops}
               </code>{' '}
-              ≈ <strong>{downtimeMinutes} min/month</strong> of expected downtime (vs.{' '}
-              <strong>{singleServiceDowntime} min/month</strong> for a single service or async
-              decoupled boundary).
+              equals about <strong>{downtimeMinutes} minutes per month</strong> of expected
+              downtime, compared with <strong>{singleServiceDowntime} minutes per month</strong>{' '}
+              for a single service or an async boundary.
             </p>
             <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
               <Activity className="h-3.5 w-3.5 shrink-0" />
-              Keep sync chains ≤ 2 hops; offload side effects to queues or cached fallbacks.
+              Keep synchronous chains to 2 hops or fewer, and move side effects to queues or cached
+              fallbacks.
             </p>
           </div>
         </div>
@@ -489,9 +490,13 @@ export function AvailabilityAndOutboxLab() {
               )}
             </p>
             <p className="mt-2 text-xs leading-6 text-slate-600 dark:text-slate-300">
-              {crashInjected
-                ? 'Postgres committed `status = COMPLETED`, then the container crashed before `broker.publish()` ran. Payments NEVER hears about the ride (silent revenue loss).'
-                : 'Works only on the happy path when neither the process nor the broker blips between step 1 and step 2.'}
+              <CourseText
+                text={
+                  crashInjected
+                    ? 'Postgres committed `status = COMPLETED`, then the container crashed before `broker.publish()` ran. Payments never learns about the ride, causing silent revenue loss.'
+                    : 'Works only when neither the process nor the broker fails between step 1 and step 2.'
+                }
+              />
             </p>
           </div>
 
@@ -514,8 +519,8 @@ export function AvailabilityAndOutboxLab() {
               <CourseText
                 text={
                   crashInjected
-                    ? 'Trip update and `outbox_events` row committed atomically inside ONE SQL transaction. When the relay restarts (using `SKIP LOCKED` or CDC), it publishes `TripCompleted` safely.'
-                    : 'Both the state change and the outbound event live in the same database transaction — atomic by design.'
+                    ? 'The trip update and the `outbox_events` row committed together in one SQL transaction. When the relay restarts using `SKIP LOCKED` or CDC, it publishes `TripCompleted`.'
+                    : 'Both the state change and the outbound event commit in the same database transaction.'
                 }
               />
             </p>

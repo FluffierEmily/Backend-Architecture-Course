@@ -69,7 +69,7 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
             Backend Architecture Foundations
           </h1>
           <p className="mt-2 text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">
-            Every backend combines the same core building blocks. Take them one calm step at a time
+            Every backend combines the same core building blocks. Work through them one at a time
             before comparing the 4 architectures.
           </p>
         </div>
@@ -138,10 +138,10 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
         >
           <div>
             <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
-              {BEGINNER_GLOSSARY.length} Architecture Terms You’ll Hear Everywhere
+              {BEGINNER_GLOSSARY.length} Architecture Terms You'll Hear Everywhere
             </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              A quick pocket glossary — plain English, no textbook jargon.
+              Plain-English definitions without textbook jargon.
             </p>
           </div>
           <div className="grid gap-3.5 sm:grid-cols-2 sm:gap-4">

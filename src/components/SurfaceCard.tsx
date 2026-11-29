@@ -84,7 +84,7 @@ export function DiagramFrame({
     >
       {showSwipeHint && (
         <div className="mb-1.5 flex items-center justify-end px-1 text-[10px] font-medium text-slate-400 sm:hidden">
-          Swipe diagram ↔
+          Swipe diagram
         </div>
       )}
       <div className="overflow-x-auto">{children}</div>

@@ -387,7 +387,7 @@ export function FoundationsPlayground({
                       Why Queues &amp; Async Matter During Traffic Spikes
                     </h2>
                     <p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                      <CourseText text="Toggle a sudden 10x burst of PDF/image jobs to compare a direct synchronous server against a queue-buffered worker backend." />
+                      <CourseText text="Toggle a 10x burst of PDF and image jobs to compare a direct synchronous server against a queue-buffered worker backend." />
                     </p>
                   </div>
                   <button
@@ -486,7 +486,7 @@ export function FoundationsPlayground({
                           Queue Buffer Depth
                         </span>
                         <span className="text-right font-mono font-bold text-slate-900 dark:text-white">
-                          {trafficSpike ? '160 jobs safely queued' : '0 jobs queued'}
+                          {trafficSpike ? '160 jobs queued' : '0 jobs queued'}
                         </span>
                       </div>
                       <div className="h-2 overflow-hidden rounded-xs bg-stone-200 dark:bg-slate-800">
@@ -507,7 +507,7 @@ export function FoundationsPlayground({
                       <CourseText
                         text={
                           trafficSpike
-                            ? 'The API replies 202 in milliseconds and parks jobs in the queue. Workers chew through the backlog steadily without crashing.'
+                            ? 'The API replies 202 in milliseconds and puts jobs in the queue. Workers process the backlog steadily without crashing.'
                             : 'Workers process incoming jobs immediately while keeping latency predictable.'
                         }
                       />

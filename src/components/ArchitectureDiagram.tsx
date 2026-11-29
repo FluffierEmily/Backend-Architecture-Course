@@ -103,7 +103,7 @@ export function ArchitectureDiagram({
       <div className="grid gap-4 sm:gap-5 lg:grid-cols-3">
         <div className="space-y-2 lg:col-span-2">
           <p className="px-0.5 text-[11px] font-medium text-slate-500 sm:hidden dark:text-slate-400">
-            Swipe diagram ↔ or pick a component below
+            Swipe diagram or pick a component below.
           </p>
           <div className="overflow-x-auto rounded-md border border-slate-800 bg-[#0b1120] p-2.5 sm:p-3">
           <svg
@@ -314,7 +314,7 @@ export function ArchitectureDiagram({
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-emerald-300">
                   <span className="inline-block h-0.5 w-5 border-t-2 border-dashed border-emerald-500" />{' '}
-                  Safely Buffered
+                  Buffered
                 </span>
               </>
             )}

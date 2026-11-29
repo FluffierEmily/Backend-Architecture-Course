@@ -124,7 +124,7 @@ export function MiniDecisionCheck({
         {hasAnswered && (
           <CalloutBox
             type={isCorrect ? 'success' : 'warning'}
-            title={isCorrect ? 'Spot on!' : 'Not quite — here’s why:'}
+            title={isCorrect ? 'Correct.' : 'Not quite. Here is why:'}
             icon={
               isCorrect ? (
                 <CheckCircle2 className="h-4 w-4" />

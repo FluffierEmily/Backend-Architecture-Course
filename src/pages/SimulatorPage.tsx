@@ -19,7 +19,7 @@ export function SimulatorPage({
     <div className="space-y-6 sm:space-y-7">
       <header className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
-          <span className="text-indigo-600 dark:text-indigo-400">Architect’s Workbench</span>
+          <span className="text-indigo-600 dark:text-indigo-400">Architect's Workbench</span>
           <span className="font-mono text-slate-500 dark:text-slate-400">
             {bestFitCount}/{COURSE_COUNTS.simulatorScenarios} optimal · {attemptedCount} simulated
           </span>
@@ -28,8 +28,8 @@ export function SimulatorPage({
           Architecture Decision Simulator
         </h1>
         <p className="text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">
-          Read one company brief at a time, pick the architecture you’d bet on, and see what happens
-          6 months later.
+          Read one company brief at a time, pick an architecture, and see what happens 6 months
+          later.
         </p>
       </header>
 

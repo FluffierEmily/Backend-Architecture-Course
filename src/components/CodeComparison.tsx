@@ -356,7 +356,7 @@ export const CodeComparison = memo(function CodeComparison({
         handleSelect(matchedAnnotation.id);
       } else {
         setQuizHint(
-          `Line ${lineNumber} looks safe — try clicking where coupling, timeouts, retries, or side effects happen.`
+          `Line ${lineNumber} looks safe. Click where coupling, timeouts, retries, or side effects happen.`
         );
       }
       return;
@@ -552,8 +552,8 @@ export const CodeComparison = memo(function CodeComparison({
               </h4>
               <p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
                 {allSpotted
-                  ? 'Reveal the Refactored code to compare how each issue is fixed cleanly.'
-                  : 'Tap any line in the Problematic code that looks risky before peeking at the refactored solution.'}
+                  ? 'Reveal the Refactored code to compare how each issue is fixed.'
+                  : 'Tap any line in the Problematic code that looks risky before viewing the refactored solution.'}
               </p>
 
               {/* Progress Track */}

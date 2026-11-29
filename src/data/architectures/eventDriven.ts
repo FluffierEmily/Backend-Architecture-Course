@@ -5,37 +5,37 @@ export const eventDrivenModule: ArchitectureModule = {
   order: 4,
   name: 'Event-Driven Architecture (EDA)',
   shortName: 'Event-Driven',
-  tagline: 'Producers broadcast facts ("what happened") and independent consumers react asynchronously.',
+  tagline: 'Producers publish immutable facts about what happened, and independent consumers react asynchronously.',
   accentColor: 'emerald',
   beginnerSummary:
-    'In Event-Driven Architecture, components do not directly command each other ("Billing, charge this card!"). Instead, a producer publishes an immutable fact ("TripCompleted") to an event broker like Kafka, RabbitMQ, or EventBridge. Any number of independent consumers subscribe and react at their own pace.',
+    'In Event-Driven Architecture, services do not send direct commands to each other. Instead, a producer publishes an immutable fact such as `TripCompleted` to an event broker like Kafka, RabbitMQ, or EventBridge. Independent consumers subscribe to that topic and process each event at their own pace.',
   whenToUse: [
-    'One business action triggers many independent downstream reactions (receipts, notifications, analytics, fraud checks).',
-    'High-throughput real-time streams (IoT telemetry, live delivery tracking, financial activity feeds).',
-    'Systems that must stay resilient when downstream consumers temporarily slow down or go offline.',
-    'Decoupling multiple teams so new features can subscribe to existing events without modifying the producer.',
+    'Use EDA when one business action triggers several independent downstream reactions such as receipts, notifications, analytics, and fraud checks.',
+    'Use it for high-throughput real-time streams such as IoT telemetry, live delivery tracking, and financial activity feeds.',
+    'Use it when the system must keep accepting writes while downstream consumers slow down or go offline.',
+    'Use it to decouple multiple teams so new features can subscribe to existing events without changing the producer.',
   ],
   whenToAvoid: [
-    'Simple request-response CRUD apps where the user immediately needs a synchronous answer from one database.',
-    'Workflows that are hard to reason about without strong immediate consistency across steps.',
-    'Very small teams with no need for fan-out or asynchronous resilience — adding a broker adds real debugging overhead.',
+    'Avoid EDA for simple request-response CRUD apps where the user needs a synchronous answer from one database.',
+    'Avoid it for workflows that require immediate strong consistency across steps.',
+    'Avoid it on small teams that do not need fan-out or asynchronous buffering. Adding a broker adds operational and debugging overhead.',
   ],
   scenario: {
     company: 'SwiftRide',
     domain: 'Real-Time Ride-Hailing & Dispatch Platform',
     teamSize: '35 engineers across Trip, Payments, Safety, and Growth teams',
-    trafficProfile: 'Thousands of ride status updates per second during rush hour & rainstorms',
+    trafficProfile: 'Thousands of ride status updates per second during rush hour and rainstorms',
     story:
-      'Whenever a rider finishes a trip on SwiftRide, five different systems care: Payments charges the card, Receipts emails an invoice, Driver Earnings updates payout balances, Surge Analytics recalculates city demand, and Safety logs trip telemetry.',
+      'Whenever a rider finishes a trip on SwiftRide, five systems must react: Payments charges the card, Receipts emails an invoice, Driver Earnings updates payout balances, Surge Analytics recalculates city demand, and Safety logs trip telemetry.',
     whyThisArchitecture:
-      'Instead of Trip Service synchronously calling 5 brittle endpoints, Trip Service publishes one `TripCompleted` event to the broker. Each consumer processes it independently — so even if the Email service goes down for 20 minutes during rush hour, messages safely queue up and riders still complete trips.',
+      'Instead of calling 5 downstream endpoints synchronously, Trip Service publishes one `TripCompleted` event to the broker. Each consumer processes the event on its own schedule. If the Email service goes down for 20 minutes during rush hour, the broker buffers the events and riders still complete trips.',
   },
   diagram: {
     normalSummary:
-      'Trip Service writes the completed trip and publishes a `TripCompleted` event to the Event Broker. Four independent consumers fan out and react in parallel without knowing about each other.',
-    failureTitle: 'What happens when the Receipts / Email consumer goes down?',
+      'Trip Service writes the completed trip and publishes a `TripCompleted` event to the Event Broker. Independent consumers receive the event and run in parallel without knowing about each other.',
+    failureTitle: 'What happens when the Receipts and Email consumer goes down?',
     failureSummary:
-      'Trip completion and Payments keep running without a hitch! The Event Broker safely buffers unprocessed `TripCompleted` events for the Receipts consumer until it recovers.',
+      'Trip completion and Payments keep running normally. The Event Broker stores unprocessed `TripCompleted` events for the Receipts consumer until it recovers.',
     nodes: [
       {
         id: 'client',
@@ -44,8 +44,8 @@ export const eventDrivenModule: ArchitectureModule = {
         kind: 'client',
         x: 70,
         y: 170,
-        beginnerSummary: 'Driver marks the trip complete and gets instant confirmation.',
-        failureNote: 'Still gets a fast 200 OK — totally unaffected by downstream email outages.',
+        beginnerSummary: 'The driver marks the trip complete and receives immediate confirmation.',
+        failureNote: 'The app still receives `200 OK` and is unaffected by downstream email outages.',
       },
       {
         id: 'producer',
@@ -54,8 +54,8 @@ export const eventDrivenModule: ArchitectureModule = {
         kind: 'service',
         x: 235,
         y: 170,
-        beginnerSummary: 'Saves trip state and emits a `TripCompleted` event via an Outbox.',
-        failureNote: 'Keeps publishing events normally; does not even know Receipts is down.',
+        beginnerSummary: 'Trip Service saves trip state and emits a `TripCompleted` event through an Outbox table.',
+        failureNote: 'Trip Service keeps publishing events and does not depend on Receipts availability.',
       },
       {
         id: 'broker',
@@ -64,8 +64,8 @@ export const eventDrivenModule: ArchitectureModule = {
         kind: 'queue',
         x: 430,
         y: 170,
-        beginnerSummary: 'Durable message backbone that fans out every event to all subscribed consumer groups.',
-        failureNote: 'Buffers unread events safely on disk for the offline Receipts consumer so nothing is lost.',
+        beginnerSummary: 'The durable broker fans out every event to all subscribed consumer groups.',
+        failureNote: 'The broker stores unread events on disk for the offline Receipts consumer so no events are lost.',
       },
       {
         id: 'payments',
@@ -74,8 +74,8 @@ export const eventDrivenModule: ArchitectureModule = {
         kind: 'service',
         x: 665,
         y: 60,
-        beginnerSummary: 'Charges the rider’s card once using the `tripId` as an idempotency key.',
-        failureNote: 'Healthy — processes payments immediately without waiting for Receipts.',
+        beginnerSummary: 'Payments charges the rider card once using `tripId` as an idempotency key.',
+        failureNote: 'Payments stays healthy and processes charges without waiting for Receipts.',
       },
       {
         id: 'receipts',
@@ -84,8 +84,8 @@ export const eventDrivenModule: ArchitectureModule = {
         kind: 'service',
         x: 665,
         y: 170,
-        beginnerSummary: 'Generates PDF receipts and emails riders asynchronously.',
-        failureNote: 'OFFLINE: Events stay queued in the broker and automatically catch up once Receipts restarts.',
+        beginnerSummary: 'Receipts generates PDF invoices and emails riders asynchronously.',
+        failureNote: 'Receipts is offline. Events wait in the broker and drain when Receipts restarts.',
       },
       {
         id: 'analytics',
@@ -94,15 +94,15 @@ export const eventDrivenModule: ArchitectureModule = {
         kind: 'service',
         x: 665,
         y: 280,
-        beginnerSummary: 'Updates surge-pricing heatmaps and driver demand dashboards in real time.',
-        failureNote: 'Healthy — keeps ingesting trip events smoothly.',
+        beginnerSummary: 'Analytics updates surge-pricing heatmaps and driver demand dashboards in real time.',
+        failureNote: 'Analytics stays healthy and keeps ingesting trip events.',
       },
     ],
     edges: [
       { from: 'client', to: 'producer', label: 'POST /complete' },
       { from: 'producer', to: 'broker', label: 'TripCompleted', async: true },
       { from: 'broker', to: 'payments', label: 'Sub A', async: true },
-      { from: 'broker', to: 'receipts', label: 'Buffered!', async: true, buffersInFailureMode: true },
+      { from: 'broker', to: 'receipts', label: 'Buffered', async: true, buffersInFailureMode: true },
       { from: 'broker', to: 'analytics', label: 'Sub C', async: true },
     ],
   },
@@ -110,107 +110,107 @@ export const eventDrivenModule: ArchitectureModule = {
     {
       id: 'eda-queue-vs-log',
       badge: 'Broker Mental Model',
-      title: 'Message Queue vs. Pub/Sub vs. Replayable Event Log',
+      title: 'Message queues versus pub/sub versus replayable event logs',
       summary:
-        'Beginners often treat SQS, RabbitMQ, and Kafka as interchangeable — but they behave very differently after a consumer reads a message.',
+        'SQS, RabbitMQ, and Kafka are not interchangeable. Each handles messages differently after a consumer reads them.',
       bulletPoints: [
-        'Point-to-Point Queue (SQS, BullMQ): Each job is processed by ONE worker and then deleted. Great for background tasks.',
-        'Pub/Sub Topic (SNS, RabbitMQ Fanout): Broadcasts each event to all currently subscribed queues; once delivered, it’s gone.',
-        'Event Log / Stream (Kafka, Redpanda, Kinesis): Stores events in an append-only log for days or months so brand-new consumers can replay historical events from offset 0.',
+        'A point-to-point queue such as SQS or BullMQ delivers each job to one worker and then deletes it. Use it for background tasks.',
+        'A pub/sub topic such as SNS or RabbitMQ Fanout broadcasts each event to all subscribed queues and removes the event after delivery.',
+        'An event log such as Kafka, Redpanda, or Kinesis stores events in an append-only log for days or months so new consumers can replay history from offset 0.',
       ],
       keyTakeaway:
-        'Pick a simple Queue for 1-to-1 background jobs, Pub/Sub for multi-consumer fan-out, and an Event Log (Kafka) when you need high-throughput streams or historical replay.',
+        'Pick a queue for one-to-one background jobs, pub/sub for multi-consumer fan-out, and an event log such as Kafka when you need high-throughput streams or historical replay.',
     },
     {
       id: 'eda-delivery-semantics',
       badge: 'Delivery Guarantees',
-      title: 'At-Most-Once vs. At-Least-Once vs. "Effectively Once"',
+      title: 'At-most-once versus at-least-once versus effectively once',
       summary:
-        'Over an unreliable network, true magical "exactly-once delivery" does not exist automatically — you choose a delivery guarantee and design around it.',
+        'Over an unreliable network, automatic exactly-once delivery does not exist. You pick a delivery guarantee and design your producers and consumers around it.',
       bulletPoints: [
-        'At-Most-Once: Fire-and-forget. Fast, zero duplicates, but messages can be lost (okay for non-critical metrics).',
-        'At-Least-Once (Default): Broker retries until acknowledged. Nothing is lost, but duplicates WILL happen.',
-        'Effectively Once: Combine Producer Transactional Outbox + At-Least-Once Broker + Idempotent Consumer.',
+        'At-most-once delivery sends a message and does not retry. It produces zero duplicates, but messages may be lost, which is acceptable only for non-critical metrics.',
+        'At-least-once delivery is the default. The broker retries until acknowledged, so messages are not lost, but duplicates will occur.',
+        'Effectively once processing combines a producer Transactional Outbox, an at-least-once broker, and an idempotent consumer.',
       ],
       keyTakeaway:
-        'Assume at-least-once delivery everywhere: Outbox prevents lost events, and Idempotency prevents duplicate side effects.',
+        'Design for at-least-once delivery everywhere. An outbox prevents lost events, and idempotency prevents duplicate side effects.',
     },
     {
       id: 'eda-fat-thin-claim-check',
       badge: 'Event Payload Design',
-      title: 'Fat vs. Thin Events & The Claim Check Pattern',
+      title: 'Fat versus thin events and the Claim Check pattern',
       summary:
-        'Deciding how much data to pack into an event directly impacts coupling, privacy, and broker health.',
+        'The amount of data you put in each event determines service coupling, privacy risk, and broker memory pressure.',
       bulletPoints: [
-        'Thin Notification Events (`{ tripId }`): Tiny and always fresh, but if 6 consumers immediately query the producer API back, you can accidentally DDoS your own producer.',
-        'Fat Events (Event-Carried State Transfer): Include the key fields consumers need (`tripId`, `fareCents`, `city`) so consumers work offline — just avoid stuffing mutable secrets or sensitive PII inside long-lived logs.',
-        'Claim Check Pattern: Never push 15MB PDFs or images through Kafka/RabbitMQ. Upload the file to S3/R2 first and put only the small file URI/key in the event.',
+        'Thin notification events carry only an ID such as `{ tripId }`. They stay small and fresh, but 6 consumers querying the producer API at once can overload the producer.',
+        'Fat events include the fields consumers need, such as `tripId`, `fareCents`, and `city`, so consumers work without calling back. Keep mutable secrets and sensitive PII out of long-lived logs.',
+        'The Claim Check pattern keeps large binaries out of Kafka or RabbitMQ. Upload 15MB PDFs or images to S3 or R2 first, and include only the storage URI or key in the event.',
       ],
       keyTakeaway:
-        'Include the compact business snapshot consumers need, keep PII out of immutable logs, and use the Claim Check pattern for any large binary.',
+        'Include the compact business fields consumers need, keep PII out of immutable logs, and use the Claim Check pattern for large binaries.',
     },
     {
       id: 'eda-choreography-vs-orchestration',
       badge: 'Workflow Control',
-      title: 'Choreography vs. Orchestration (Avoiding Event Spaghetti)',
+      title: 'Choreography versus orchestration',
       summary:
-        'Pure event choreography ("each service reacts on its own") feels effortless for 3 consumers — until a complex 8-step business flow becomes impossible to trace or debug.',
+        'Pure event choreography works well when 3 consumers react independently. Across an 8-step business flow, decentralized reactions become hard to trace and debug.',
       bulletPoints: [
-        'Choreography shines for independent side-effect fan-out: `TripCompleted` → Receipts, Analytics, Loyalty, Driver Earnings.',
-        'Orchestration shines for strict multi-step business workflows with branching, timeouts, and refunds (e.g., checkout sagas) where one coordinator tracks state explicitly.',
+        'Choreography fits independent side-effect fan-out, where `TripCompleted` triggers Receipts, Analytics, Loyalty, and Driver Earnings.',
+        'Orchestration fits multi-step business workflows with branching, timeouts, and refunds, such as checkout sagas, where one coordinator tracks state.',
       ],
       keyTakeaway:
-        'Use choreography for decoupled fan-out across domains, and switch to an explicit orchestrator when you need one clear place to see "where is this order stuck right now?"',
+        'Use choreography for decoupled fan-out across domains. Switch to an orchestrator when you need one place to inspect where an order is stuck.',
     },
     {
       id: 'eda-schema-evolution',
       badge: 'Contract Governance',
-      title: 'Event Schema Evolution & Schema Registries',
+      title: 'Event schema evolution and schema registries',
       summary:
-        'In Event-Driven systems, a single producer may feed 6 independent consumers running different code versions — renaming or removing an event field breaks downstream teams silently.',
+        'In an event-driven system, one producer often feeds 6 independent consumers running different code versions. Renaming or removing an event field breaks downstream teams without warning.',
       bulletPoints: [
-        'Enforce backward-compatible, additive-only changes: add new optional fields with safe defaults; never rename, delete, or change the type of an existing field in place.',
-        'Use a Schema Registry (JSON Schema, Avro, or Protobuf) in CI to block breaking producer changes before deploy, and only introduce a new event version (`trip.completed.v2`) when semantics truly change.',
+        'Make only backward-compatible, additive changes. Add new optional fields with safe defaults, and never rename, delete, or change the type of an existing field in place.',
+        'Run a Schema Registry with JSON Schema, Avro, or Protobuf in CI to block breaking producer changes before deploy. Introduce a new event version such as `trip.completed.v2` only when semantics change.',
       ],
       keyTakeaway:
-        'Events live in queues and logs far longer than HTTP requests — treat every published event schema as a permanent contract.',
+        'Events stay in queues and logs far longer than HTTP requests. Treat every published event schema as a long-term contract.',
     },
     {
       id: 'eda-outbox-skip-locked-cdc',
       badge: 'Reliable Publishing',
-      title: 'Outbox Relay Concurrency (SKIP LOCKED) vs. Change Data Capture (CDC)',
+      title: 'Outbox relay concurrency with SKIP LOCKED versus Change Data Capture',
       summary:
-        'Writing to an `outbox_events` table solves the dual-write bug — next, you must publish those rows reliably even when running multiple relay workers at scale.',
+        'Writing to an `outbox_events` table solves the dual-write bug. You still need a reliable way to publish those rows when multiple relay workers run at the same time.',
       bulletPoints: [
-        'Polling Relay (`FOR UPDATE SKIP LOCKED`): Simple to operate — multiple worker replicas claim disjoint batches of `PENDING` rows without stepping on each other.',
-        'Change Data Capture (CDC / Debezium): Streams committed outbox inserts directly from PostgreSQL’s write-ahead log (WAL) to Kafka with sub-second latency and zero polling load on your primary DB.',
+        'A polling relay using `FOR UPDATE SKIP LOCKED` is simple to operate. Multiple worker replicas claim disjoint batches of `PENDING` rows without contending for the same rows.',
+        'Change Data Capture (CDC) with Debezium streams committed outbox inserts from the PostgreSQL write-ahead log (WAL) to Kafka with sub-second latency and zero polling load on the primary DB.',
       ],
       keyTakeaway:
-        'Start with a `FOR UPDATE SKIP LOCKED` polling relay; upgrade to WAL-based CDC (Debezium) when high throughput or ultra-low publish latency justifies extra infra.',
+        'Start with a `FOR UPDATE SKIP LOCKED` polling relay. Move to WAL-based CDC with Debezium when high throughput or low publish latency justifies extra infrastructure.',
     },
     {
       id: 'eda-vs-cqrs-event-sourcing',
       badge: 'Clearing Up Confusion',
-      title: 'EDA vs. CQRS vs. Event Sourcing (Don’t Conflate Them!)',
+      title: 'EDA versus CQRS versus Event Sourcing',
       summary:
-        'Beginners often assume adopting Event-Driven Architecture requires full Event Sourcing — it does not! They are three distinct patterns with very different complexity budgets.',
+        'Adopting Event-Driven Architecture does not require full Event Sourcing. EDA, CQRS, and Event Sourcing are three separate patterns with different complexity costs.',
       bulletPoints: [
-        'Event-Driven Architecture (EDA): Services still store normal mutable rows in Postgres and publish domain events so others can react asynchronously.',
-        'CQRS (Command Query Responsibility Segregation): Separates write tables from query-optimized read projections (e.g., syncing events into an Elasticsearch search index).',
-        'Event Sourcing: Replaces mutable database state entirely with an append-only event log as the sole source of truth — great for ledgers/audit domains, but painful for schema migrations and GDPR deletes.',
+        'In Event-Driven Architecture (EDA), services store normal mutable rows in Postgres and publish domain events so other services react asynchronously.',
+        'CQRS separates write tables from query-optimized read projections, for example syncing events into an Elasticsearch search index.',
+        'Event Sourcing replaces mutable database tables with an append-only event log as the sole source of truth. It fits financial ledgers and audit trails, but complicates schema migrations and GDPR deletions.',
       ],
       keyTakeaway:
-        'Use EDA freely for decoupling and CQRS selectively for heavy read views, but treat full Event Sourcing as an advanced niche tool — not a default.',
+        'Use EDA for service decoupling and CQRS for heavy read views. Treat full Event Sourcing as a specialized tool rather than a default.',
     },
   ],
   codeComparisons: [
     {
       id: 'eda-idempotency',
-      title: 'Non-Idempotent Consumer vs. Idempotency Key Guard',
-      subtitle: 'Brokers guarantee "at-least-once" delivery — expect every event to arrive twice eventually.',
+      title: 'Non-idempotent consumer versus idempotency key guard',
+      subtitle: 'Brokers guarantee at-least-once delivery, so assume every event will arrive more than once.',
       context:
-        'SwiftRide’s Payments consumer receives `TripCompleted` events and charges the rider’s credit card. Network hiccups occasionally cause the broker to redeliver the same event.',
-      problemTitle: 'Pitfall: Blindly charging the card every time the event arrives',
+        'The SwiftRide Payments consumer receives `TripCompleted` events and charges the rider credit card. Network timeouts occasionally cause the broker to redeliver the same event.',
+      problemTitle: 'Charging the card every time the event arrives',
       problemFile: 'payments-consumer/src/onTripCompleted.ts',
       problemCode: `import { stripe } from './stripe';
 import { ledgerDb } from './db';
@@ -230,7 +230,7 @@ export async function onTripCompleted(event: {
 
   await ledgerDb.recordCharge(event.tripId, event.fareCents);
 }`,
-      refactoredTitle: 'Refactored: Atomic event claim + downstream idempotency key',
+      refactoredTitle: 'Atomic event claim and downstream idempotency key',
       refactoredFile: 'payments-consumer/src/onTripCompleted.ts',
       refactoredCode: `import { stripe } from './stripe';
 import { ledgerDb } from './db';
@@ -258,37 +258,37 @@ export async function onTripCompleted(event: {
       annotations: [
         {
           id: 'eda-1-dup-charge',
-          label: '1. Double-Charge & Check-Then-Act Race',
+          label: '1. Double-charge and check-then-act race',
           problemLines: [10, 15],
           refactoredLines: [10, 14],
           severity: 'high',
           problemExplanation:
-            'If the consumer crashes right after `stripe.charges.create()` — or two duplicate deliveries arrive simultaneously — the rider gets charged twice for the exact same ride!',
+            'If the consumer crashes right after `stripe.charges.create()`, or if two duplicate deliveries arrive at the same time, the rider gets charged twice for the same ride.',
           refactoredExplanation:
-            'Atomically claiming `eventId` via `INSERT INTO processed_events (event_id) VALUES ($1) ON CONFLICT DO NOTHING` eliminates the check-then-act race window and makes duplicates harmless no-ops.',
+            'Atomically claiming `eventId` with `INSERT INTO processed_events (event_id) VALUES ($1) ON CONFLICT DO NOTHING` closes the check-then-act race window and turns duplicates into no-ops.',
         },
         {
           id: 'eda-1-stripe-key',
-          label: '2. Downstream Idempotency Key',
+          label: '2. Downstream idempotency key',
           problemLines: [12, 15],
           refactoredLines: [16, 22],
           severity: 'medium',
           problemExplanation:
-            'Even if your local DB is fast, a crash between Stripe and `ledgerDb` still leaves no proof that Stripe already charged the card.',
+            'Even when your local DB is fast, a crash between Stripe and `ledgerDb` leaves no local record that Stripe already charged the card.',
           refactoredExplanation:
-            'Passing `idempotencyKey: "trip-charge-<tripId>"` ensures Stripe itself refuses to charge the same trip twice across retries.',
+            'Passing `idempotencyKey: "trip-charge-<tripId>"` makes Stripe reject duplicate charge requests for the same trip across retries.',
         },
       ],
       howToImplement: [
         {
           id: 'eda-inbox-pattern',
-          label: 'Atomic Inbox Pattern (For DB-Only Consumers)',
+          label: 'Atomic Inbox pattern for DB-only consumers',
           summary:
-            'When a consumer updates your own database (like decrementing inventory), put the `processed_events` insert and domain `UPDATE` inside ONE SQL transaction.',
+            'When a consumer updates your own database, such as decrementing inventory, run the `processed_events` insert and the domain `UPDATE` inside one SQL transaction.',
           steps: [
             'Create `processed_events (event_id TEXT PRIMARY KEY, processed_at TIMESTAMPTZ DEFAULT NOW())`.',
             'Inside one transaction, run `INSERT INTO processed_events (event_id) VALUES ($1) ON CONFLICT DO NOTHING RETURNING event_id`.',
-            'If 0 rows return, commit and exit early — otherwise run your domain `UPDATE` in the exact same transaction so they succeed or roll back atomically.',
+            'If 0 rows return, commit and exit early. Otherwise, run your domain `UPDATE` in the same transaction so both writes commit or roll back together.',
           ],
           code: {
             filename: 'inventory-consumer/src/onOrderPlaced.ts',
@@ -308,11 +308,11 @@ export async function onTripCompleted(event: {
     },
     {
       id: 'eda-dual-write',
-      title: 'The Dual-Write Bug vs. Transactional Outbox Pattern',
-      subtitle: 'Writing to a database AND publishing to a broker in two separate steps can silently lose events.',
+      title: 'The dual-write bug versus the Transactional Outbox pattern',
+      subtitle: 'Writing to a database and publishing to a broker in two separate calls can lose events.',
       context:
-        'When a driver taps "End Trip", Trip Service must mark the trip as `COMPLETED` in Postgres AND emit `TripCompleted` to Kafka/RabbitMQ.',
-      problemTitle: 'Pitfall: Updating DB and publishing to broker as two unrelated calls',
+        'When a driver taps End Trip, Trip Service must mark the trip `COMPLETED` in Postgres and emit `TripCompleted` to Kafka or RabbitMQ.',
+      problemTitle: 'Updating the DB and publishing to the broker as two separate calls',
       problemFile: 'trip-service/src/completeTrip.ts',
       problemCode: `import { db } from './db';
 import { broker } from './broker';
@@ -328,7 +328,7 @@ export async function completeTrip(tripId: string, fareCents: number) {
   // Trip is marked COMPLETED, yet Payments NEVER gets notified!
   await broker.publish('trip.completed', { tripId, fareCents });
 }`,
-      refactoredTitle: 'Refactored: Saving Trip + Outbox Event in ONE DB transaction',
+      refactoredTitle: 'Saving the trip and outbox event in one DB transaction',
       refactoredFile: 'trip-service/src/completeTrip.ts',
       refactoredCode: `import { db } from './db';
 
@@ -351,35 +351,35 @@ export async function completeTrip(tripId: string, fareCents: number) {
       annotations: [
         {
           id: 'eda-2-split',
-          label: '1. Unreliable Dual Write',
+          label: '1. Unreliable dual write',
           problemLines: [5, 13],
           refactoredLines: [4, 10],
           severity: 'high',
           problemExplanation:
-            'A database and a message broker cannot share a simple transaction. If the process crashes between lines 9 and 13, the trip is complete in Postgres but the `trip.completed` event is lost forever (free rides!).',
+            'A database and a message broker do not share one transaction. If the process crashes between lines 9 and 13, Postgres marks the trip complete while the `trip.completed` event disappears and Payments never charges the rider.',
           refactoredExplanation:
-            'Writing the trip update and the event record inside a single SQL transaction guarantees they either both commit or both roll back.',
+            'Writing the trip update and the outbox row inside one SQL transaction guarantees that both commit or both roll back.',
         },
         {
           id: 'eda-2-outbox',
-          label: '2. Guaranteed Event Delivery',
+          label: '2. Guaranteed event delivery',
           problemLines: [11, 13],
           refactoredLines: [11, 16],
           severity: 'medium',
           problemExplanation:
-            'If the broker is briefly unreachable, the driver’s "End Trip" button fails even though the database is healthy.',
+            'If the broker is unreachable for a few seconds, the driver End Trip request fails even though the database is healthy.',
           refactoredExplanation:
-            'A lightweight Outbox Relay worker polls `outbox_events` (or streams WAL changes) and publishes to the broker with retries until confirmed.',
+            'An Outbox Relay worker polls `outbox_events` or streams WAL changes and publishes to the broker with retries until confirmed.',
         },
       ],
     },
     {
       id: 'eda-replay-disaster',
-      title: 'Event Replay Side-Effect Disaster vs. Isolated Backfill',
-      subtitle: 'Replaying old events onto a shared live topic can accidentally email or charge thousands of users.',
+      title: 'Event replay side effects versus isolated backfill',
+      subtitle: 'Replaying old events onto a shared live topic can email or charge thousands of users.',
       context:
-        'SwiftRide launches a brand-new City Heatmap Analytics service and wants to populate it with the last 100,000 completed trips.',
-      problemTitle: 'Pitfall: Re-publishing historical trips to the shared live topic',
+        'SwiftRide launches a City Heatmap Analytics service and needs to populate it with the last 100,000 completed trips.',
+      problemTitle: 'Re-publishing historical trips to the shared live topic',
       problemFile: 'scripts/backfillAnalytics.ts',
       problemCode: `// Replaying 100,000 old trips onto the LIVE shared topic to backfill Analytics!
 export async function backfillAnalytics(oldTrips: Trip[]) {
@@ -391,7 +391,7 @@ export async function backfillAnalytics(oldTrips: Trip[]) {
     });
   }
 }`,
-      refactoredTitle: 'Refactored: Dedicated backfill channel (or isolated Kafka consumer group)',
+      refactoredTitle: 'Dedicated backfill channel or isolated Kafka consumer group',
       refactoredFile: 'scripts/backfillAnalytics.ts',
       refactoredCode: `// Option A (Kafka): Point ONLY the new Analytics consumer group to offset 0
 // Option B (Dedicated backfill topic): Isolate replays from live side-effect consumers
@@ -407,35 +407,35 @@ export async function backfillAnalytics(oldTrips: Trip[]) {
       annotations: [
         {
           id: 'eda-3-spam',
-          label: '1. Unintended Side Effects on Live Consumers',
+          label: '1. Unintended side effects on live consumers',
           problemLines: [4, 8],
           refactoredLines: [5, 9],
           severity: 'high',
           problemExplanation:
-            'Every consumer subscribed to `trip.completed` receives those 100,000 replayed events — causing the Email/Push consumer to spam riders with months-old trip receipts!',
+            'Every consumer subscribed to `trip.completed` receives all 100,000 replayed events. The Email and Push consumer then sends months-old receipts to riders.',
           refactoredExplanation:
-            'Routing backfill events to a dedicated `analytics.trip.backfill` topic (and tagging `meta.isReplay: true`) guarantees Payments and Receipts never wake up.',
+            'Sending backfill events to a dedicated `analytics.trip.backfill` topic with `meta.isReplay: true` keeps Payments and Receipts from processing historical records.',
         },
         {
           id: 'eda-3-kafka-group',
-          label: '2. Leveraging Event Log Consumer Groups',
+          label: '2. Using event log consumer groups',
           problemLines: [1, 3],
           refactoredLines: [1, 2],
           severity: 'medium',
           problemExplanation:
-            'Manually re-emitting old database rows onto a shared pub/sub topic mixes live traffic with historical bulk backfills.',
+            'Re-emitting old database rows onto a shared pub/sub topic mixes live traffic with historical bulk backfills.',
           refactoredExplanation:
-            'With a replayable event log like Kafka, a brand-new consumer group simply reads from offset 0 independently without re-publishing anything to existing consumers.',
+            'With a replayable event log such as Kafka, a new consumer group reads from offset 0 on its own without re-publishing events to existing consumers.',
         },
       ],
     },
     {
       id: 'eda-outbox-relay-locking',
-      title: 'Naive Outbox Poller vs. SKIP LOCKED Batch Relay & Versioned Envelope',
-      subtitle: 'Scaling an outbox relay without row locking causes duplicate publish storms and brittle payloads.',
+      title: 'Naive outbox poller versus SKIP LOCKED batch relay and versioned envelope',
+      subtitle: 'Scaling an outbox relay without row locking causes duplicate publish storms and fragile payloads.',
       context:
-        'SwiftRide runs 3 Outbox Relay worker containers for high availability, polling `outbox_events` every 200ms to publish `trip.completed` to Kafka.',
-      problemTitle: 'Pitfall: Uncoordinated pollers grabbing identical rows & raw payloads',
+        'SwiftRide runs 3 Outbox Relay worker containers for high availability. They poll `outbox_events` every 200ms to publish `trip.completed` to Kafka.',
+      problemTitle: 'Uncoordinated pollers claiming identical rows and raw payloads',
       problemFile: 'trip-service/src/outboxRelay.ts',
       problemCode: `export async function pollAndPublishOutbox() {
   // Danger: Two relay replicas select the EXACT same pending rows!
@@ -450,7 +450,7 @@ export async function backfillAnalytics(oldTrips: Trip[]) {
     await db.query(\`UPDATE outbox_events SET status = 'PUBLISHED' WHERE id = $1\`, [row.id]);
   }
 }`,
-      refactoredTitle: 'Refactored: Short SKIP LOCKED claim + publish outside DB lock',
+      refactoredTitle: 'Short SKIP LOCKED claim and publishing outside the DB lock',
       refactoredFile: 'trip-service/src/outboxRelay.ts',
       refactoredCode: `export async function pollAndPublishOutbox() {
   // 1. Short DB tx claims disjoint rows with SKIP LOCKED (no network call inside tx!)
@@ -479,37 +479,37 @@ export async function backfillAnalytics(oldTrips: Trip[]) {
       annotations: [
         {
           id: 'eda-4-skip-locked',
-          label: '1. Duplicate Contention & Long DB Locks',
+          label: '1. Duplicate contention and long DB locks',
           problemLines: [2, 6],
           refactoredLines: [2, 10],
           severity: 'high',
           problemExplanation:
-            'Plain `SELECT ... WHERE status = PENDING` returns identical rows to all 3 relay replicas. Worse, holding a SQL transaction open while making 50 network calls to Kafka pins database connections!',
+            'A plain `SELECT ... WHERE status = PENDING` returns the same rows to all 3 relay replicas. Holding a SQL transaction open while making 50 network calls to Kafka also pins database connections.',
           refactoredExplanation:
-            'A single fast `UPDATE ... FOR UPDATE SKIP LOCKED RETURNING` claims an exclusive batch with a 30s lease (so crashed relays auto-recover) and immediately releases the DB lock before network I/O.',
+            'One `UPDATE ... FOR UPDATE SKIP LOCKED RETURNING` query claims an exclusive batch with a 30-second lease so crashed relays recover. It releases the DB lock before any network I/O.',
         },
         {
           id: 'eda-4-envelope',
-          label: '2. Versioned Envelope & Poison-Row Cap',
+          label: '2. Versioned envelope and poison-row cap',
           problemLines: [8, 12],
           refactoredLines: [12, 23],
           severity: 'medium',
           problemExplanation:
-            'Publishing raw unversioned payloads without `eventId`, `schemaVersion`, or `correlationId` breaks tracing and schema evolution — and one unpublishable row retries forever.',
+            'Publishing raw unversioned payloads without `eventId`, `schemaVersion`, or `correlationId` breaks tracing and schema evolution. One unpublishable row also retries forever.',
           refactoredExplanation:
-            'Publishing outside the lock with a standard versioned envelope and capping `attempts` (`FAILED` after 5 tries) keeps relay workers healthy without blocking other events.',
+            'Publishing outside the lock with a versioned envelope and capping `attempts` to `FAILED` after 5 tries keeps relay workers moving without blocking other events.',
         },
       ],
       howToImplement: [
         {
           id: 'eda-outbox-schema-cleanup',
-          label: 'Outbox Table Schema, Index & Cleanup',
+          label: 'Outbox table schema, index, and cleanup',
           summary:
-            'Add a partial index on `PENDING` rows so polling stays O(1), and schedule periodic cleanup so `PUBLISHED` rows never bloat Postgres to millions of rows.',
+            'Add a partial index on `PENDING` rows so polling stays fast, and run periodic cleanup so `PUBLISHED` rows do not bloat Postgres.',
           steps: [
             'Create `outbox_events` with `status`, `attempts`, `locked_until`, and `correlation_id` columns.',
-            'Add a **partial index** `WHERE status IN (\'PENDING\', \'PROCESSING\')` so Postgres only indexes the tiny active backlog.',
-            'Run a daily cron job deleting `PUBLISHED` rows older than 7 days (or partition by day) to keep disk and vacuuming healthy.',
+            'Add a partial index `WHERE status IN (\'PENDING\', \'PROCESSING\')` so Postgres indexes only the active backlog.',
+            'Run a daily cron job that deletes `PUBLISHED` rows older than 7 days, or partition the table by day to keep disk usage and vacuuming under control.',
           ],
           code: {
             filename: 'migrations/001_outbox_events.sql',
@@ -532,88 +532,88 @@ CREATE INDEX idx_outbox_active ON outbox_events (created_at)
   ],
   bestPractices: [
     {
-      title: 'Name Events as Past-Tense Facts, Not Commands',
+      title: 'Name events as past-tense facts instead of commands',
       detail:
-        'Use `TripCompleted` or `OrderPlaced` (facts) rather than `ChargeRider` (command) so producers stay decoupled from who listens.',
+        'Use facts such as `TripCompleted` or `OrderPlaced` rather than commands such as `ChargeRider` so producers stay decoupled from consumers.',
     },
     {
-      title: 'Design Every Consumer to Be Idempotent',
+      title: 'Make every consumer idempotent',
       detail:
-        'Include a unique `eventId` and `occurredAt` timestamp in every envelope, and track processed IDs so retries are always safe.',
+        'Include a unique `eventId` and `occurredAt` timestamp in every envelope, and record processed IDs so retries cause no duplicate side effects.',
     },
     {
-      title: 'Isolate Replays & Backfills from Side-Effect Consumers',
+      title: 'Isolate replays and backfills from side-effect consumers',
       detail:
-        'Use dedicated consumer groups on event logs (Kafka) or separate backfill topics so replaying history never triggers duplicate emails, SMS, or card charges.',
+        'Use dedicated consumer groups on event logs such as Kafka, or publish backfills to separate topics so history replays never trigger duplicate emails, SMS, or card charges.',
     },
     {
-      title: 'Always Configure Dead Letter Queues (DLQs) & Lag Alerts',
+      title: 'Configure Dead Letter Queues (DLQs) and lag alerts',
       detail:
-        'Malformed "poison pill" events should move to a DLQ after N retries, and consumer lag alerts should fire before backlogs grow silently.',
+        'Move malformed poison-pill events to a DLQ after a fixed retry count, and fire consumer lag alerts before backlogs grow unnoticed.',
     },
     {
-      title: 'Wrap Events in a Standard Schema-Validated Envelope',
+      title: 'Wrap events in a schema-validated envelope',
       detail:
-        'Use a consistent envelope (`eventId`, `eventType`, `schemaVersion`, `occurredAt`, `correlationId`, `source`, `data`) validated with Zod, JSON Schema, or Avro.',
+        'Use one envelope with `eventId`, `eventType`, `schemaVersion`, `occurredAt`, `correlationId`, `source`, and `data`, validated with Zod, JSON Schema, or Avro.',
     },
     {
-      title: 'Use the Claim Check Pattern for Large Payloads',
+      title: 'Use the Claim Check pattern for large payloads',
       detail:
-        'Store large attachments (PDFs, images, exports) in S3/object storage and pass only the lightweight storage key inside the event message.',
+        'Store large files such as PDFs, images, or exports in S3 or R2 object storage and pass only the storage key inside the event.',
     },
     {
-      title: 'Evolve Event Schemas Backward-Compatibly (Additive-Only)',
+      title: 'Evolve event schemas with additive-only changes',
       detail:
-        'Add new optional fields instead of renaming or dropping live properties, and enforce schema compatibility checks in CI with a Schema Registry.',
+        'Add new optional fields instead of renaming or dropping live fields, and enforce compatibility checks in CI with a Schema Registry.',
     },
   ],
   pitfalls: [
     {
-      title: 'Event Replay Side-Effect Disaster',
-      symptom: 'Replaying old events to rebuild an analytics table accidentally triggers the Email or Billing consumer for thousands of past customers.',
-      fix: 'Use isolated consumer groups on durable logs (Kafka) or publish backfills to a dedicated non-live topic.',
+      title: 'Event replay side-effect incidents',
+      symptom: 'Replaying old events to rebuild an analytics table triggers the Email or Billing consumer for thousands of past customers.',
+      fix: 'Use isolated consumer groups on durable logs such as Kafka, or publish backfills to a dedicated non-live topic.',
     },
     {
-      title: 'Breaking Event Schema Changes Without Versioning',
-      symptom: 'Producer renames `fareCents` to `amountCents`, instantly crashing 4 downstream consumers and flooding the Dead Letter Queue.',
-      fix: 'Keep schema updates additive-only (publish both fields during transition) or bump to a new versioned topic (`trip.completed.v2`) with consumer migration windows.',
+      title: 'Breaking event schema changes without versioning',
+      symptom: 'A producer renames `fareCents` to `amountCents`. That change crashes 4 downstream consumers and floods the Dead Letter Queue.',
+      fix: 'Keep schema updates additive-only by publishing both fields during migration, or create a new versioned topic such as `trip.completed.v2`.',
     },
     {
-      title: 'Storing Sensitive PII in Immutable Event Logs',
-      symptom: 'A customer invokes their GDPR "right to be forgotten," but their raw email and address are permanently baked into 90 days of immutable Kafka topics.',
-      fix: 'Keep raw PII in an encrypted reference store (emit only `userId`) or encrypt per-user fields with erasable keys (crypto-shredding).',
+      title: 'Storing sensitive PII in immutable event logs',
+      symptom: 'A customer invokes the GDPR right to be forgotten, but raw email addresses and home addresses remain in 90 days of immutable Kafka topics.',
+      fix: 'Keep raw PII in an encrypted reference store and emit only `userId`, or encrypt per-user fields with erasable keys through crypto-shredding.',
       howToImplement: {
         id: 'eda-crypto-shredding',
-        label: 'How Crypto-Shredding Works',
+        label: 'How crypto-shredding works',
         summary:
-          'When an event must carry PII in an immutable log, encrypt PII fields with a unique per-user key stored in a normal mutable database table.',
+          'When an event must carry PII in an immutable log, encrypt PII fields with a per-user key stored in a mutable database table.',
         steps: [
-          'Keep a mutable `user_encryption_keys (user_id, dek_ciphertext)` table protected by your KMS.',
-          'Before publishing an event, encrypt only PII fields (`email`, `address`) with that user’s DEK while leaving `userId`, `fareCents`, and `city` readable for analytics.',
-          'When a user requests GDPR deletion, delete their row in `user_encryption_keys` — historical Kafka events stay intact structurally, while the PII becomes permanently unreadable ciphertext.',
+          'Store a mutable `user_encryption_keys (user_id, dek_ciphertext)` table protected by your KMS.',
+          'Before publishing an event, encrypt only PII fields such as `email` and `address` with that user DEK, and leave `userId`, `fareCents`, and `city` readable for analytics.',
+          'When a user requests GDPR deletion, delete their row in `user_encryption_keys`. Historical Kafka events stay structurally valid while the PII becomes unreadable ciphertext.',
         ],
         watchOut:
-          'Simplest default for beginners: omit raw PII from events altogether and emit only `userId`, fetching contact details from an encrypted profile service (with short caching) only in consumers that truly need it.',
+          'The simplest default is to omit raw PII from events and emit only `userId`. Consumers that need contact details fetch them from an encrypted profile service with short-lived caching.',
       },
     },
     {
-      title: 'Passing Large Blobs Inside Messages',
-      symptom: 'Publishing 15MB PDFs or images straight into RabbitMQ/Kafka spikes broker memory, hits message size caps, and stalls other consumers.',
-      fix: 'Apply the Claim Check Pattern: upload binaries to object storage and emit only the small URI/key.',
+      title: 'Sending large blobs inside messages',
+      symptom: 'Publishing 15MB PDFs or images into RabbitMQ or Kafka spikes broker memory, hits message size caps, and stalls other consumers.',
+      fix: 'Apply the Claim Check pattern. Upload binaries to object storage and emit only the URI or storage key.',
     },
     {
-      title: 'Silent Consumer Lag & Poison Pill Stalls',
-      symptom: 'One malformed message retries forever and blocks its entire partition while consumer lag quietly grows to hours with nobody alerted.',
-      fix: 'Cap retries, route unparseable poison pills to a Dead Letter Queue, and set automated alerts on both consumer lag and DLQ depth.',
+      title: 'Unmonitored consumer lag and poison-pill stalls',
+      symptom: 'One malformed message retries forever and blocks its partition while consumer lag grows to hours with no alert.',
+      fix: 'Cap retries, route unparseable poison pills to a Dead Letter Queue, and set automated alerts on consumer lag and DLQ depth.',
       howToImplement: {
         id: 'eda-dlq-routing-redrive',
-        label: 'Poison Pill Routing & Safe DLQ Redrive',
+        label: 'Poison-pill routing and safe DLQ redrive',
         summary:
-          'Send permanent schema/validation errors straight to the DLQ (zero wasted retries), retry transient outages up to N times, and replay DLQ messages safely once fixed.',
+          'Send permanent schema or validation errors directly to the DLQ without retries, retry transient outages up to a fixed limit, and replay DLQ messages after deploying a fix.',
         steps: [
-          'Validate payloads at consumer entry (e.g., with Zod). On `ValidationError`, publish immediately to `<topic>.dlq` with `{ originalEvent, error, failedAt }` and ack the main queue.',
-          'On transient errors (`503`, DB timeout), retry with exponential backoff up to N attempts (e.g., 3–5) before moving to the DLQ.',
-          'To **redrive (replay)** after deploying a fix: inspect 1 DLQ message, test replay on 1–5 messages first, then redrive in throttled batches (your idempotent consumer keeps retries safe!).',
+          'Validate payloads at consumer entry with Zod. On `ValidationError`, publish immediately to `<topic>.dlq` with `{ originalEvent, error, failedAt }` and acknowledge the main queue.',
+          'On transient errors such as `503` or a DB timeout, retry with exponential backoff up to 3 to 5 attempts before moving the message to the DLQ.',
+          'To redrive messages after a fix, inspect 1 DLQ message, test replay on 1 to 5 messages first, and then redrive in throttled batches. Your idempotent consumer keeps retries safe.',
         ],
         code: {
           filename: 'consumers/handleMessage.ts',
@@ -632,23 +632,23 @@ CREATE INDEX idx_outbox_active ON outbox_events (created_at)
       },
     },
     {
-      title: 'Event Spaghetti (Hard-to-Trace Pinball Chains)',
-      symptom: 'Event A triggers B which triggers C and D across 6 services, and nobody knows the full flow anymore.',
-      fix: 'Keep event chains shallow, introduce an orchestrator for complex multi-step workflows, and propagate a `correlationId` across every emitted event.',
+      title: 'Deep event chains that hide the workflow',
+      symptom: 'Event A triggers B, which triggers C and D across 6 services, and no team can trace the full flow.',
+      fix: 'Keep event chains shallow, introduce an orchestrator for multi-step workflows, and pass a `correlationId` across every emitted event.',
     },
     {
-      title: 'Assuming Strict Global Ordering',
-      symptom: '`TripCompleted` arrives before `TripStarted` due to parallel consumers, corrupting status fields.',
-      fix: 'Partition events by entity ID (e.g., `tripId`) and guard state transitions defensively.',
+      title: 'Assuming strict global ordering',
+      symptom: '`TripCompleted` arrives before `TripStarted` across parallel consumers and corrupts status fields.',
+      fix: 'Partition events by entity ID such as `tripId` and guard state transitions in SQL.',
       howToImplement: {
         id: 'eda-defensive-state-guard',
-        label: 'Guard State Transitions in SQL',
+        label: 'Guard state transitions in SQL',
         summary:
-          'Even with partition keys (Kafka key / SQS FIFO `MessageGroupId`), retries can still deliver an older event late — enforce monotonic state/version checks in SQL.',
+          'Even with partition keys such as a Kafka key or SQS FIFO `MessageGroupId`, retries can deliver an older event late. Enforce monotonic version checks in SQL.',
         steps: [
-          'Include a monotonic `entityVersion` (or sequence number) on every event emitted for that entity.',
-          'Only apply an update if the incoming version is newer (`WHERE last_version < $incomingVersion`) AND the transition is legal (e.g., never regress `COMPLETED` back to `STARTED`).',
-          'If 0 rows update because a newer state is already stored, log and ack the stale event safely.',
+          'Include a monotonic `entityVersion` or sequence number on every event emitted for that entity.',
+          'Apply an update only when the incoming version is newer using `WHERE last_version < $incomingVersion` and the transition is valid, for example never regressing `COMPLETED` back to `STARTED`.',
+          'If 0 rows update because a newer state is already stored, log the stale event and acknowledge it.',
         ],
         code: {
           filename: 'consumers/updateTripStatus.sql',
@@ -666,31 +666,31 @@ WHERE trip_id = $3
     {
       id: 'eda-check-1',
       prompt:
-        'When a customer places an order, 5 separate systems (Inventory, Fraud Detection, Loyalty Points, Warehouse Dispatch, and Email) all need to react without slowing down checkout.',
+        'When a customer places an order, 5 systems must react without delaying checkout: Inventory, Fraud Detection, Loyalty Points, Warehouse Dispatch, and Email.',
       isGoodFit: true,
       explanation:
-        'Classic Event-Driven fit! Broadcasting one `OrderPlaced` event lets all 5 consumers react independently and absorb spikes without delaying checkout.',
+        'This is a strong fit for Event-Driven Architecture. Publishing one `OrderPlaced` event lets all 5 consumers react independently and absorb spikes without delaying checkout.',
     },
     {
       id: 'eda-check-2',
       prompt:
-        'A simple internal admin tool lets 3 managers edit product prices in a single Postgres table and view the updated table immediately.',
+        'An internal admin tool lets 3 managers edit product prices in one Postgres table and view the updated table right away.',
       isGoodFit: false,
       betterAlternative: 'modular-monolith',
       explanation:
-        'Overkill for EDA. There is no fan-out or high-throughput async pipeline — introducing Kafka or RabbitMQ here only adds complexity and eventual-consistency bugs.',
+        'EDA is unnecessary here. There is no fan-out or asynchronous pipeline. Adding Kafka or RabbitMQ adds operational overhead and eventual-consistency bugs.',
     },
   ],
   practiceProjects: [
     {
       id: 'proj-eda-order-fanout',
       architectureId: 'event-driven',
-      title: 'Order Confirmation Fan-Out Pipeline',
+      title: 'Order confirmation fan-out pipeline',
       difficulty: 'starter',
-      estimatedTime: '3–4 hours',
+      estimatedTime: '3 to 4 hours',
       summary:
-        'Build one tiny Order Producer that emits `OrderPlaced` events into Redis Streams or RabbitMQ, plus 3 independent TypeScript consumers (Receipts, Inventory, Email Simulator).',
-      suggestedStack: ['Node.js + TypeScript', 'Redis Streams or RabbitMQ (Docker)', 'SQLite for deduplication'],
+        'Build an Order Producer that emits `OrderPlaced` events into Redis Streams or RabbitMQ, plus 3 independent TypeScript consumers for Receipts, Inventory, and an Email Simulator.',
+      suggestedStack: ['Node.js and TypeScript', 'Redis Streams or RabbitMQ in Docker', 'SQLite for deduplication'],
       folderStructure: `order-fanout-eda/
 ├── producer/            (POST /orders -> emits OrderPlaced)
 ├── consumers/
@@ -702,38 +702,38 @@ WHERE trip_id = $3
         {
           id: 'eda-p1-m1',
           title: 'Create the Order Producer with a typed event envelope',
-          detail: 'Emit `{ eventId, type: "OrderPlaced", occurredAt, payload }` whenever `POST /orders` is called.',
+          detail: 'Emit `{ eventId, type: "OrderPlaced", occurredAt, payload }` whenever `POST /orders` runs.',
         },
         {
           id: 'eda-p1-m2',
           title: 'Run 3 independent consumer scripts in separate terminals',
-          detail: 'Verify one order triggers all 3 consumers without the producer knowing any of them exist.',
+          detail: 'Verify that one order triggers all 3 consumers without the producer knowing any of them exist.',
         },
         {
           id: 'eda-p1-m3',
-          title: 'Simulate a duplicate event & verify idempotency',
-          detail: 'Publish the exact same `eventId` twice and prove `inventory.ts` only decrements stock once.',
+          title: 'Simulate a duplicate event and verify idempotency',
+          detail: 'Publish the same `eventId` twice and confirm that `inventory.ts` decrements stock only once.',
         },
         {
           id: 'eda-p1-m4',
-          title: 'Break it on purpose: Evolve the schema & test tolerant consumers',
-          detail: 'Add a new optional `couponCode` field to `OrderPlaced` (`schemaVersion: 2`) and confirm older consumers continue processing safely without crashing.',
+          title: 'Break it on purpose by evolving the schema with older consumers',
+          detail: 'Add an optional `couponCode` field to `OrderPlaced` with `schemaVersion: 2` and confirm that older consumers keep running without errors.',
         },
       ],
       architectureRules: [
-        'Stop `emailer.ts`, place 3 orders, then restart `emailer.ts` — it must catch up and process the missed events.',
-        'Every consumer must be safe to receive the exact same event multiple times.',
+        'Stop `emailer.ts`, place 3 orders, and restart `emailer.ts`. It must catch up and process the missed events.',
+        'Every consumer must handle duplicate deliveries of the same event without repeating side effects.',
       ],
     },
     {
       id: 'proj-eda-expense-hub',
       architectureId: 'event-driven',
-      title: 'Live Shared-Expense & Budget Alert Hub',
+      title: 'Live shared-expense and budget alert hub',
       difficulty: 'stretch',
       estimatedTime: '1 weekend',
       summary:
-        'Emit `ExpenseAdded` events via a mini Transactional Outbox to power real-time group balances, monthly budget-threshold alerts, and an immutable audit log.',
-      suggestedStack: ['Node.js + TypeScript', 'PostgreSQL or SQLite (Outbox)', 'RabbitMQ / BullMQ / Redis Streams'],
+        'Emit `ExpenseAdded` events through a Transactional Outbox to update real-time group balances, trigger monthly budget alerts, and write an append-only audit log.',
+      suggestedStack: ['Node.js and TypeScript', 'PostgreSQL or SQLite Outbox', 'RabbitMQ, BullMQ, or Redis Streams'],
       folderStructure: `expense-eda-hub/
 ├── expense-api/         (writes expense + outbox row in 1 tx)
 ├── outbox-relay/        (polls pending rows -> publishes to broker)
@@ -746,53 +746,53 @@ WHERE trip_id = $3
         {
           id: 'eda-p2-m1',
           title: 'Implement the Transactional Outbox write',
-          detail: 'Insert into `expenses` and `outbox_events` inside one single database transaction.',
+          detail: 'Insert into `expenses` and `outbox_events` inside one database transaction.',
         },
         {
           id: 'eda-p2-m2',
           title: 'Build the Outbox Relay publisher',
-          detail: 'Poll `PENDING` outbox rows every 500ms, publish to your broker, and mark rows `PUBLISHED`.',
+          detail: 'Poll `PENDING` outbox rows every 500ms, publish them to your broker, and mark them `PUBLISHED`.',
         },
         {
           id: 'eda-p2-m3',
           title: 'Add a Dead Letter Queue for bad payloads',
-          detail: 'Send a malformed expense event and verify it moves to a DLQ after 3 retries instead of crashing the consumer.',
+          detail: 'Send a malformed expense event and verify that it moves to a DLQ after 3 retries instead of crashing the consumer.',
         },
         {
           id: 'eda-p2-m4',
-          title: 'Break it on purpose: Stop the broker for 30s during writes',
-          detail: 'Shut down RabbitMQ/Redis while submitting 5 new expenses, restart the broker, and verify the Outbox Relay delivers all 5 events with zero data loss.',
+          title: 'Break it on purpose by stopping the broker for 30 seconds during writes',
+          detail: 'Shut down RabbitMQ or Redis while submitting 5 new expenses, restart the broker, and verify that the Outbox Relay delivers all 5 events with zero data loss.',
         },
       ],
       architectureRules: [
-        'Never publish to the broker inside the HTTP handler directly — always go through the Outbox table.',
-        'Attach a `correlationId` to every event so you can trace one expense across all three consumer logs.',
+        'Do not publish to the broker directly inside the HTTP handler. Write every event through the Outbox table.',
+        'Attach a `correlationId` to every event so you can trace one expense across all 3 consumer logs.',
       ],
       starterHints: [
         {
           id: 'eda-p2-hint-dlq',
-          label: 'Outbox Table + DLQ Routing Starter',
+          label: 'Outbox table and DLQ routing starter',
           summary:
-            'Use a simple `attempts` counter and Zod schema check in your consumer so malformed payloads move to `expenses.dlq` after 3 retries without crashing.',
+            'Track an `attempts` counter and validate payloads with Zod in each consumer so malformed messages move to `expenses.dlq` after 3 retries.',
           steps: [
-            'Create `outbox_events (id, event_type, correlation_id, payload, status, attempts, created_at)` in SQLite/Postgres.',
-            'In your relay, claim pending rows, publish `{ eventId, correlationId, data }`, and mark `PUBLISHED`.',
-            'In each consumer, route Zod parse errors or `attempts >= 3` to an `expenses.dlq` stream/queue and ack the bad message.',
+            'Create `outbox_events (id, event_type, correlation_id, payload, status, attempts, created_at)` in SQLite or Postgres.',
+            'In the relay, claim pending rows, publish `{ eventId, correlationId, data }`, and mark each row `PUBLISHED`.',
+            'In each consumer, route Zod parse errors or rows with `attempts >= 3` to an `expenses.dlq` stream or queue and acknowledge the bad message.',
           ],
         },
       ],
     },
   ],
   comparisonProfile: {
-    idealTeamSize: '10–200+ engineers',
-    deploymentUnit: 'Producers + Event Broker + Consumers',
-    scalingStyle: 'Scale consumers independently per topic/queue',
+    idealTeamSize: '10 to 200+ engineers',
+    deploymentUnit: 'Producers, event broker, and consumers',
+    scalingStyle: 'Scale consumers independently per topic or queue',
     opsComplexity: 'High',
     devVelocityEarly: 'Medium',
     faultIsolation: 'Very High',
     costAtIdle: 'Broker + Workers',
     dataConsistency: 'Eventual',
-    typicalDatastore: 'Durable Broker Log (Kafka/RabbitMQ) + per-consumer stores',
-    bestFor: 'Real-time fan-out, decoupled multi-consumer workflows, burst-resilient pipelines',
+    typicalDatastore: 'Durable broker log such as Kafka or RabbitMQ plus per-consumer stores',
+    bestFor: 'Real-time fan-out, decoupled multi-consumer workflows, and burst-resilient pipelines',
   },
 };

@@ -6,39 +6,39 @@ interface FoundationDiagramProps {
 
 const DIAGRAM_META: Record<string, { caption: string; ariaLabel: string }> = {
   'sync-vs-async': {
-    caption: 'Synchronous blocking wait vs. fast 202 Accepted + queue-buffered worker',
+    caption: 'Synchronous blocking wait versus 202 Accepted with a queue-buffered worker',
     ariaLabel: 'Timeline comparing synchronous blocking HTTP requests to asynchronous queue processing',
   },
   caching: {
-    caption: 'Cache-Aside flow: fast Redis HIT (~2ms) vs. DB MISS (~40ms) with TTL jitter',
+    caption: 'Cache-Aside flow: Redis HIT (about 2ms) versus DB MISS (about 40ms) with TTL jitter',
     ariaLabel: 'Cache-Aside diagram showing cache hit and cache miss paths with Redis and Postgres',
   },
   'rate-limiting-backpressure': {
-    caption: 'Token-bucket rate limiting at the edge + bounded queue backpressure downstream',
+    caption: 'Token-bucket rate limiting at the edge and bounded queue backpressure downstream',
     ariaLabel: 'Diagram showing rate limiting shedding excess traffic and bounded queues protecting slow workers',
   },
   'zero-downtime-migrations': {
-    caption: 'Expand-and-Contract: 4 zero-downtime rollout stages while v1 & v2 coexist',
+    caption: 'Expand-and-Contract: 4 zero-downtime rollout stages while v1 and v2 coexist',
     ariaLabel: 'Four-stage zero-downtime database migration timeline from expand to contract',
   },
   'concurrency-locking': {
-    caption: 'Read-Modify-Write race condition vs. single atomic conditional SQL update',
+    caption: 'Read-Modify-Write race condition versus a single atomic conditional SQL update',
     ariaLabel: 'Comparison diagram of a double-booking race condition versus an atomic SQL update',
   },
   'realtime-push': {
-    caption: 'How updates flow: Short Polling vs. SSE vs. WebSockets vs. Webhooks',
+    caption: 'Update delivery options: Short Polling, SSE, WebSockets, and Webhooks',
     ariaLabel: 'Four-lane comparison of short polling, Server-Sent Events, WebSockets, and webhooks',
   },
   'db-choice-scaling': {
-    caption: 'Primary writes, async replication lag (~50ms), and routing critical reads safely',
+    caption: 'Primary writes, async replication lag (about 50ms), and routing critical reads',
     ariaLabel: 'Primary database and read replica diagram illustrating replication lag and read routing',
   },
   'safe-deployments': {
-    caption: 'Minimizing blast radius with Canary traffic splits vs. Blue-Green instant flips',
+    caption: 'Limiting blast radius with Canary traffic splits versus Blue-Green instant flips',
     ariaLabel: 'Deployment strategy diagram comparing Canary percentage routing and Blue-Green switching',
   },
   'multi-tenancy': {
-    caption: 'Tenant isolation spectrum: Shared DB + RLS vs. Schema-per-Tenant vs. DB-per-Tenant',
+    caption: 'Tenant isolation options: Shared DB with RLS, Schema-per-Tenant, and DB-per-Tenant',
     ariaLabel: 'Comparison of shared database with row-level security, schema-per-tenant, and database-per-tenant isolation',
   },
 };
@@ -89,7 +89,7 @@ export function FoundationDiagram({ blockId }: FoundationDiagramProps) {
 
             {/* Bottom Lane: Async */}
             <text x="16" y="132" fontSize="11" fontWeight="700" fill="#6ee7b7">
-              ASYNCHRONOUS (Replies 202 in 30ms — work runs safely off-path)
+              ASYNCHRONOUS (Replies 202 in 30ms, work runs off-path)
             </text>
             <rect x="16" y="144" width="110" height="44" rx="4" fill="#1e293b" stroke="#94a3b8" strokeWidth="1.5" />
             <text x="71" y="170" textAnchor="middle" fontSize="12" fontWeight="700" fill="#f8fafc">Client</text>
@@ -285,7 +285,7 @@ export function FoundationDiagram({ blockId }: FoundationDiagramProps) {
             <text x="618" y="141" textAnchor="middle" fontSize="9.5" fill="#fcd34d">0 rows → Sold Out</text>
 
             <text x="538" y="182" textAnchor="middle" fontSize="11" fontWeight="700" fill="#6ee7b7">
-              ✓ Exactly 1 winner — zero overselling
+              ✓ Exactly 1 winner, zero overselling
             </text>
           </svg>
         )}
@@ -371,7 +371,7 @@ export function FoundationDiagram({ blockId }: FoundationDiagramProps) {
             {/* Async replication lag */}
             <line x1="379" y1="78" x2="379" y2="120" stroke="#f59e0b" strokeWidth="2" strokeDasharray="5 5" className="animate-flow" />
             <rect x="400" y="88" width="150" height="22" rx="6" fill="#451a03" stroke="#f59e0b" strokeWidth="1" />
-            <text x="475" y="103" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#fcd34d">Async Lag (~10–200ms)</text>
+            <text x="475" y="103" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#fcd34d">Async Lag (10-200ms)</text>
 
             {/* Heavy Analytics -> Read Replica */}
             <line x1="156" y1="112" x2="292" y2="148" stroke="#38bdf8" strokeWidth="2" strokeDasharray="6 6" className="animate-flow" />

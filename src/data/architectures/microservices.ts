@@ -5,37 +5,37 @@ export const microservicesModule: ArchitectureModule = {
   order: 2,
   name: 'Microservices',
   shortName: 'Microservices',
-  tagline: 'Independently deployable services, each owning its business capability and database.',
+  tagline: 'Independently deployable services where each service owns one business capability and its own database.',
   accentColor: 'sky',
   beginnerSummary:
-    'Microservices split a large backend into small, standalone network services (such as Catalog, Playback, and Billing) that each have their own codebase, deployment pipeline, and private database. Teams can scale and ship services independently — in exchange for much higher networking and operational complexity.',
+    'Microservices split a large backend into standalone network services, such as Catalog, Playback, and Billing. Each service has its own codebase, deployment pipeline, and private database. Teams can scale and ship services independently, at the cost of higher networking and operational complexity.',
   whenToUse: [
-    'Large organizations (30+ engineers) where multiple autonomous teams need independent release schedules.',
-    'Subsystems with wildly different scaling or hardware needs (e.g., CPU-heavy video transcoding vs. lightweight user profiles).',
-    'High-availability systems where a bug in recommendations must never take down core video playback.',
-    'Polyglot environments where one service genuinely benefits from Python/ML while another uses Node.js or Go.',
+    'Your organization has 30 or more engineers across autonomous teams that need independent release schedules.',
+    'Subsystems have different scaling or hardware requirements, for example CPU-heavy video transcoding alongside lightweight user profile endpoints.',
+    'High-availability requirements demand that a failure in recommendations cannot take down core video playback.',
+    'Different services need different languages or runtimes, such as Python for machine learning and Node.js or Go for web APIs.',
   ],
   whenToAvoid: [
-    'Small teams (<10 devs) or early startups still figuring out product-market fit.',
-    'No DevOps/platform expertise for distributed tracing, service discovery, and CI/CD.',
-    'Tightly coupled workflows requiring complex multi-entity ACID database transactions.',
+    'Your team has fewer than 10 developers or is still searching for product-market fit.',
+    'Your team lacks platform expertise for distributed tracing, service discovery, and CI/CD automation.',
+    'Your workflows require multi-entity ACID database transactions across tightly coupled data.',
   ],
   scenario: {
     company: 'StreamFlix',
     domain: 'Global Video Streaming Platform',
-    teamSize: '120+ engineers across 14 autonomous squads',
-    trafficProfile: 'Millions of concurrent viewers with massive Friday-night playback peaks',
+    teamSize: 'More than 120 engineers across 14 autonomous squads',
+    trafficProfile: 'Millions of concurrent viewers with Friday-night playback peaks',
     story:
-      'StreamFlix has dedicated teams for Video Playback, Personalized Recommendations, Billing, and Content Transcoding. When the Recommendations squad pushes an experimental ML ranking model on Friday afternoon, they cannot risk slowing down or crashing global video playback.',
+      'StreamFlix has dedicated teams for Video Playback, Personalized Recommendations, Billing, and Content Transcoding. When the Recommendations squad deploys an experimental ML ranking model on Friday afternoon, a bug in that release must not slow down or crash global video playback.',
     whyThisArchitecture:
-      'Splitting Playback, Recommendations, and Billing into independent microservices lets Playback scale to hundreds of edge containers and survive even if the Recommendations service goes completely offline (falling back to a cached "Trending Now" list).',
+      'Splitting Playback, Recommendations, and Billing into separate microservices lets Playback scale to hundreds of edge containers on its own. If the Recommendations service goes offline, Playback keeps streaming and the home screen shows a cached "Trending Now" list.',
   },
   diagram: {
     normalSummary:
-      'Clients hit a single API Gateway, which routes requests to independent services. Crucially, each service talks ONLY to its own private database.',
+      'Clients send requests to one API Gateway, which routes traffic to independent services. Each service connects only to its own private database.',
     failureTitle: 'What happens when the Recommendations Service crashes?',
     failureSummary:
-      'Because Playback uses strict timeouts and a graceful fallback, a crash in Recommendations stays isolated — users still watch videos seamlessly while seeing a cached "Trending" row.',
+      'Playback uses short timeouts and a cached fallback, so a crash in Recommendations stays isolated. Viewers keep watching videos and see a cached "Trending" row instead of personalized picks.',
     nodes: [
       {
         id: 'client',
@@ -44,8 +44,8 @@ export const microservicesModule: ArchitectureModule = {
         kind: 'client',
         x: 70,
         y: 170,
-        beginnerSummary: 'Talks only to the API Gateway — never needs to know internal service addresses.',
-        failureNote: 'Playback continues smoothly; the Home screen simply swaps personalized rows for cached Trending titles.',
+        beginnerSummary: 'The client calls only the API Gateway and never needs internal service addresses.',
+        failureNote: 'Playback continues without interruption while the home screen swaps personalized rows for cached Trending titles.',
       },
       {
         id: 'gateway',
@@ -54,8 +54,8 @@ export const microservicesModule: ArchitectureModule = {
         kind: 'gateway',
         x: 230,
         y: 170,
-        beginnerSummary: 'Validates JWT tokens, applies rate limits, and routes traffic to backend services.',
-        failureNote: 'Applies timeouts and circuit breakers so one slow service never stalls all connections.',
+        beginnerSummary: 'The gateway validates JWT tokens, applies rate limits, and routes traffic to backend services.',
+        failureNote: 'Timeouts and circuit breakers stop one slow service from stalling all gateway connections.',
       },
       {
         id: 'playback',
@@ -64,8 +64,8 @@ export const microservicesModule: ArchitectureModule = {
         kind: 'service',
         x: 440,
         y: 75,
-        beginnerSummary: 'Serves video stream URLs and watch progress. Mission-critical and scaled independently.',
-        failureNote: 'Unaffected! Completely isolated process and database from Recommendations.',
+        beginnerSummary: 'Playback serves video stream URLs and watch progress, and scales independently from other services.',
+        failureNote: 'Playback stays online because it runs in an isolated process with its own database.',
       },
       {
         id: 'recs',
@@ -74,8 +74,8 @@ export const microservicesModule: ArchitectureModule = {
         kind: 'service',
         x: 440,
         y: 175,
-        beginnerSummary: 'Computes personalized "Because You Watched" carousels.',
-        failureNote: 'CRASHED / SLOW: Gateway & callers time out quickly and return a cached fallback list.',
+        beginnerSummary: 'Recommendations computes personalized "Because You Watched" rows.',
+        failureNote: 'The service is down or slow, so the gateway and callers time out and return a cached fallback list.',
       },
       {
         id: 'billing',
@@ -84,8 +84,8 @@ export const microservicesModule: ArchitectureModule = {
         kind: 'service',
         x: 440,
         y: 270,
-        beginnerSummary: 'Handles plans, card renewals, and entitlement checks.',
-        failureNote: 'Stays healthy and unaffected during a Recommendations outage.',
+        beginnerSummary: 'Billing handles plans, card renewals, and entitlement checks.',
+        failureNote: 'Billing stays healthy during a Recommendations outage.',
       },
       {
         id: 'db-play',
@@ -94,8 +94,8 @@ export const microservicesModule: ArchitectureModule = {
         kind: 'database',
         x: 685,
         y: 75,
-        beginnerSummary: 'Owned exclusively by Playback Service for ultra-fast resume-timestamp reads.',
-        failureNote: 'Healthy — zero contention from other services.',
+        beginnerSummary: 'Only the Playback service accesses this NoSQL database for low-latency resume-timestamp reads.',
+        failureNote: 'Playback DB has no contention from other services.',
       },
       {
         id: 'db-recs',
@@ -104,8 +104,8 @@ export const microservicesModule: ArchitectureModule = {
         kind: 'database',
         x: 685,
         y: 175,
-        beginnerSummary: 'Owned exclusively by Recommendations Service.',
-        failureNote: 'Unreachable while Recs Service is down, but no other service depends on it directly.',
+        beginnerSummary: 'Only the Recommendations service accesses this store.',
+        failureNote: 'This store is unreachable while the Recommendations service is down, and no other service depends on it.',
       },
       {
         id: 'db-bill',
@@ -114,8 +114,8 @@ export const microservicesModule: ArchitectureModule = {
         kind: 'database',
         x: 685,
         y: 270,
-        beginnerSummary: 'Strongly consistent SQL database owned strictly by Billing Service.',
-        failureNote: 'Completely isolated from streaming traffic spikes.',
+        beginnerSummary: 'Only the Billing service accesses this strongly consistent SQL database.',
+        failureNote: 'Billing DB stays isolated from video streaming traffic spikes.',
       },
     ],
     edges: [
@@ -131,26 +131,26 @@ export const microservicesModule: ArchitectureModule = {
   deepDiveConcepts: [
     {
       id: 'ms-sagas',
-      badge: 'Distributed Transactions',
-      title: 'The Saga Pattern & Compensating Actions',
+      badge: 'Distributed transactions',
+      title: 'The Saga pattern and compensating actions',
       summary:
-        'Because each microservice owns its own database, you cannot wrap Billing + Inventory + Shipping inside a single SQL transaction. Instead, teams use Sagas.',
+        'Each microservice owns its own database, so you cannot wrap Billing, Inventory, and Shipping inside one SQL transaction. Teams coordinate multi-service writes with Sagas instead.',
       bulletPoints: [
-        'Each service performs its own local transaction and passes control to the next step (via events or a central orchestrator).',
-        'If step 3 fails (e.g., Shipping cannot fulfill), the Saga runs compensating actions in reverse — releasing inventory and issuing a refund.',
+        'Each service commits its own local transaction and triggers the next step through events or a central orchestrator.',
+        'If step 3 fails, for example when Shipping cannot fulfill an order, the Saga runs compensating actions in reverse to release inventory and issue a refund.',
       ],
       keyTakeaway:
-        'Sagas trade instant ACID rollback for eventual consistency — design explicit undo/refund steps for every multi-service workflow.',
+        'Sagas trade instant ACID rollback for eventual consistency. Design explicit undo and refund steps for every multi-service workflow.',
       howToImplement: [
         {
           id: 'ms-durable-saga-state',
-          label: 'Persist Saga State (Crash-Safe Rollbacks)',
+          label: 'Persist Saga state for crash-safe rollbacks',
           summary:
-            'Never rely solely on an in-memory `try/catch` to run refunds — persist every Saga step in a `saga_runs` table (or durable workflow like Temporal/Step Functions) so crashes still recover.',
+            'Do not rely on an in-memory `try/catch` to run refunds. Persist every Saga step in a `saga_runs` table or a durable workflow engine like Temporal or Step Functions so crashes still recover.',
           steps: [
             'Create a `saga_runs (id, state, charge_id, updated_at)` table before calling Step 1.',
-            'Update `state` after each remote call (`STARTED` → `CHARGED` → `COMPLETED` or `COMPENSATING` → `REFUNDED`).',
-            'Run a lightweight recovery job every minute that finds sagas stuck in `CHARGED` or `COMPENSATING` for >2 minutes and triggers the idempotent refund automatically.',
+            'Update `state` after each remote call, moving from `STARTED` to `CHARGED` to `COMPLETED`, or from `COMPENSATING` to `REFUNDED` on failure.',
+            'Run a recovery job every minute to find sagas stuck in `CHARGED` or `COMPENSATING` for more than 2 minutes and enqueue an idempotent refund.',
           ],
           code: {
             filename: 'checkout-orchestrator/src/recoverStuckSagas.ts',
@@ -169,39 +169,39 @@ for (const saga of stuck) {
     },
     {
       id: 'ms-cross-queries',
-      badge: 'Querying Across Services',
-      title: 'How to Join Data Across Separate Databases (BFF & Read Models)',
+      badge: 'Querying across services',
+      title: 'Combining data across separate databases with BFFs and read models',
       summary:
-        'Without cross-service SQL JOINs, beginners often wonder how to build screens that combine data from 3 services (like Order History + User Names + Video Titles).',
+        'Without cross-service SQL JOINs, screens that combine data from multiple services, such as Order History, User Names, and Video Titles, require dedicated read patterns.',
       bulletPoints: [
-        'BFF (Backend-for-Frontend): A thin aggregation service tailored to your web/mobile UI that fetches from multiple services in parallel using batched endpoints.',
-        'Local Read Model (CQRS): Subscribe to domain events and maintain a denormalized read table optimized for fast search/filtering.',
+        'A Backend-for-Frontend, or BFF, is an aggregation service tailored to a web or mobile UI that fetches from multiple services in parallel through batched endpoints.',
+        'A local read model, often called CQRS, subscribes to domain events and keeps a denormalized read table optimized for fast search and filtering.',
       ],
       keyTakeaway:
-        'Never replace a SQL JOIN with a `for` loop of individual HTTP calls (N+1 network calls) — use batch APIs, BFF composition, or event-synced read models.',
+        'Never replace a SQL JOIN with a `for` loop of individual HTTP calls. Use batch APIs, BFF composition, or event-synced read models instead.',
     },
     {
       id: 'ms-circuit-breaker',
-      badge: 'Resilience Patterns',
-      title: 'Circuit Breakers & Bulkheads (Stopping Cascading Failures)',
+      badge: 'Resilience patterns',
+      title: 'Circuit breakers and bulkheads to stop cascading failures',
       summary:
-        'When a downstream service hangs, timeouts alone still waste threads on every incoming request. Circuit Breakers and Bulkheads protect your healthy services from sinking with a sick neighbor.',
+        'When a downstream service hangs, timeouts alone still tie up threads on every incoming request. Circuit breakers and bulkheads stop one failing dependency from exhausting healthy services.',
       bulletPoints: [
-        'Circuit Breaker states: Closed (normal traffic) → Open (after repeated failures, fail fast immediately with a fallback without hitting the dead service) → Half-Open (send a few probe requests to test recovery).',
-        'Bulkhead Pattern: Like watertight ship compartments, give each downstream dependency its own capped connection/concurrency pool so a slow Recommendations service never exhausts Playback’s sockets.',
+        'A Circuit Breaker starts Closed for normal traffic, trips Open after repeated failures to return a fallback without calling the failed service, and enters Half-Open to send a few probe requests that test recovery.',
+        'A Bulkhead gives each downstream dependency its own capped connection or concurrency pool so a slow Recommendations service cannot exhaust sockets needed by Playback.',
       ],
       keyTakeaway:
-        'Failing fast with a cached fallback beats waiting 5 seconds for a guaranteed timeout — and gives struggling downstream services breathing room to recover.',
+        'Failing fast with a cached fallback beats waiting 5 seconds for a timeout and gives a degraded downstream service time to recover.',
       howToImplement: [
         {
           id: 'ms-cb-opossum',
-          label: 'Circuit Breaker in Node.js',
+          label: 'Circuit breaker in Node.js',
           summary:
-            'Wrap flaky downstream calls in a battle-tested library like `opossum` (or `cockatiel`) with a strict timeout and cached fallback.',
+            'Wrap unreliable downstream calls in a library like `opossum` or `cockatiel` with a short timeout and a cached fallback.',
           steps: [
-            'Set a per-call timeout (e.g., `250ms`), a failure threshold (e.g., 50% errors), and a cooldown `resetTimeout` (e.g., `15_000ms`).',
-            'Register a `.fallback()` that returns a safe cached response (`TRENDING_FALLBACK`) whenever the breaker is OPEN.',
-            'Emit a metric/log on `open` and `close` events so your team gets alerted when a dependency degrades.',
+            'Set a per-call timeout such as `250ms`, a failure threshold such as 50 percent errors, and a cooldown `resetTimeout` such as `15_000ms`.',
+            'Register a `.fallback()` handler that returns a cached response like `TRENDING_FALLBACK` whenever the breaker is open.',
+            'Emit a metric and log entry on `open` and `close` events so your team gets alerted when a dependency degrades.',
           ],
           code: {
             filename: 'home-bff/src/clients/recsBreaker.ts',
@@ -217,12 +217,12 @@ recsBreaker.on('open', () => logger.warn('recs-svc breaker OPEN — serving fall
         },
         {
           id: 'ms-bulkhead-pool',
-          label: 'Bulkhead (Capped Concurrency Pool)',
+          label: 'Bulkhead capped concurrency pool',
           summary:
-            'Give each downstream dependency its own connection/concurrency cap so one slow service cannot steal all sockets from healthy services.',
+            'Give each downstream dependency its own connection or concurrency cap so one slow service cannot exhaust all sockets for healthy services.',
           steps: [
-            'Create separate HTTP connection pools (e.g., `undici.Pool` with `connections: 20`) or concurrency limiters (`p-limit(20)`) per downstream service.',
-            'If `recs-svc` saturates its 20-request bulkhead, immediately reject/fallback the 21st call while `playback-svc` keeps its own dedicated 100-connection pool untouched.',
+            'Create a separate HTTP connection pool, such as `undici.Pool` with `connections: 20`, or a concurrency limiter like `p-limit(20)` for each downstream service.',
+            'When `recs-svc` fills its 20-request bulkhead, reject or fall back on the 21st call while `playback-svc` keeps its dedicated 100-connection pool available.',
           ],
           code: {
             filename: 'home-bff/src/clients/bulkheads.ts',
@@ -236,40 +236,40 @@ export const recsPool = new Pool('http://recs-svc', { connections: 20 }); // iso
     },
     {
       id: 'ms-api-versioning',
-      badge: 'Independent Deploys',
-      title: 'API Versioning & Backward-Compatible Contracts',
+      badge: 'Independent deploys',
+      title: 'API versioning and backward-compatible contracts',
       summary:
-        'True microservices must be deployable in any order without coordinating a company-wide release window. That only works when internal APIs evolve without breaking existing callers.',
+        'Microservices must deploy in any order without a coordinated release window. That works only when internal APIs evolve without breaking existing callers.',
       bulletPoints: [
-        'Make JSON changes additive-only: add new optional fields instead of renaming or deleting live fields.',
-        'Follow the Tolerant Reader pattern (ignore unknown fields you don’t need) and pair OpenAPI schemas with consumer-driven contract tests in CI.',
+        'Keep JSON schema changes additive by adding new optional fields instead of renaming or deleting live fields.',
+        'Use the Tolerant Reader pattern to ignore unknown fields, and pair OpenAPI schemas with consumer-driven contract tests in CI.',
       ],
       keyTakeaway:
-        'Treat every internal service API like a public API — breaking changes require a versioned rollout and a deprecation window, never a surprise deploy.',
+        'Treat every internal service API like a public API. Roll out breaking changes with a versioned endpoint and a deprecation window.',
     },
     {
       id: 'ms-protocols',
-      badge: 'Communication Protocols',
-      title: 'Choosing Protocols: REST vs. gRPC vs. GraphQL',
+      badge: 'Communication protocols',
+      title: 'Comparing REST, gRPC, and GraphQL',
       summary:
-        'Microservices don’t all have to speak plain REST/JSON — pick the protocol that matches who is calling whom and how strict the latency budget is.',
+        'Microservices do not all have to speak REST and JSON. Choose the protocol that fits the caller and the latency budget.',
       bulletPoints: [
-        'REST / JSON: Best default for public APIs, browser clients, and simple internal services (universal tooling & HTTP caching).',
-        'gRPC / Protobuf: Ideal for high-throughput internal service-to-service hops — binary serialization, strict generated types, streaming, and built-in deadline propagation.',
-        'GraphQL: Useful as a flexible BFF layer aggregating multiple microservices for web/mobile clients, but watch out for N+1 resolver storms, missing HTTP GET caching, and unbounded query depth.',
+        'REST over HTTP with JSON works well for public APIs, browser clients, and simple internal services because tooling and HTTP caching are universal.',
+        'gRPC with Protobuf fits high-throughput internal service-to-service hops because it provides binary serialization, generated types, streaming, and built-in deadline propagation.',
+        'GraphQL works well as a BFF layer that aggregates multiple microservices for web and mobile clients, though teams must guard against N+1 resolver storms, missing HTTP GET caching, and deep nested queries.',
       ],
       keyTakeaway:
-        'Use REST or a GraphQL BFF at the public edge, and reach for gRPC internally when strict typed contracts and low-latency binary calls matter.',
+        'Use REST or a GraphQL BFF at the public edge, and use gRPC internally when typed contracts and low-latency binary calls matter.',
       howToImplement: [
         {
           id: 'ms-gql-dataloader',
-          label: 'Fix GraphQL N+1 (DataLoader)',
+          label: 'Fix GraphQL N+1 with DataLoader',
           summary:
-            'Create a fresh `DataLoader` per incoming GraphQL request to automatically batch dozens of individual field resolver lookups into one single batch call.',
+            'Create a fresh `DataLoader` per incoming GraphQL request to batch field resolver lookups into one batch call.',
           steps: [
-            'Instantiate `new DataLoader(batchFn)` inside the GraphQL `context` factory (per request — never share one DataLoader globally or you will leak data across users!).',
-            'Inside resolvers (e.g., `Invoice.user`), call `ctx.userLoader.load(invoice.userId)`.',
-            'DataLoader waits one event-loop tick, deduplicates IDs, and sends a single `POST /users/batch` request.',
+            'Instantiate `new DataLoader(batchFn)` inside the GraphQL `context` factory for each request. Never share one DataLoader globally because cached entries will leak across users.',
+            'Inside field resolvers such as `Invoice.user`, call `ctx.userLoader.load(invoice.userId)`.',
+            'DataLoader waits one event-loop tick, deduplicates IDs, and sends one `POST /users/batch` request.',
           ],
           code: {
             filename: 'graphql-bff/src/context.ts',
@@ -286,17 +286,17 @@ export function createContext() {
 }`,
           },
           watchOut:
-            'Always return results in the EXACT same order and length as the input `ids` array, or DataLoader will attach User A’s data to User B’s invoice!',
+            'Return results in the exact order and length of the input `ids` array, or DataLoader will attach User A\'s data to User B\'s invoice.',
         },
         {
           id: 'ms-gql-depth-caching',
-          label: 'Fix GraphQL Depth DoS & GET Caching',
+          label: 'Fix GraphQL depth DoS and GET caching',
           summary:
-            'Prevent malicious nested queries with depth/complexity caps, and unlock CDN caching with Persisted Queries over HTTP GET.',
+            'Block deeply nested queries with depth and complexity caps, and enable CDN caching with Persisted Queries over HTTP GET.',
           steps: [
-            'Add a query depth limit (e.g., `graphql-depth-limit` with max depth `5`) and cost/complexity budget so attackers cannot send `{ user { friends { friends { ... } } } }`.',
-            'Enable **Persisted Queries** (clients send a short SHA-256 query hash via HTTP `GET /graphql?extensions=...` instead of a giant `POST` body) so CDNs can cache public read responses.',
-            'In production, optionally enforce a strict persisted-query allowlist so clients can only run pre-approved queries.',
+            'Add a query depth limit, such as `graphql-depth-limit` with max depth `5`, and a complexity budget so callers cannot send `{ user { friends { friends { ... } } } }`.',
+            'Enable **Persisted Queries** so clients send a SHA-256 query hash via HTTP `GET /graphql?extensions=...` instead of a large `POST` body. CDNs can then cache public read responses.',
+            'In production, enforce a persisted-query allowlist so clients can run only pre-approved queries.',
           ],
           code: {
             filename: 'graphql-bff/src/server.ts',
@@ -314,40 +314,40 @@ const server = new ApolloServer({
     },
     {
       id: 'ms-service-discovery-mesh',
-      badge: 'Infrastructure Reality',
-      title: 'Load Balancers, Service Discovery & Service Meshes',
+      badge: 'Infrastructure reality',
+      title: 'Load balancers, service discovery, and service meshes',
       summary:
-        'In a dynamic container cluster where IP addresses change every deploy, services need reliable routing, health checks, and encrypted service-to-service networking.',
+        'In a dynamic container cluster where IP addresses change on every deploy, services need reliable routing, health checks, and encrypted service-to-service traffic.',
       bulletPoints: [
-        'L4 vs. L7 Load Balancing: L4 routes raw TCP packets fast; L7 inspects HTTP paths, headers, and JWTs to route `/billing/*` vs `/playback/*`.',
-        'Service Discovery: Platforms like Kubernetes DNS let callers target stable names (`http://billing-svc`) that resolve only to pods passing Readiness health checks.',
-        'Service Mesh (Envoy / Istio): Injects sidecar proxies for automatic mTLS, tracing, and retries — powerful at 40+ services, but unnecessary operational tax for small clusters.',
+        'L4 load balancers route raw TCP packets with low overhead, while L7 load balancers inspect HTTP paths, headers, and JWTs to route `/billing/*` separately from `/playback/*`.',
+        'Service discovery platforms like Kubernetes DNS let callers target stable hostnames such as `http://billing-svc` that resolve only to pods passing readiness health checks.',
+        'A service mesh such as Envoy or Istio injects sidecar proxies for automatic mTLS, tracing, and retries. It pays off at 40 or more services, but adds unnecessary operational overhead for small clusters.',
       ],
       keyTakeaway:
-        'Start with standard platform DNS service discovery and an L7 API Gateway — adopt a Service Mesh only when managing dozens of polyglot services justifies the complexity.',
+        'Start with platform DNS service discovery and an L7 API Gateway. Adopt a service mesh only when managing dozens of polyglot services justifies the operational overhead.',
     },
     {
       id: 'ms-availability-boundaries',
-      badge: 'Availability & Boundaries',
-      title: 'Compounding Availability Math & Avoiding Nano-Services',
+      badge: 'Availability and boundaries',
+      title: 'Compounding availability math and avoiding nano-services',
       summary:
-        'Splitting services too finely (one service per database table) creates long synchronous call chains that actually make uptime WORSE than a monolith.',
+        'Splitting services too finely, such as one service per database table, creates long synchronous call chains that reduce uptime below a monolith.',
       bulletPoints: [
-        'Compounding Math: If an endpoint synchronously calls 5 microservices that are each 99.9% available, combined availability drops to 99.9%^5 ≈ 99.5% (~3.6 hours downtime/month instead of 43 minutes)!',
-        'Conway’s Law & Bounded Contexts: Align services with autonomous teams and complete business capabilities (Checkout, Playback), never tiny entity-CRUD wrappers (`users-svc` + `addresses-svc`).',
+        'If an endpoint synchronously calls 5 microservices that are each 99.9 percent available, combined availability drops to 99.9 percent to the fifth power, or about 99.5 percent. That equals about 3.6 hours of downtime per month instead of 43 minutes.',
+        'Align services with autonomous teams and complete business capabilities like Checkout or Playback rather than small entity CRUD wrappers such as `users-svc` and `addresses-svc`.',
       ],
       keyTakeaway:
-        'Keep synchronous call chains shallow (1–2 hops), fall back gracefully on non-critical calls, and size services around real team boundaries.',
+        'Keep synchronous call chains to 1 or 2 hops, fall back on non-critical calls, and size services around team boundaries.',
     },
   ],
   codeComparisons: [
     {
       id: 'ms-shared-db',
-      title: 'Shared Database Anti-Pattern vs. Database-per-Service',
-      subtitle: 'Microservices sharing one database lose their core superpower: independent deploys.',
+      title: 'Shared database coupling versus database-per-service',
+      subtitle: 'Microservices that share one database lose independent deployments.',
       context:
-        'StreamFlix’s Playback Service needs to verify whether a viewer’s subscription tier allows 4K UHD streaming.',
-      problemTitle: 'Pitfall: Playback querying Billing’s database directly',
+        'StreamFlix\'s Playback Service checks whether a viewer\'s subscription tier allows 4K UHD streaming.',
+      problemTitle: 'Playback querying Billing\'s database directly',
       problemFile: 'playback-service/src/checkAccess.ts',
       problemCode: `import { sharedPostgres } from '@streamflix/shared-db';
 
@@ -363,7 +363,7 @@ export async function canStream4K(userId: string): Promise<boolean> {
 
   return row?.status === 'active' && Boolean(row?.allows_4k);
 }`,
-      refactoredTitle: 'Refactored: Local read-cache synced via Billing API / events',
+      refactoredTitle: 'Local read cache synced through Billing API or events',
       refactoredFile: 'playback-service/src/checkAccess.ts',
       refactoredCode: `import { entitlementCache } from './db/entitlementCache';
 import { billingClient } from './clients/billingClient';
@@ -384,35 +384,35 @@ export async function canStream4K(userId: string): Promise<boolean> {
       annotations: [
         {
           id: 'ms-1-shared-db',
-          label: '1. Shared Database Coupling',
+          label: '1. Shared database coupling',
           problemLines: [1, 11],
           refactoredLines: [1, 7],
           severity: 'high',
           problemExplanation:
-            'Playback and Billing share one database connection and schema. If Billing migrates `plans` or gets slammed by renewal jobs, Playback crashes at Friday peak — a classic "distributed monolith".',
+            'Playback and Billing share one database connection and schema. If Billing migrates `plans` or runs heavy renewal jobs, Playback degrades at Friday peak and behaves like a distributed monolith.',
           refactoredExplanation:
-            'Playback owns its own lightweight entitlement cache (updated via Billing events or short TTL). Billing can change its internal database completely without affecting Playback.',
+            'Playback owns its own local entitlement cache updated through Billing events or a short TTL. Billing can change its internal database schema without affecting Playback.',
         },
         {
           id: 'ms-1-api-contract',
-          label: '2. Versioned API Boundary',
+          label: '2. Versioned API boundary',
           problemLines: [13, 13],
           refactoredLines: [9, 15],
           severity: 'medium',
           problemExplanation:
-            'Playback manually inspects raw billing columns (`status === active` AND `allows_4k`), leaking Billing business logic across services.',
+            'Playback inspects raw billing columns with `status === active` and `allows_4k`, which leaks Billing business logic into another service.',
           refactoredExplanation:
-            'On a cache miss, Playback calls Billing’s stable HTTP contract (`getEntitlement`) with a strict timeout and caches the decision locally.',
+            'On a cache miss, Playback calls Billing\'s versioned `getEntitlement` HTTP endpoint with a 400ms timeout and caches the result locally.',
         },
       ],
     },
     {
       id: 'ms-cascading-failure',
-      title: 'Cascading Sync Failures vs. Timeouts & Graceful Fallbacks',
-      subtitle: 'In distributed systems, every network call WILL eventually hang or fail.',
+      title: 'Cascading synchronous failures versus timeouts and fallbacks',
+      subtitle: 'In distributed systems, every network call will eventually hang or fail.',
       context:
-        'Building the StreamFlix home screen aggregates Continue Watching (Playback) and Personalized Picks (Recommendations).',
-      problemTitle: 'Pitfall: Unbounded awaits where one slow service breaks the whole page',
+        'The StreamFlix home screen aggregates Continue Watching from Playback and Personalized Picks from Recommendations.',
+      problemTitle: 'Unbounded awaits where one slow service breaks the page',
       problemFile: 'home-bff/src/getHomeFeed.ts',
       problemCode: `export async function getHomeFeed(userId: string) {
   // Sequential awaits with NO timeouts!
@@ -427,7 +427,7 @@ export async function canStream4K(userId: string): Promise<boolean> {
 
   return { continueWatching, recommended };
 }`,
-      refactoredTitle: 'Refactored: Parallel calls with AbortSignal timeouts & fallback',
+      refactoredTitle: 'Parallel calls with AbortSignal timeouts and a fallback',
       refactoredFile: 'home-bff/src/getHomeFeed.ts',
       refactoredCode: `import { fetchJsonWithTimeout } from './http';
 import { TRENDING_FALLBACK } from './fallbacks';
@@ -451,25 +451,25 @@ export async function getHomeFeed(userId: string) {
       annotations: [
         {
           id: 'ms-2-timeouts',
-          label: '1. Missing Timeouts & Sequential Waits',
+          label: '1. Missing timeouts and sequential waits',
           problemLines: [2, 10],
           refactoredLines: [5, 9],
           severity: 'high',
           problemExplanation:
-            'Default `fetch()` calls can hang for minutes when a downstream service is overloaded. Waiting sequentially also doubles latency and ties up server sockets until the gateway collapses.',
+            'Default `fetch()` calls can hang for minutes when a downstream service is overloaded. Waiting sequentially also adds both latencies together and ties up server sockets until the gateway runs out of capacity.',
           refactoredExplanation:
-            '`Promise.allSettled` runs both requests in parallel with strict millisecond timeouts (300ms / 250ms), keeping p95 latency fast and predictable.',
+            '`Promise.allSettled` runs both requests in parallel with 300ms and 250ms timeouts. Response p95 latency stays bounded and predictable.',
         },
         {
           id: 'ms-2-fallback',
-          label: '2. No Fault Isolation / Fallback',
+          label: '2. Missing fault isolation and fallback',
           problemLines: [7, 12],
           refactoredLines: [14, 18],
           severity: 'high',
           problemExplanation:
-            'Recommendations is a nice-to-have feature, yet an unhandled error there throws a 500 for the entire Home page — blocking users from hitting Play.',
+            'Recommendations is an optional row, yet an unhandled error there returns HTTP 500 for the entire Home page and prevents users from starting playback.',
           refactoredExplanation:
-            'If Recommendations fails or times out, the feed gracefully substitutes `TRENDING_FALLBACK` and flags `degraded: true` for monitoring.',
+            'If Recommendations fails or times out, the feed substitutes `TRENDING_FALLBACK` and sets `degraded: true` for monitoring.',
         },
       ],
       howToImplement: [
@@ -477,11 +477,11 @@ export async function getHomeFeed(userId: string) {
           id: 'ms-fetch-timeout-helper',
           label: 'Build fetchJsonWithTimeout()',
           summary:
-            'Use Node.js’s built-in `AbortSignal.timeout(ms)` so hung sockets abort cleanly without manual `setTimeout` leaks.',
+            'Use Node.js\'s built-in `AbortSignal.timeout(ms)` so hung sockets abort without manual `setTimeout` timers.',
           steps: [
             'Pass `signal: AbortSignal.timeout(timeoutMs)` directly into `fetch()`.',
-            'Always check `resp.ok` — `fetch()` does not reject on HTTP 500/503 responses by default!',
-            'Forward `x-request-id` so the downstream service logs link back to this BFF request.',
+            'Check `resp.ok` on every call because `fetch()` does not reject on HTTP 500 or 503 responses by default.',
+            'Forward `x-request-id` so downstream service logs correlate back to this BFF request.',
           ],
           code: {
             filename: 'home-bff/src/http.ts',
@@ -498,11 +498,11 @@ export async function getHomeFeed(userId: string) {
     },
     {
       id: 'ms-n-plus-one-bff',
-      title: 'N+1 Network Calls vs. Batched BFF Composition',
-      subtitle: 'Replacing a SQL JOIN with a loop of HTTP calls destroys latency and floods downstream services.',
+      title: 'N+1 network calls versus batched BFF composition',
+      subtitle: 'Replacing a SQL JOIN with a loop of HTTP calls increases latency and overloads downstream services.',
       context:
-        'StreamFlix’s Support BFF (Backend-for-Frontend) lists the 50 most recent billing invoices along with each subscriber’s display name from the Users service.',
-      problemTitle: 'Pitfall: Fetching user details one-by-one inside a loop (50 HTTP hops!)',
+        'StreamFlix\'s Support BFF lists the 50 most recent billing invoices along with each subscriber\'s display name from the Users service.',
+      problemTitle: 'Fetching user details one by one in a 50-request loop',
       problemFile: 'support-bff/src/getRecentInvoices.ts',
       problemCode: `export async function getRecentInvoicesWithUsers() {
   const invoices = await fetch('http://billing-svc/invoices?limit=50').then((r) => r.json());
@@ -516,7 +516,7 @@ export async function getHomeFeed(userId: string) {
 
   return enriched;
 }`,
-      refactoredTitle: 'Refactored: Single batched lookup inside the BFF with timeouts',
+      refactoredTitle: 'Single batched lookup inside the BFF with timeouts',
       refactoredFile: 'support-bff/src/getRecentInvoices.ts',
       refactoredCode: `export async function getRecentInvoicesWithUsers() {
   const invoices = await fetchJsonWithTimeout('http://billing-svc/invoices?limit=50', 300);
@@ -533,35 +533,35 @@ export async function getHomeFeed(userId: string) {
       annotations: [
         {
           id: 'ms-3-n-plus-one',
-          label: '1. N+1 Network Storm',
+          label: '1. N+1 network call storm',
           problemLines: [4, 9],
           refactoredLines: [5, 9],
           severity: 'high',
           problemExplanation:
-            'At 20ms per internal HTTP hop, 50 sequential calls add 1,000ms+ of latency and multiply traffic on `users-svc` by 50x for a single page load.',
+            'At 20ms per internal HTTP hop, 50 sequential calls add more than 1,000ms of latency and multiply traffic on `users-svc` by 50 for one page load.',
           refactoredExplanation:
-            'Sending one deduplicated `POST /users/batch` request resolves all 50 user names in a single 20ms round-trip and joins them in memory using a `Map`.',
+            'One deduplicated `POST /users/batch` request resolves all 50 user names in one 20ms round-trip and joins them in memory with a `Map`.',
         },
         {
           id: 'ms-3-dedupe',
-          label: '2. Deduplicate & Bound Latency',
+          label: '2. Deduplicate IDs and bound latency',
           problemLines: [1, 2],
           refactoredLines: [2, 3],
           severity: 'medium',
           problemExplanation:
-            'If one customer appears on 10 of those 50 invoices, the naive loop fetches the exact same user profile 10 times with no timeout protection.',
+            'If one customer appears on 10 of those 50 invoices, the loop fetches the same user profile 10 times with no timeout.',
           refactoredExplanation:
-            'Deduplicating IDs with `Set` shrinks payload size, and applying a 300ms timeout protects the BFF from hanging.',
+            'Deduplicating IDs with `Set` shrinks the request payload, and a 300ms timeout keeps the BFF from hanging.',
         },
       ],
     },
     {
       id: 'ms-http-idempotency-saga',
-      title: 'Unsafe Retries & Stranded Charges vs. Idempotency Keys & Saga Undo',
-      subtitle: 'Mutating multi-service HTTP flows need client Idempotency-Keys AND compensating undo steps.',
+      title: 'Unsafe retries and stranded charges versus idempotency keys and Saga undo',
+      subtitle: 'Mutating multi-service HTTP flows require client Idempotency-Keys and compensating undo steps.',
       context:
-        'A StreamFlix viewer purchases a live Pay-Per-View bundle on flaky train Wi-Fi: the checkout orchestrator charges Billing, then unlocks the stream in Playback.',
-      problemTitle: 'Pitfall: No Idempotency-Key and no compensating refund if Step 2 fails',
+        'A StreamFlix viewer purchases a live Pay-Per-View bundle on unstable train Wi-Fi. The checkout orchestrator charges Billing and then unlocks the stream in Playback.',
+      problemTitle: 'Missing Idempotency-Key and no compensating refund on failure',
       problemFile: 'checkout-orchestrator/src/purchaseBundle.ts',
       problemCode: `export async function purchaseBundle(userId: string, bundleId: string) {
   // No Idempotency-Key: flaky Wi-Fi retry charges the card twice!
@@ -577,7 +577,7 @@ export async function getHomeFeed(userId: string) {
   });
   return { chargeId: payment.id };
 }`,
-      refactoredTitle: 'Refactored: Idempotency-Key + Durable Saga step & undo',
+      refactoredTitle: 'Idempotency-Key with durable Saga step and refund',
       refactoredFile: 'checkout-orchestrator/src/purchaseBundle.ts',
       refactoredCode: `export async function purchaseBundle(userId: string, bundleId: string, idemKey: string) {
   // 1. Forward client Idempotency-Key so retries never double-charge
@@ -607,37 +607,37 @@ export async function getHomeFeed(userId: string) {
       annotations: [
         {
           id: 'ms-4-idempotency',
-          label: '1. Duplicate HTTP Charge on Retry',
+          label: '1. Duplicate HTTP charge on retry',
           problemLines: [2, 6],
           refactoredLines: [2, 8],
           severity: 'high',
           problemExplanation:
-            'If the mobile app times out and retries `POST /purchase`, Billing sees a fresh `POST /charges` request and bills the viewer twice.',
+            'If the mobile app times out and retries `POST /purchase`, Billing receives a second `POST /charges` request and bills the viewer twice.',
           refactoredExplanation:
-            'Passing a client-generated `Idempotency-Key` header lets Billing cache and replay the original charge result on retries, paired with jittered backoff to avoid retry storms.',
+            'A client-generated `Idempotency-Key` header lets Billing cache and replay the original charge result on retries. Jittered backoff spreads retries out so they do not form a retry storm.',
         },
         {
           id: 'ms-4-saga-undo',
-          label: '2. Missing Durable Saga Compensation',
+          label: '2. Missing durable Saga compensation',
           problemLines: [8, 13],
           refactoredLines: [9, 24],
           severity: 'high',
           problemExplanation:
-            'Because Billing and Playback own separate databases, there is no shared SQL rollback. If `playback-svc` returns 503 — or this orchestrator crashes mid-flight — the viewer paid for a match they cannot watch!',
+            'Billing and Playback own separate databases, so there is no shared SQL rollback. If `playback-svc` returns 503 or this orchestrator crashes mid-flight, the viewer pays for a match they cannot watch.',
           refactoredExplanation:
-            'Persisting the `CHARGED` step in `sagaStore` and enqueueing a durable, idempotent refund guarantees Step 1 is cleanly compensated even if this process crashes before `catch` runs.',
+            'Persisting the `CHARGED` step in `sagaStore` and enqueueing a durable, idempotent refund ensures Step 1 is reversed even if this process crashes before `catch` runs.',
         },
       ],
       howToImplement: [
         {
           id: 'ms-post-with-retry',
-          label: 'Build postWithRetry() Safely',
+          label: 'Build postWithRetry() safely',
           summary:
-            'Retry ONLY transient failures (network errors, 429, 502/503/504) with exponential backoff + full jitter — never retry 4xx validation or card-declined errors.',
+            'Retry only transient failures such as network errors, 429, 502, 503, and 504 with exponential backoff and full jitter. Never retry 4xx validation or card-declined errors.',
           steps: [
             'Require an `Idempotency-Key` before retrying any `POST` mutation.',
-            'Stop immediately on `400`, `401`, `403`, `404`, or `422` (retrying permanent client errors wastes capacity and adds latency).',
-            'Compute `delay = Math.random() * Math.min(maxMs, baseMs * 2 ** attempt)` so failing callers spread out instead of hammering together.',
+            'Stop on `400`, `401`, `403`, `404`, or `422` responses because retrying permanent client errors wastes capacity and adds latency.',
+            'Compute `delay = Math.random() * Math.min(maxMs, baseMs * 2 ** attempt)` so failing callers spread out instead of retrying at the same millisecond.',
           ],
           code: {
             filename: 'checkout-orchestrator/src/httpRetry.ts',
@@ -660,75 +660,75 @@ export async function getHomeFeed(userId: string) {
   ],
   bestPractices: [
     {
-      title: 'Database per Service (No Shared Schemas)',
+      title: 'Give each service its own database',
       detail:
-        'Each service owns its data store. Share data across boundaries via APIs or asynchronous events, never via cross-service SQL queries.',
+        'Each service owns its data store. Share data across boundaries through APIs or asynchronous events, never through cross-service SQL queries.',
     },
     {
-      title: 'Set Timeouts, Retries with Backoff, and Fallbacks Everywhere',
+      title: 'Set timeouts, backoff retries, and fallbacks on every call',
       detail:
-        'Treat every internal HTTP/gRPC call as untrusted network traffic that can hang, drop packets, or return 503.',
+        'Treat every internal HTTP or gRPC call as an unreliable network hop that can hang, drop packets, or return 503.',
     },
     {
-      title: 'Use Batch APIs, BFFs, or Read Models for Cross-Service Views',
+      title: 'Use batch APIs, BFFs, or read models for cross-service views',
       detail:
-        'Aggregate data across services with batched lookups or event-synced read projections instead of chatty per-item loops.',
+        'Aggregate data across services with batched lookups or event-synced read projections instead of per-item request loops.',
     },
     {
-      title: 'Add Distributed Tracing (Correlation IDs) from Day One',
+      title: 'Add distributed tracing with correlation IDs from day one',
       detail:
-        'Pass a `x-request-id` / OpenTelemetry trace ID through every hop so you can debug a request spanning 5 services.',
+        'Pass an `x-request-id` or OpenTelemetry trace ID through every hop so you can trace one request across 5 services.',
     },
     {
-      title: 'Treat Internal APIs Like Public Contracts',
+      title: 'Treat internal APIs like public contracts',
       detail:
-        'Validate payloads at service boundaries, keep JSON schema evolution additive-only, and run automated contract tests so teams can deploy safely in any order.',
+        'Validate payloads at service boundaries, keep JSON schema changes additive, and run contract tests so teams can deploy in any order.',
     },
     {
-      title: 'Enforce Client Idempotency Keys on Mutating HTTP Endpoints',
+      title: 'Enforce client idempotency keys on mutating HTTP endpoints',
       detail:
-        'Accept an `Idempotency-Key` header on `POST` writes (charges, orders, bookings) and design Saga compensating actions to be idempotent too so retries never double-bill or double-refund.',
+        'Accept an `Idempotency-Key` header on `POST` writes such as charges, orders, and bookings. Make Saga compensating actions idempotent as well so retries never double-bill or double-refund.',
     },
   ],
   pitfalls: [
     {
-      title: 'The Distributed Monolith',
+      title: 'The distributed monolith',
       symptom: 'Shipping one small feature requires coordinating deploys across 4 services in a specific order.',
-      fix: 'Use backward-compatible API versioning, eliminate shared databases, and merge overly chatty services back together.',
+      fix: 'Use backward-compatible API versioning, remove shared databases, and merge tightly coupled services back together.',
     },
     {
-      title: 'Entity-Driven Nano-Services',
-      symptom: 'Splitting by database table (`users-svc`, `addresses-svc`, `phones-svc`) creates 6-hop synchronous call chains and terrible compounding availability.',
-      fix: 'Group tightly related data around business capabilities (Bounded Contexts) and Conway’s Law team ownership.',
+      title: 'Entity-driven nano-services',
+      symptom: 'Splitting by database table, such as `users-svc`, `addresses-svc`, and `phones-svc`, creates 6-hop synchronous call chains and lowers combined availability.',
+      fix: 'Group related data around business capabilities, known as Bounded Contexts, and team ownership.',
     },
     {
-      title: 'N+1 Network Calls',
-      symptom: 'A dashboard endpoint takes 3 seconds because it fetches 40 records and loops over another service’s `GET /:id` endpoint.',
-      fix: 'Expose batch endpoints (`POST /batch`), use a BFF aggregator, or maintain a local event-synced read model.',
+      title: 'N+1 network calls',
+      symptom: 'A dashboard endpoint takes 3 seconds because it fetches 40 records and loops over another service\'s `GET /:id` endpoint.',
+      fix: 'Expose batch endpoints like `POST /batch`, use a BFF aggregator, or maintain a local event-synced read model.',
     },
     {
-      title: 'Shared "Common" Business-Logic NPM Packages',
-      symptom: 'Publishing an internal `@company/core-logic` package used by 10 services forces all 10 services to bump versions, rebuild, and redeploy together on every rule tweak.',
-      fix: 'Limit shared libraries to tiny, stable infrastructure helpers (logging, auth parsing) and duplicate small domain helpers rather than coupling deploys.',
+      title: 'Shared business-logic NPM packages',
+      symptom: 'Publishing an internal `@company/core-logic` package used by 10 services forces all 10 services to bump versions, rebuild, and redeploy together on every rule change.',
+      fix: 'Limit shared libraries to small, stable infrastructure helpers like logging and auth parsing, and duplicate small domain helpers instead of coupling deploys.',
     },
     {
-      title: 'Microservice Envy at a 3-Person Startup',
-      symptom: 'More time spent debugging Docker, CORS, Kubernetes, and broken local dev environments than building product features.',
-      fix: 'Start with a Modular Monolith and extract individual services only when team size or scaling profiles demand it.',
+      title: 'Microservices at a 3-person startup',
+      symptom: 'A small team spends more time debugging Docker, CORS, Kubernetes, and broken local environments than building product features.',
+      fix: 'Start with a Modular Monolith and extract individual services only when team size or scaling profiles require it.',
     },
     {
-      title: 'Retry Storms',
-      symptom: 'A struggling service gets 10x more traffic because upstream services immediately retry failed calls in tight loops.',
+      title: 'Retry storms',
+      symptom: 'A degraded service receives 10 times more traffic because upstream services retry failed calls in tight loops.',
       fix: 'Use exponential backoff with jitter and wrap failing dependencies in a Circuit Breaker.',
       howToImplement: {
         id: 'ms-retry-jitter-formula',
-        label: 'Exponential Backoff + Full Jitter',
+        label: 'Exponential backoff with full jitter',
         summary:
-          'Randomize retry delays so 500 failed requests do not synchronize and slam the recovering service on the exact same millisecond.',
+          'Randomize retry delays so 500 failed requests do not synchronize and hit a recovering service on the same millisecond.',
         steps: [
-          'Cap retries at 2–3 attempts (never retry indefinitely on synchronous HTTP requests).',
+          'Cap retries at 2 or 3 attempts on synchronous HTTP requests.',
           'Compute `Math.random() * Math.min(maxDelayMs, baseMs * 2 ** attempt)` for full jitter.',
-          'Only retry `502`/`503`/`504`, `429`, and network timeouts — never retry `400`/`401`/`403`/`404`.',
+          'Retry only `502`, `503`, `504`, `429`, and network timeouts. Never retry `400`, `401`, `403`, or `404`.',
         ],
         code: {
           filename: 'shared/backoff.ts',
@@ -740,18 +740,18 @@ export async function getHomeFeed(userId: string) {
       },
     },
     {
-      title: 'Missing Deadline Propagation',
-      symptom: 'Service A times out after 500ms and returns an error to the user, yet Service B and Service C keep running an expensive 10-second query nobody will ever read.',
-      fix: 'Pass the remaining deadline budget (`x-deadline-ms` or gRPC deadline) down every hop and cancel work immediately once the budget expires.',
+      title: 'Missing deadline propagation',
+      symptom: 'Service A times out after 500ms and returns an error to the user, while Service B and Service C keep running a 10-second query that nobody will read.',
+      fix: 'Pass the remaining deadline budget via `x-deadline-ms` or a gRPC deadline down every hop and cancel work once the budget expires.',
       howToImplement: {
         id: 'ms-deadline-prop',
-        label: 'Propagate Remaining Timeout Budget',
+        label: 'Propagate the remaining timeout budget',
         summary:
-          'Pass remaining milliseconds (not wall-clock timestamps, which can suffer clock skew) down each hop and cancel downstream HTTP + SQL work once expired.',
+          'Pass remaining milliseconds rather than wall-clock timestamps, which can suffer from clock skew, down each hop and cancel downstream HTTP and SQL work once the budget expires.',
         steps: [
-          'At the edge/BFF, start with a total budget (e.g., `500ms`) and track `startedAt = performance.now()`.',
-          'Before calling Service C, compute `remaining = budgetMs - (performance.now() - startedAt)`; if `remaining <= 20`, abort immediately without making the call.',
-          'Forward `x-timeout-ms: remaining` to `AbortSignal.timeout(remaining)` and set Postgres `SET LOCAL statement_timeout` so DB work stops too.',
+          'At the edge or BFF, start with a total budget such as `500ms` and record `startedAt = performance.now()`.',
+          'Before calling Service C, compute `remaining = budgetMs - (performance.now() - startedAt)`. If `remaining <= 20`, abort without making the call.',
+          'Forward `x-timeout-ms: remaining` to `AbortSignal.timeout(remaining)` and set PostgreSQL `SET LOCAL statement_timeout` so DB work stops as well.',
         ],
         code: {
           filename: 'service-b/src/callDownstream.ts',
@@ -772,10 +772,10 @@ export async function getHomeFeed(userId: string) {
     {
       id: 'ms-check-1',
       prompt:
-        'A fast-growing media company has 60 engineers split into Video Encoding (heavy GPU workloads), Search, and User Billing teams who want to deploy independently.',
+        'A growing media company has 60 engineers split into Video Encoding with GPU workloads, Search, and User Billing teams who want to deploy independently.',
       isGoodFit: true,
       explanation:
-        'Strong fit! Independent teams + wildly different hardware/scaling profiles (GPU encoding vs. standard APIs) are textbook reasons to adopt Microservices.',
+        'Independent teams and distinct hardware profiles, such as GPU video encoding alongside standard web APIs, are clear reasons to adopt Microservices.',
     },
     {
       id: 'ms-check-2',
@@ -784,19 +784,19 @@ export async function getHomeFeed(userId: string) {
       isGoodFit: false,
       betterAlternative: 'modular-monolith',
       explanation:
-        'Avoid Microservices here! Managing multiple repos, network failures, and distributed deployments will stall a 2-person team. A Modular Monolith (or Serverless for spiky endpoints) is far faster.',
+        'Managing multiple repositories, network failures, and distributed deployments will stall a 2-person team. A Modular Monolith, or Serverless for spiky endpoints, lets them ship faster.',
     },
   ],
   practiceProjects: [
     {
       id: 'proj-ms-bookstore',
       architectureId: 'microservices',
-      title: 'Mini Bookstore Backend (2 Services + Gateway)',
+      title: 'Mini bookstore backend with two services and a gateway',
       difficulty: 'starter',
-      estimatedTime: '3–5 hours',
+      estimatedTime: '3 to 5 hours',
       summary:
-        'Build two tiny independent TypeScript services (`catalog-service` and `orders-service`), each with its own SQLite database, behind a lightweight Node API Gateway.',
-      suggestedStack: ['Node.js + TypeScript', 'Fastify / Express', '2 separate SQLite DBs', 'Docker Compose (optional)'],
+        'Build two independent TypeScript services, `catalog-service` and `orders-service`, each with its own SQLite database, behind a Node API Gateway.',
+      suggestedStack: ['Node.js and TypeScript', 'Fastify or Express', 'Two separate SQLite DBs', 'Docker Compose'],
       folderStructure: `mini-bookstore/
 ├── gateway/             (port 3000: routes + timeouts)
 ├── catalog-service/     (port 3001 + catalog.db)
@@ -806,37 +806,37 @@ export async function getHomeFeed(userId: string) {
         {
           id: 'ms-p1-m1',
           title: 'Build Catalog Service with its own database',
-          detail: 'Expose `GET /books` and `GET /books/:id` backed exclusively by `catalog.db`.',
+          detail: 'Expose `GET /books` and `GET /books/:id` backed only by `catalog.db`.',
         },
         {
           id: 'ms-p1-m2',
           title: 'Build Orders Service calling Catalog over HTTP',
-          detail: 'When creating an order, verify book price via `catalog-service` using an `AbortSignal.timeout(500)` call.',
+          detail: 'When creating an order, verify the book price through `catalog-service` with an `AbortSignal.timeout(500)` call.',
         },
         {
           id: 'ms-p1-m3',
-          title: 'Test fault isolation by killing Catalog Service',
-          detail: 'Confirm existing orders can still be listed from `orders-service` while new orders return a clean 503 fallback.',
+          title: 'Test fault isolation by stopping Catalog Service',
+          detail: 'Confirm `orders-service` still lists existing orders while new orders return an HTTP 503 fallback.',
         },
         {
           id: 'ms-p1-m4',
-          title: 'Break it on purpose: Retry a POST /orders with an Idempotency-Key',
-          detail: 'Send the same `POST /orders` request twice with the same `Idempotency-Key` header and verify only one order is created while both requests share an `x-request-id` trace log.',
+          title: 'Retry POST /orders with an Idempotency-Key',
+          detail: 'Send the same `POST /orders` request twice with the same `Idempotency-Key` header. Verify that only one order is created and both requests share an `x-request-id` trace log.',
         },
       ],
       architectureRules: [
-        '`orders-service` must NEVER open `catalog.db` — communicate strictly over HTTP.',
+        'Keep `orders-service` from opening `catalog.db` and communicate only over HTTP.',
         'Propagate an `x-request-id` header from the Gateway to both services and log it on every request.',
       ],
       starterHints: [
         {
           id: 'ms-p1-hint-idem',
-          label: 'Server-Side Idempotency Table (SQLite)',
+          label: 'Server-side idempotency table in SQLite',
           summary:
-            'Store `idempotency_key TEXT UNIQUE` on your `orders` table (or a dedicated table) so duplicate `POST /orders` calls return the original order cleanly.',
+            'Store `idempotency_key TEXT UNIQUE` on the `orders` table or a dedicated table so duplicate `POST /orders` calls return the original order.',
           steps: [
             'Read `const key = req.headers["idempotency-key"]` and reject missing keys on `POST /orders` with `400`.',
-            'Use `INSERT INTO orders (id, idempotency_key, ...) VALUES (...) ON CONFLICT(idempotency_key) DO NOTHING` and fetch the existing row if `changes === 0`.',
+            'Run `INSERT INTO orders (id, idempotency_key, ...) VALUES (...) ON CONFLICT(idempotency_key) DO NOTHING` and fetch the existing row when `changes === 0`.',
           ],
         },
         {
@@ -845,7 +845,7 @@ export async function getHomeFeed(userId: string) {
           summary:
             'In the Gateway, generate `req.headers["x-request-id"] ?? crypto.randomUUID()` and pass it inside `fetch(..., { headers: { "x-request-id": id } })`.',
           steps: [
-            'Echo `x-request-id` on the HTTP response header so curl/browser logs show it too.',
+            'Echo `x-request-id` on the HTTP response header so curl and browser logs display it.',
             'Include `{ service, requestId, status }` in every `console.log(JSON.stringify(...))` line.',
           ],
         },
@@ -854,12 +854,12 @@ export async function getHomeFeed(userId: string) {
     {
       id: 'proj-ms-url-shortener',
       architectureId: 'microservices',
-      title: 'URL Shortener + Independent Click Analytics Split',
+      title: 'URL shortener with separate click analytics',
       difficulty: 'stretch',
       estimatedTime: '1 weekend',
       summary:
-        'Separate ultra-fast link redirects (`redirect-service`) from heavier click reporting (`analytics-service`) so analytics downtime never breaks links.',
-      suggestedStack: ['Node.js + TypeScript', 'Redis + SQLite/Postgres', 'Docker Compose', 'OpenTelemetry or Request IDs'],
+        'Separate low-latency link redirects in `redirect-service` from click reporting in `analytics-service` so analytics downtime never breaks links.',
+      suggestedStack: ['Node.js and TypeScript', 'Redis and SQLite or PostgreSQL', 'Docker Compose', 'OpenTelemetry or Request IDs'],
       folderStructure: `shortlink-microservices/
 ├── api-gateway/         (rate limiting + routing)
 ├── redirect-service/    (fast slug lookup + redirect)
@@ -869,37 +869,37 @@ export async function getHomeFeed(userId: string) {
         {
           id: 'ms-p2-m1',
           title: 'Implement Redirect Service for low-latency lookups',
-          detail: 'Support creating short URLs and redirecting `GET /:slug` in under 20ms using its own store.',
+          detail: 'Support creating short URLs and redirecting `GET /:slug` in under 20ms using its own data store.',
         },
         {
           id: 'ms-p2-m2',
           title: 'Build a separate Analytics Service with its own DB',
-          detail: 'Accept click events (`POST /clicks`) and expose `GET /stats/:slug` showing counts by referrer/day.',
+          detail: 'Accept click events on `POST /clicks` and expose `GET /stats/:slug` showing counts by referrer and day.',
         },
         {
           id: 'ms-p2-m3',
-          title: 'Make click tracking non-blocking with graceful failure',
-          detail: 'If `analytics-service` is stopped or slow, `redirect-service` must still redirect the user instantly.',
+          title: 'Make click tracking non-blocking on failure',
+          detail: 'If `analytics-service` is stopped or slow, `redirect-service` must still redirect the user without waiting.',
         },
         {
           id: 'ms-p2-m4',
-          title: 'Break it on purpose: Inject a 2s Analytics lag & measure p95 redirect latency',
-          detail: 'Add a 2,000ms artificial delay inside `analytics-service` and prove `redirect-service` stays under 25ms p95 with circuit-breaker/timeout logs.',
+          title: 'Inject 2 seconds of Analytics lag and measure p95 redirect latency',
+          detail: 'Add a 2,000ms delay inside `analytics-service` and verify `redirect-service` stays under 25ms p95 with circuit-breaker and timeout logs.',
         },
       ],
       architectureRules: [
-        'Run each service in its own process/container with independent `package.json` dependencies.',
-        'Simulate a 2-second artificial delay in `analytics-service` and prove `redirect-service` latency stays unaffected.',
+        'Run each service in its own process or container with independent `package.json` dependencies.',
+        'Add a 2-second delay in `analytics-service` and confirm `redirect-service` latency does not increase.',
       ],
       starterHints: [
         {
           id: 'ms-p2-hint-cb',
-          label: 'Non-Blocking Click Tracking + Mini Circuit Breaker',
+          label: 'Non-blocking click tracking and mini circuit breaker',
           summary:
-            'Send the `302` redirect immediately and track clicks with a short 150ms timeout + failure counter that pauses outbound calls for 15 seconds after 3 timeouts.',
+            'Send the `302` redirect first, then track clicks with a 150ms timeout and a failure counter that pauses outbound calls for 15 seconds after 3 timeouts.',
           steps: [
-            'Send `res.redirect(302, targetUrl)` BEFORE awaiting analytics (or run `trackClick(slug).catch(...)` off the critical path).',
-            'Track `consecutiveFails` and `openUntil`; skip `fetch()` while `Date.now() < openUntil` and log `breaker_open`.',
+            'Send `res.redirect(302, targetUrl)` before awaiting analytics, or run `trackClick(slug).catch(...)` off the critical path.',
+            'Track `consecutiveFails` and `openUntil`. Skip `fetch()` while `Date.now() < openUntil` and log `breaker_open`.',
           ],
           code: {
             filename: 'redirect-service/src/trackClick.ts',
@@ -921,7 +921,7 @@ export async function trackClick(slug: string) {
     },
   ],
   comparisonProfile: {
-    idealTeamSize: '30–500+ engineers',
+    idealTeamSize: '30 to 500+ engineers',
     deploymentUnit: 'Many independent service containers',
     scalingStyle: 'Scale hot services independently',
     opsComplexity: 'High',
@@ -929,7 +929,7 @@ export async function trackClick(slug: string) {
     faultIsolation: 'Very High',
     costAtIdle: 'Fixed (High)',
     dataConsistency: 'Eventual',
-    typicalDatastore: 'Polyglot per service (Postgres, NoSQL, Redis, Search)',
-    bestFor: 'Large multi-team orgs, independent scaling profiles, strict fault isolation',
+    typicalDatastore: 'Polyglot per service, including PostgreSQL, NoSQL, Redis, and Search',
+    bestFor: 'Large multi-team organizations, independent scaling profiles, and fault isolation',
   },
 };

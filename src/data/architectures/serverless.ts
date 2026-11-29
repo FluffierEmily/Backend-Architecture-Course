@@ -5,37 +5,37 @@ export const serverlessModule: ArchitectureModule = {
   order: 3,
   name: 'Serverless',
   shortName: 'Serverless',
-  tagline: 'Pay-per-execution functions that scale automatically from zero to massive bursts.',
+  tagline: 'Pay-per-execution functions that scale from zero to thousands of concurrent runs during traffic spikes.',
   accentColor: 'amber',
   beginnerSummary:
-    'In a Serverless architecture, you write small stateless functions (AWS Lambda, Cloudflare Workers, Vercel Functions) triggered by HTTP requests, file uploads, queues, or schedules. The cloud provider runs servers for you, scales instantly during spikes, and charges $0 when traffic is idle.',
+    'In a Serverless architecture, you write small stateless functions on platforms such as AWS Lambda, Cloudflare Workers, or Vercel Functions. HTTP requests, file uploads, queues, or schedules trigger each run. The cloud provider manages the servers, adds capacity during traffic spikes, and charges $0 when no requests arrive.',
   whenToUse: [
-    'Unpredictable, spiky, or intermittent workloads (e.g., idle overnight, 50x bursts during drops).',
-    'Background processing pipelines: image resizing, PDF generation, webhook handlers, scheduled cron jobs.',
-    'Tiny teams that want near-zero server maintenance and pay-for-what-you-use pricing.',
-    'Rapid prototypes and Glue APIs connecting managed cloud services (S3, Auth, Stripe, DB).',
+    'Use Serverless for unpredictable or spiky workloads that sit idle overnight and jump 50x during sales.',
+    'Use it for background processing pipelines: image resizing, PDF generation, webhook handlers, and scheduled cron jobs.',
+    'Small teams choose Serverless when they want minimal server maintenance and pay-per-use billing.',
+    'It fits rapid prototypes and lightweight APIs that connect managed services such as S3, Auth, Stripe, and a database.',
   ],
   whenToAvoid: [
-    'Steady, high-volume 24/7 compute workloads where always-on containers are significantly cheaper.',
-    'Long-running jobs exceeding function execution limits (e.g., 2-hour video renders or persistent WebSocket game servers).',
-    'Ultra-low latency financial trading APIs that cannot tolerate occasional cold starts.',
+    'Avoid Serverless for steady, high-volume 24/7 compute workloads because always-on containers cost less.',
+    'Avoid it for long-running jobs that exceed function time limits, such as 2-hour video renders or persistent WebSocket game servers.',
+    'Avoid it for low-latency financial trading APIs that cannot tolerate cold starts.',
   ],
   scenario: {
     company: 'SnapResize',
     domain: 'On-Demand Image & Document Processing Pipeline',
     teamSize: '2 indie engineers',
-    trafficProfile: 'Near-zero traffic at 3 AM, sudden 10,000-upload bursts during e-commerce sales',
+    trafficProfile: 'Near-zero traffic at 3 AM and 10,000-upload bursts during e-commerce sales',
     story:
-      'SnapResize powers product thumbnails and PDF invoice watermarks for online stores. Running 20 beefy servers 24/7 just to survive 15-minute flash sales would burn their entire budget, yet a single small server crashes during bursts.',
+      'SnapResize generates product thumbnails and PDF invoice watermarks for online stores. Running 20 large servers 24/7 for 15-minute flash sales wastes most of their budget. A single small server crashes when upload bursts arrive.',
     whyThisArchitecture:
-      'Triggering stateless serverless functions on S3 file uploads and queue messages lets SnapResize scale to hundreds of parallel workers in seconds, pay almost nothing during quiet hours, and skip managing OS patches or load balancers.',
+      'SnapResize triggers stateless serverless functions from S3 file uploads and queue messages. The platform starts hundreds of parallel workers within seconds during sales and charges almost nothing during quiet hours. The engineers do not patch operating systems or manage load balancers.',
   },
   diagram: {
     normalSummary:
-      'An Upload Intake function immediately returns a signed upload URL. Uploading to Object Storage automatically triggers parallel Resize Functions that scale up and down on demand.',
-    failureTitle: 'What happens during a sudden 50x upload spike?',
+      'The Upload Intake function returns a signed upload URL right away. When a file lands in object storage, the platform triggers parallel Resize functions that scale up and down with demand.',
+    failureTitle: 'What happens during a 50x upload spike?',
     failureSummary:
-      'Stateless functions spin up in parallel automatically — BUT if every new function opens a direct TCP database connection, the traditional SQL database becomes the bottleneck unless you use pooling or a queue!',
+      'Stateless functions start in parallel during a spike. If each function opens a direct TCP connection to a SQL database, the database runs out of connections unless you add a connection pooler or a capped queue.',
     nodes: [
       {
         id: 'client',
@@ -44,8 +44,8 @@ export const serverlessModule: ArchitectureModule = {
         kind: 'client',
         x: 75,
         y: 170,
-        beginnerSummary: 'Requests a quick upload URL, then uploads files directly to cloud storage.',
-        failureNote: 'Upload requests stay fast because heavy image resizing does not block HTTP.',
+        beginnerSummary: 'The app requests a signed upload URL and uploads files directly to cloud storage.',
+        failureNote: 'Upload requests stay fast because image resizing runs outside the HTTP request.',
       },
       {
         id: 'gateway',
@@ -54,18 +54,18 @@ export const serverlessModule: ArchitectureModule = {
         kind: 'gateway',
         x: 240,
         y: 95,
-        beginnerSummary: 'Routes incoming HTTP requests to tiny serverless intake functions.',
-        failureNote: 'Absorbs burst traffic easily and invokes functions in parallel.',
+        beginnerSummary: 'API Gateway routes incoming HTTP requests to small serverless intake functions.',
+        failureNote: 'API Gateway absorbs burst traffic and invokes intake functions in parallel.',
       },
       {
         id: 'intake',
         label: 'Intake Fn',
-        sublabel: 'Thin & Fast',
+        sublabel: 'Thin and Fast',
         kind: 'function',
         x: 430,
         y: 95,
-        beginnerSummary: 'Validates auth, creates a job record, and returns a signed upload URL in ~40ms.',
-        failureNote: 'Scales to 100+ instances instantly; cold starts may add ~150ms on brand-new instances.',
+        beginnerSummary: 'The function checks auth, creates a job record, and returns a signed upload URL in about 40ms.',
+        failureNote: 'The platform scales this function to over 100 instances. Cold starts may add about 150ms on new instances.',
       },
       {
         id: 'queue',
@@ -74,8 +74,8 @@ export const serverlessModule: ArchitectureModule = {
         kind: 'queue',
         x: 240,
         y: 250,
-        beginnerSummary: 'When a file lands in S3 or a job hits SQS, it triggers worker functions with automatic retries.',
-        failureNote: 'Smoothly buffers 10,000 image jobs with concurrency limits so downstream DBs stay safe.',
+        beginnerSummary: 'When a file lands in S3 or a message arrives in SQS, the queue triggers worker functions with automatic retries.',
+        failureNote: 'The queue buffers 10,000 image jobs and enforces concurrency limits so the database stays online.',
       },
       {
         id: 'worker',
@@ -84,18 +84,18 @@ export const serverlessModule: ArchitectureModule = {
         kind: 'function',
         x: 450,
         y: 250,
-        beginnerSummary: 'Processes thumbnails and watermarks in parallel, billing only for exact milliseconds used.',
-        failureNote: 'Without concurrency caps & DB pooling, 500 parallel functions can exhaust database connections!',
+        beginnerSummary: 'Workers generate thumbnails and watermarks in parallel. You pay only for the milliseconds each run uses.',
+        failureNote: 'Without concurrency caps and DB pooling, 500 parallel functions exhaust database connections.',
       },
       {
         id: 'db',
         label: 'Pooled DB / Store',
-        sublabel: 'Metadata & Assets',
+        sublabel: 'Metadata and Assets',
         kind: 'database',
         x: 685,
         y: 170,
-        beginnerSummary: 'Stores asset status via a serverless-friendly connection proxy or HTTP API.',
-        failureNote: 'Protected when functions reuse clients & use a connection pooler; crashes without one!',
+        beginnerSummary: 'The database stores job status through a connection proxy or HTTP API.',
+        failureNote: 'The database stays healthy when functions reuse clients and connect through a pooler. Direct connections crash it under load.',
       },
     ],
     edges: [
@@ -110,117 +110,117 @@ export const serverlessModule: ArchitectureModule = {
   deepDiveConcepts: [
     {
       id: 'sl-denial-of-wallet',
-      badge: 'Security & Cost',
-      title: 'Preventing "Denial-of-Wallet" Attacks',
+      badge: 'Security and Cost',
+      title: 'Preventing Denial-of-Wallet attacks',
       summary:
-        'Traditional servers crash when flooded by bots or buggy client loops; serverless functions auto-scale to handle the flood — and send you the bill at the end of the month.',
+        'Traditional servers crash when bots or buggy client loops flood them. Serverless functions scale up to handle the flood and generate a large bill at the end of the month.',
       bulletPoints: [
-        'Put strict API Gateway rate limits and WAF rules in front of every public endpoint.',
-        'Set hard account/function concurrency limits and cloud budget alarms so a bug cannot spin up 10,000 runaway invocations overnight.',
+        'Add API Gateway rate limits and WAF rules in front of every public endpoint.',
+        'Set account concurrency limits, per-function caps, and cloud budget alarms so a bug cannot trigger 10,000 runaway runs overnight.',
       ],
       keyTakeaway:
-        'Infinite auto-scaling without rate limits and concurrency caps is an infinite credit card swipe.',
+        'Auto-scaling without rate limits and concurrency caps creates unbounded cloud bills.',
     },
     {
       id: 'sl-durable-workflows',
       badge: 'Long-Running Jobs',
-      title: 'Durable Workflows Beyond the 15-Minute Limit',
+      title: 'Durable workflows beyond the 15-minute limit',
       summary:
-        'Single serverless functions have strict execution limits (typically 10s–15min). Multi-step flows — like "wait 24 hours, send reminder email, charge card" — should never sleep inside a function.',
+        'Single serverless functions enforce execution time limits, typically 10 seconds to 15 minutes. Multi-step flows such as waiting 24 hours, sending a reminder email, and charging a card should never sleep inside a function.',
       bulletPoints: [
-        'Use a workflow orchestrator (AWS Step Functions, Inngest, Temporal, or Cloudflare Workflows) to pause between steps at $0 compute cost.',
-        'Each step gets automatic retries, state persistence, and clean visual debugging.',
+        'Use a workflow orchestrator such as AWS Step Functions, Inngest, Temporal, or Cloudflare Workflows to pause between steps at $0 compute cost.',
+        'Workflow orchestrators provide automatic retries, state persistence, and step-by-step execution traces.',
       ],
       keyTakeaway:
-        'Never pay a serverless function to `sleep()` or wait on another slow function — orchestrate multi-step flows with queues or durable workflows.',
+        'Never pay a serverless function to call `sleep()` or wait on another slow function. Orchestrate multi-step flows with queues or durable workflows.',
     },
     {
       id: 'sl-cold-starts',
       badge: 'Performance Tuning',
-      title: 'Cold Starts: Practical Causes & Mitigations',
+      title: 'Practical causes and fixes for cold starts',
       summary:
-        'Cold starts aren’t mysterious magic — they happen when the cloud downloads your bundle, starts the runtime, and runs top-level initialization before your handler executes.',
+        'A cold start happens when the cloud provider downloads your code bundle, starts the runtime, and executes top-level initialization before your handler runs.',
       bulletPoints: [
-        'Biggest culprits: bloated deployment bundles (importing entire monolithic SDKs), heavy ORM schema loading on startup, and unnecessary VPC network attachments.',
-        'Practical fixes: tree-shake with esbuild, import modular SDK v3 clients, bump memory slightly (more RAM also allocates faster CPU on Lambda), or use Edge runtimes for ultra-light auth/routing.',
+        'Large deployment bundles from monolithic SDKs, heavy ORM schema loading at startup, and unnecessary VPC network attachments cause most cold starts.',
+        'Tree-shake each bundle with esbuild, import modular SDK v3 clients, raise memory slightly to get faster CPU on AWS Lambda, or run lightweight auth and routing on Edge runtimes.',
       ],
       keyTakeaway:
-        'Shrinking your bundle from 25MB to 500KB often cuts cold starts from 1.8 seconds down to ~150ms — for free.',
+        'Shrinking a bundle from 25MB to 500KB often cuts cold starts from 1.8 seconds to about 150ms at no extra cost.',
       howToImplement: [
         {
           id: 'sl-cold-start-checklist',
-          label: 'Cold Start Reduction Checklist',
+          label: 'Cold start reduction checklist',
           summary:
-            'Eliminate 90% of cold-start pain by trimming bundles first, avoiding unnecessary VPC attachments, and reserving Provisioned Concurrency only on latency-critical routes.',
+            'Cut most cold-start latency by shrinking bundles first, removing unneeded VPC attachments, and reserving Provisioned Concurrency only for latency-critical routes.',
           steps: [
-            'Bundle each function separately with `esbuild` (`--bundle --minify --tree-shaking=true`) and import modular clients (`@aws-sdk/client-s3`) instead of full SDKs.',
-            'Keep functions that do NOT query a private RDS database outside a VPC (or use HTTP-based serverless DB proxies so no VPC ENI setup is needed).',
-            'For strict sub-100ms user-facing endpoints (like check-in or checkout), enable **Provisioned Concurrency** on just those 1–2 hot functions (keeps warm instances ready for a small fixed fee).',
+            'Bundle each function separately with `esbuild` using `--bundle --minify --tree-shaking=true` and import modular clients such as `@aws-sdk/client-s3` instead of full SDKs.',
+            'Keep functions that do not query a private RDS database outside a VPC, or connect through an HTTP serverless DB proxy to avoid VPC ENI setup.',
+            'Enable Provisioned Concurrency on the 1 to 2 hot endpoints that require sub-100ms responses, such as checkout or check-in. This keeps warm instances ready for a fixed fee.',
           ],
         },
       ],
     },
     {
       id: 'sl-hexagonal-adapter',
-      badge: 'Portability & Testing',
-      title: 'Avoiding Vendor Lock-In with Thin Adapter Handlers',
+      badge: 'Portability and Testing',
+      title: 'Avoiding vendor lock-in with thin adapter handlers',
       summary:
-        'Mixing core business rules directly inside `APIGatewayProxyEvent` or `SQSEvent` handlers makes functions painful to unit-test locally and locks your logic to one cloud provider.',
+        'Writing business rules directly inside `APIGatewayProxyEvent` or `SQSEvent` handlers makes unit testing difficult and ties your logic to one cloud provider.',
       bulletPoints: [
-        'Keep core TypeScript business logic in plain, cloud-agnostic functions (e.g., `processInvoice(input, deps)`).',
-        'Keep the Lambda / Worker handler as a 15-line adapter that parses the cloud event, calls your plain function, and formats the HTTP or queue response.',
+        'Place core TypeScript business logic in plain, cloud-agnostic functions such as `processInvoice(input, deps)`.',
+        'Keep the AWS Lambda or Cloudflare Workers handler as a 15-line adapter that parses the cloud event, calls your plain function, and formats the HTTP or queue response.',
       ],
       keyTakeaway:
-        'Thin cloud adapters give you instant local unit tests with Vitest — and let you move logic to containers or another cloud in hours instead of months.',
+        'Thin cloud adapters let you run fast local unit tests with Vitest. They also let you move business logic to containers or another cloud in hours instead of months.',
     },
     {
       id: 'sl-local-dev-reality',
       badge: 'Developer Workflow',
-      title: 'Local Development & Testing Reality in Serverless',
+      title: 'Local development and testing in Serverless',
       summary:
-        'Beginners often spend days trying to emulate AWS IAM, SQS, EventBridge, and API Gateway locally — only to hit subtle differences the moment they deploy.',
+        'Many teams spend days trying to emulate AWS IAM, SQS, EventBridge, and API Gateway locally, then hit behavior differences after they deploy.',
       bulletPoints: [
-        'Test 90% of your code locally with fast Vitest unit tests against plain TypeScript domain functions (isolated behind thin cloud adapters).',
-        'For real cloud triggers, IAM policies, and queues, deploy lightweight ephemeral dev environments (e.g., `sst dev` or per-branch preview stacks) instead of fighting fragile local cloud emulators.',
+        'Test 90% of your code locally with Vitest unit tests against plain TypeScript domain functions behind thin cloud adapters.',
+        'Deploy lightweight ephemeral dev environments such as `sst dev` or per-branch preview stacks to test real cloud triggers, IAM policies, and queues instead of fragile local emulators.',
       ],
       keyTakeaway:
-        'Unit-test domain logic locally in milliseconds, and test cloud wiring against a cheap ephemeral dev stage in the real cloud.',
+        'Run unit tests on domain logic locally in milliseconds, and test cloud wiring in a cheap ephemeral dev stage in the real cloud.',
     },
     {
       id: 'sl-edge-vs-regional',
       badge: 'Global Latency Trap',
-      title: 'Edge Compute vs. Regional Serverless (The Far-Away DB Trap)',
+      title: 'Edge compute versus regional Serverless and the distant DB trap',
       summary:
-        'Running code on globally distributed Edge nodes (Cloudflare Workers, Vercel Edge) sounds automatically faster — until your Edge function makes 4 sequential queries to a single Postgres database across an ocean.',
+        'Running code on globally distributed Edge nodes such as Cloudflare Workers or Vercel Edge can reduce user latency. However, latency gets worse if that Edge function runs 4 sequential queries against a single Postgres database across an ocean.',
       bulletPoints: [
-        'Where Edge wins: JWT auth checks, geo-redirects, A/B routing, rate limiting, CDN-cached GETs, or reading from geo-replicated KV/read replicas.',
-        'Where Regional wins: Multi-query relational writes — co-locating your Lambda/container in the exact same region as your primary database avoids multiplying 120ms cross-ocean round-trips.',
+        'Edge runtimes work well for JWT auth checks, geo-redirects, A/B routing, rate limiting, CDN-cached GET responses, and reads from geo-replicated KV stores or read replicas.',
+        'Regional functions work better for multi-query relational writes. Deploying your AWS Lambda function in the same region as your primary database avoids repeated 120ms cross-ocean round-trips.',
       ],
       keyTakeaway:
-        'Move compute close to your DATA, not just close to your users — Edge functions querying a distant single-region DB are often slower than regional functions.',
+        'Place compute close to your data as well as your users. Edge functions that query a distant single-region DB are often slower than regional functions.',
     },
     {
       id: 'sl-async-realtime',
       badge: 'Client Updates',
-      title: 'Delivering Async Results & Handling Real-Time Connections',
+      title: 'Delivering async results and real-time connections',
       summary:
-        'Because thin intake functions reply `202 Accepted` and exit in milliseconds, you need a clean pattern to notify the browser once background work finishes.',
+        'Thin intake functions return `202 Accepted` and exit in milliseconds. You need a separate mechanism to notify the browser when background work finishes.',
       bulletPoints: [
-        'Simple jobs (PDF exports, thumbnails): Short polling `GET /jobs/:id` every 2s or Server-Sent Events (SSE) works cleanly with zero stateful infrastructure.',
-        'Persistent two-way WebSockets (chat, collaborative docs): Standard stateless FaaS functions cannot hold open sockets for 30 minutes — use managed WebSocket gateways (API Gateway WebSockets, Cloudflare Durable Objects, Ably/Pusher) or container services.',
+        'For simple jobs such as PDF exports or thumbnails, poll `GET /jobs/:id` every 2 seconds or push updates over Server-Sent Events (SSE) without stateful servers.',
+        'Standard stateless FaaS functions cannot hold open two-way WebSockets for 30 minutes. For chat or collaborative docs, use managed WebSocket gateways such as API Gateway WebSockets, Cloudflare Durable Objects, Ably, or Pusher, or run container services.',
       ],
       keyTakeaway:
-        'Pair `202 Accepted` functions with job-status polling, webhooks, or a managed realtime gateway rather than trying to hold stateful sockets inside FaaS.',
+        'Pair `202 Accepted` functions with job-status polling, webhooks, or a managed real-time gateway instead of holding stateful sockets inside FaaS.',
     },
   ],
   codeComparisons: [
     {
       id: 'sl-db-pool',
-      title: 'Connection Exhaustion vs. Reusing Clients Outside the Handler',
-      subtitle: 'Serverless containers get reused across warm invocations — initialize clients once!',
+      title: 'Connection exhaustion versus reusing clients outside the handler',
+      subtitle: 'Serverless containers stay warm across runs, so initialize database clients once at module scope.',
       context:
-        'SnapResize’s `recordAssetStatus` function runs whenever a thumbnail finishes processing. During a flash sale, 300 invocations run concurrently.',
-      problemTitle: 'Pitfall: Opening a brand-new DB connection on every invocation',
+        'SnapResize runs the `recordAssetStatus` function whenever a thumbnail finishes processing. During a flash sale, 300 runs execute at once.',
+      problemTitle: 'Opening a new DB connection on every invocation',
       problemFile: 'functions/recordAssetStatus.ts',
       problemCode: `import { Client } from 'pg';
 
@@ -238,7 +238,7 @@ export async function handler(event: { assetId: string; url: string }) {
   await db.end();
   return { ok: true };
 }`,
-      refactoredTitle: 'Refactored: Module-scope pooled/HTTP client reused across warm runs',
+      refactoredTitle: 'Module-scope pooled client reused across warm runs',
       refactoredFile: 'functions/recordAssetStatus.ts',
       refactoredCode: `import { Pool } from 'pg';
 
@@ -260,35 +260,35 @@ export async function handler(event: { assetId: string; url: string }) {
       annotations: [
         {
           id: 'sl-1-reconnect',
-          label: '1. Slow Handshake Every Run',
+          label: '1. Slow handshake on every run',
           problemLines: [4, 6],
           refactoredLines: [3, 8],
           severity: 'high',
           problemExplanation:
-            'Opening a fresh TCP + TLS database handshake inside `handler()` adds 50–200ms to every invocation and quickly hits PostgreSQL’s `max_connections` limit during traffic spikes.',
+            'Opening a new TCP and TLS database handshake inside `handler()` adds 50 to 200ms to every invocation. During traffic spikes, it also hits PostgreSQL `max_connections` limits.',
           refactoredExplanation:
-            'Initializing a tiny `Pool` (`max: 2`) outside the handler lets warm Lambda/Function containers reuse connections — and pointing at a connection pooler protects your DB during 300x bursts.',
+            'Initializing a small `Pool` with `max: 2` outside the handler lets warm AWS Lambda containers reuse connections. Pointing the pool at a connection pooler protects your DB during 300x bursts.',
         },
         {
           id: 'sl-1-leak',
-          label: '2. Leaked Connections on Error',
+          label: '2. Leaked connections on error',
           problemLines: [13, 14],
           refactoredLines: [10, 16],
           severity: 'medium',
           problemExplanation:
-            'If `db.query()` throws an error, `db.end()` never runs — leaking open sockets until your database refuses all new traffic.',
+            'If `db.query()` throws an error, `db.end()` never executes. Open sockets leak until the database refuses new connections.',
           refactoredExplanation:
-            'Using `pool.query()` automatically returns connections to the pool even if a query throws, keeping error paths clean and leak-free.',
+            'Calling `pool.query()` returns connections to the pool even when a query throws. Error paths do not leak open sockets.',
         },
       ],
     },
     {
       id: 'sl-fat-sync',
-      title: 'Fat Synchronous Function vs. Thin Intake + Async Queue',
-      subtitle: 'Don’t make HTTP callers wait while a serverless function crunches heavy media.',
+      title: 'Fat synchronous function versus thin intake and async queue',
+      subtitle: 'Do not block HTTP callers while a serverless function processes large media files.',
       context:
-        'A SnapResize merchant uploads a 15MB high-res catalog photo and expects 4 resized thumbnails plus a watermarked PDF.',
-      problemTitle: 'Pitfall: Doing slow CPU work synchronously inside an HTTP endpoint',
+        'A SnapResize merchant uploads a 15MB high-resolution catalog photo and expects 4 resized thumbnails and a watermarked PDF.',
+      problemTitle: 'Running slow CPU work synchronously inside an HTTP endpoint',
       problemFile: 'functions/uploadAndProcess.ts',
       problemCode: `export async function handler(req: { fileBuffer: Buffer; assetId: string }) {
   await saveOriginalToStorage(req.assetId, req.fileBuffer);
@@ -304,7 +304,7 @@ export async function handler(event: { assetId: string; url: string }) {
   // API Gateway times out at 29s — user gets a 504 error!
   return { statusCode: 200, body: JSON.stringify({ status: 'done' }) };
 }`,
-      refactoredTitle: 'Refactored: Fast 202 Accepted intake + background worker queue',
+      refactoredTitle: 'Fast 202 Accepted intake with a background worker queue',
       refactoredFile: 'functions/intakeUpload.ts',
       refactoredCode: `import { jobQueue } from '../shared/queue';
 
@@ -326,37 +326,37 @@ export async function handler(req: { fileKey: string; assetId: string }) {
       annotations: [
         {
           id: 'sl-2-timeout',
-          label: '1. HTTP Timeout & Double-Billing Risk',
+          label: '1. HTTP timeout and double-billing risk',
           problemLines: [4, 12],
           refactoredLines: [4, 10],
           severity: 'high',
           problemExplanation:
-            'Running 4 image resizes and PDF generation inline risks hitting API Gateway’s 29s timeout. Worse, if step 4 fails, steps 1–3 are wasted and the user has to re-upload the 15MB file.',
+            'Running 4 image resizes and PDF generation inline risks hitting the 29-second API Gateway timeout. If step 4 fails, steps 1 to 3 are wasted and the user must re-upload the 15MB file.',
           refactoredExplanation:
-            'The HTTP function does one fast thing: validate and enqueue a tiny JSON job. Background worker functions process the heavy work with automatic retries and a Dead Letter Queue.',
+            'The HTTP function validates input and enqueues a small JSON job. Background worker functions run the heavy processing with automatic retries and a Dead Letter Queue.',
         },
         {
           id: 'sl-2-status',
-          label: '2. Clear Async Contract (202 Accepted)',
+          label: '2. Clear async contract with 202 Accepted',
           problemLines: [13, 13],
           refactoredLines: [12, 16],
           severity: 'medium',
           problemExplanation:
-            'Returning `200 OK` only after all work finishes forces the browser to spin endlessly and makes mobile clients drop the connection.',
+            'Returning `200 OK` only after all processing finishes forces the browser to wait and causes mobile clients to drop the connection.',
           refactoredExplanation:
-            'Returning `202 Accepted` with `{ status: "processing" }` immediately frees the client to show a smooth progress indicator.',
+            'Returning `202 Accepted` with `{ status: "processing" }` frees the client right away so the UI can show job progress.',
         },
       ],
       howToImplement: [
         {
           id: 'sl-presigned-upload',
-          label: 'Presigned S3/R2 Direct Upload Flow',
+          label: 'Presigned S3 or R2 direct upload flow',
           summary:
-            'Bypass API Gateway’s 6MB/10MB payload limit by issuing a short-lived signed upload URL and letting the browser upload straight to object storage.',
+            'Avoid the 6MB to 10MB API Gateway payload limit by issuing a short-lived signed upload URL. The browser then uploads directly to object storage.',
           steps: [
-            'Intake function checks user auth, validates requested `contentType` (`image/jpeg`, `image/png`) and `sizeBytes <= 15MB`, and signs a 5-minute `PUT` URL bound to that exact `ContentType` and `ContentLength`.',
-            'Browser uploads the file directly to S3/R2 using that URL (your Lambda never buffers the 15MB file in RAM!).',
-            'S3/R2 emits an object-created event into a queue (writing output to a *different* prefix like `processed/` to avoid infinite trigger loops).',
+            'The intake function verifies user auth, validates that `contentType` is `image/jpeg` or `image/png` and `sizeBytes <= 15MB`, and signs a 5-minute `PUT` URL bound to that `ContentType` and `ContentLength`.',
+            'The browser uploads the file directly to S3 or R2 using that URL. Your AWS Lambda function never buffers the 15MB file in memory.',
+            'S3 or R2 emits an object-created event into a queue. Write processed outputs to a separate prefix such as `processed/` so you do not trigger infinite loops.',
           ],
           code: {
             filename: 'functions/createUploadUrl.ts',
@@ -379,11 +379,11 @@ export async function createUploadUrl(key: string, contentType: string, maxBytes
     },
     {
       id: 'sl-fn-chaining',
-      title: 'Synchronous Function Chaining vs. Queue / Workflow Handoff',
-      subtitle: 'Calling Function B synchronously from Function A makes you pay twice for idle waiting time.',
+      title: 'Synchronous function chaining versus queue or workflow handoff',
+      subtitle: 'Calling Function B synchronously from Function A makes you pay twice for waiting time.',
       context:
         'When a SnapResize user buys extra image credits, the checkout function saves the order, generates a PDF invoice, and emails a receipt.',
-      problemTitle: 'Pitfall: Function A invoking Functions B & C synchronously',
+      problemTitle: 'Function A invoking Functions B and C synchronously',
       problemFile: 'functions/checkoutHandler.ts',
       problemCode: `import { invokeLambda } from './cloudSdk';
 
@@ -397,7 +397,7 @@ export async function checkoutHandler(order: { id: string; total: number }) {
   // Double-billed compute + combined timeout risk!
   return { statusCode: 200, body: JSON.stringify({ orderId: order.id }) };
 }`,
-      refactoredTitle: 'Refactored: Atomic Outbox / workflow handoff so Checkout exits fast',
+      refactoredTitle: 'Atomic outbox handoff so checkout exits fast',
       refactoredFile: 'functions/checkoutHandler.ts',
       refactoredCode: `import { db } from '../shared/db';
 
@@ -417,106 +417,106 @@ export async function checkoutHandler(order: { id: string; total: number }) {
       annotations: [
         {
           id: 'sl-3-double-bill',
-          label: '1. Double-Billing & Dual-Write Safety',
+          label: '1. Double-billing and dual-write safety',
           problemLines: [6, 8],
           refactoredLines: [4, 11],
           severity: 'high',
           problemExplanation:
-            'Serverless bills by execution duration (`GB-seconds`). While `checkoutHandler` awaits `generate-invoice-fn` and `send-receipt-email-fn`, you are paying for BOTH functions simultaneously — and if email fails, checkout crashes!',
+            'Serverless platforms bill by execution duration in `GB-seconds`. While `checkoutHandler` awaits `generate-invoice-fn` and `send-receipt-email-fn`, you pay for both functions at the same time. If email fails, checkout also fails.',
           refactoredExplanation:
-            'Saving the order and an `order.confirmed` outbox row in ONE transaction takes ~15ms, terminates `checkoutHandler` immediately, and avoids the Dual-Write bug (losing events if the function crashes between saving and publishing).',
+            'Saving the order and an `order.confirmed` outbox row in one database transaction takes about 15ms and lets `checkoutHandler` exit right away. It also avoids the dual-write bug where a crash between saving and publishing loses the event.',
         },
         {
           id: 'sl-3-decoupled',
-          label: '2. Eliminating Coupled Timeouts',
+          label: '2. Removing coupled timeouts',
           problemLines: [10, 11],
           refactoredLines: [13, 14],
           severity: 'medium',
           problemExplanation:
-            'Chaining synchronous functions stacks their cold starts and timeouts together, making HTTP requests brittle.',
+            'Chaining synchronous functions adds their cold starts and timeouts together, which makes HTTP requests fragile.',
           refactoredExplanation:
-            'Checkout stays fast and reliable even if the PDF generator is temporarily slow — a relay or durable workflow (Step Functions / Inngest) runs downstream steps with automatic retries.',
+            'Checkout stays fast even when the PDF generator slows down. A relay or durable workflow such as AWS Step Functions or Inngest runs downstream steps with automatic retries.',
         },
       ],
     },
   ],
   bestPractices: [
     {
-      title: 'Keep Functions Small, Stateless, and Single-Purpose',
+      title: 'Keep functions small, stateless, and single-purpose',
       detail:
-        'Smaller bundles mean faster cold starts, tighter security permissions (least privilege), and easier testing.',
+        'Smaller bundles reduce cold starts, narrow security permissions to least privilege, and simplify testing.',
     },
     {
-      title: 'Initialize SDK & DB Clients Outside the Handler',
+      title: 'Initialize SDK and DB clients outside the handler',
       detail:
-        'Cloud providers keep warm execution containers alive between invocations; reusing module-scope clients cuts latency dramatically.',
+        'Cloud providers keep warm containers alive between runs. Reusing module-scope clients cuts repeat handshake latency.',
     },
     {
-      title: 'Enforce Rate Limits, Concurrency Caps & Spend Alerts',
+      title: 'Enforce rate limits, concurrency caps, and spend alerts',
       detail:
         'Protect public endpoints from Denial-of-Wallet attacks with API Gateway throttling, max concurrency ceilings, and automated billing alarms.',
     },
     {
-      title: 'Use Queues or Durable Workflows Instead of Sync Function Chaining',
+      title: 'Use queues or durable workflows instead of sync function chaining',
       detail:
-        'Never have one serverless function sit idle awaiting another; connect multi-step jobs via queues, EventBridge, or Step Functions/Inngest.',
+        'Never leave one serverless function waiting on another. Connect multi-step jobs through SQS, EventBridge, AWS Step Functions, or Inngest.',
     },
     {
-      title: 'Assign Per-Function Least-Privilege IAM Roles',
+      title: 'Assign per-function least-privilege IAM roles',
       detail:
-        'Grant each function only the exact bucket prefix or table actions it needs — never share one broad admin role across every function.',
+        'Grant each function only the bucket prefix or table actions it requires. Do not share one broad admin role across functions.',
     },
     {
-      title: 'Use Presigned URLs for Large File Uploads & Downloads',
+      title: 'Use presigned URLs for large file uploads and downloads',
       detail:
-        'Have a tiny intake function issue a short-lived S3/R2 presigned URL so 50MB files upload directly to storage, bypassing API Gateway payload limits completely.',
+        'Have a small intake function issue a short-lived S3 or R2 presigned URL. The browser uploads 50MB files directly to storage and avoids API Gateway payload limits.',
     },
     {
-      title: 'Co-Locate Compute with Your Primary Database',
+      title: 'Co-locate compute with your primary database',
       detail:
-        'Reserve Edge runtimes for auth, routing, and cached reads; deploy DB-heavy functions in the same cloud region as your primary database to avoid cross-ocean query waterfalls.',
+        'Use Edge runtimes for auth, routing, and cached reads. Deploy DB-heavy functions in the same cloud region as your primary database to avoid cross-ocean query waterfalls.',
     },
   ],
   pitfalls: [
     {
-      title: 'Denial-of-Wallet Attacks & Infinite Trigger Loops',
-      symptom: 'An unthrottled endpoint hit by bots — or an S3 upload function writing back to the same input prefix — triggers millions of invocations and a huge cloud bill.',
-      fix: 'Enable API Gateway rate limiting, set account concurrency caps & billing alerts, and always write S3 outputs to a separate bucket/prefix (`uploads/` → `processed/`).',
+      title: 'Denial-of-Wallet attacks and infinite trigger loops',
+      symptom: 'An unthrottled endpoint hit by bots, or an S3 upload function that writes back to its own input prefix, triggers millions of runs and a large cloud bill.',
+      fix: 'Enable API Gateway rate limiting, set account concurrency caps and billing alerts, and write S3 outputs from `uploads/` into a separate `processed/` prefix or bucket.',
     },
     {
-      title: 'The Edge Compute + Centralized Database Latency Trap',
-      symptom: 'Deploying a DB-heavy API globally to the Edge makes requests take 800ms+ because 5 SQL queries bounce back and forth to `us-east-1`.',
-      fix: 'Run DB-bound handlers in the database’s region (or use read replicas/cached KV at the edge).',
+      title: 'Edge compute paired with a centralized database',
+      symptom: 'Deploying a DB-heavy API globally to the Edge pushes request latency above 800ms because 5 SQL queries travel across regions to `us-east-1`.',
+      fix: 'Run DB-bound handlers in the same region as the database, or use read replicas and cached KV at the edge.',
     },
     {
-      title: 'Synchronous Lambda-Calling-Lambda Chains',
-      symptom: 'High latency and double compute charges because Function A waits around while Function B runs.',
-      fix: 'Hand off work asynchronously via SQS, EventBridge, or a durable workflow engine.',
+      title: 'Synchronous Lambda-calling-Lambda chains',
+      symptom: 'Latency rises and compute charges double because Function A waits while Function B runs.',
+      fix: 'Hand off work asynchronously through SQS, EventBridge, or a durable workflow engine.',
     },
     {
-      title: 'Bloated Deployment Bundles',
-      symptom: 'Cold starts jump to 2+ seconds because every tiny function ships giant monolithic SDKs, full ORMs, or unused locales.',
-      fix: 'Bundle and tree-shake per function with esbuild, import modular SDK sub-packages, and keep dependencies lean.',
+      title: 'Bloated deployment bundles',
+      symptom: 'Cold starts exceed 2 seconds because small functions bundle full monolithic SDKs, heavy ORMs, or unused locales.',
+      fix: 'Bundle and tree-shake each function with esbuild, import modular SDK sub-packages, and remove unused dependencies.',
     },
     {
-      title: 'Ignoring Platform Quotas & Payload Caps',
-      symptom: 'Uploads suddenly fail with `413` or `504` errors when users send >6MB payloads, hit API Gateway’s 29s timeout, or exhaust account-wide concurrency.',
-      fix: 'Stream large binaries directly to object storage via presigned URLs, move slow work onto queues, and reserve concurrency for critical endpoints.',
+      title: 'Ignoring platform quotas and payload caps',
+      symptom: 'Uploads fail with `413` or `504` errors when users send payloads over 6MB, hit the 29-second API Gateway timeout, or exhaust account concurrency.',
+      fix: 'Upload large binaries directly to object storage through presigned URLs, move slow work onto queues, and reserve concurrency for critical endpoints.',
     },
     {
-      title: 'Storing State in Memory or Local `/tmp`',
-      symptom: 'In-memory rate limiters or cached files disappear randomly because requests hit different containers.',
-      fix: 'Keep state in external managed stores (Redis, DynamoDB, Postgres, S3).',
+      title: 'Storing state in memory or local `/tmp`',
+      symptom: 'In-memory rate limiters or cached files disappear unpredictably because requests land on different containers.',
+      fix: 'Store shared state in managed external services such as Redis, DynamoDB, Postgres, or S3.',
     },
   ],
   miniChecks: [
     {
       id: 'sl-check-1',
       prompt:
-        'An accounting tool generates monthly PDF tax summaries on the 1st of every month — idle 29 days, then 40,000 PDFs in 2 hours.',
+        'An accounting tool generates monthly PDF tax summaries on the 1st of each month. It sits idle for 29 days, then generates 40,000 PDFs in 2 hours.',
       isGoodFit: true,
       explanation:
-        'Ideal Serverless workload! You pay virtually $0 for 29 days of the month, then scale out automatically to crunch 40,000 PDFs in parallel.',
+        'This is a strong fit for Serverless. You pay near $0 for 29 days each month, then scale out to generate 40,000 PDFs in parallel.',
     },
     {
       id: 'sl-check-2',
@@ -525,19 +525,19 @@ export async function checkoutHandler(order: { id: string; total: number }) {
       isGoodFit: false,
       betterAlternative: 'microservices',
       explanation:
-        'Poor fit for Serverless. Short-lived stateless functions aren’t built for stateful, long-lived 60Hz game loops — dedicated stateful game servers or container services fit far better.',
+        'This is a poor fit for Serverless. Short-lived stateless functions cannot hold stateful 60Hz game loops. Dedicated stateful game servers or container services fit better.',
     },
   ],
   practiceProjects: [
     {
       id: 'proj-sl-thumbnail',
       architectureId: 'serverless',
-      title: 'On-Demand Image Thumbnail & Watermark Function',
+      title: 'On-demand image thumbnail and watermark function',
       difficulty: 'starter',
-      estimatedTime: '2–3 hours',
+      estimatedTime: '2 to 3 hours',
       summary:
-        'Deploy a single stateless TypeScript function that resizes uploaded images or adds a text watermark on demand with zero always-on servers.',
-      suggestedStack: ['TypeScript', 'Vercel Functions / Cloudflare Workers / AWS SAM', 'Sharp or Canvas', 'Object Storage (R2/S3)'],
+        'Deploy one stateless TypeScript function that resizes uploaded images or adds a text watermark on demand without always-on servers.',
+      suggestedStack: ['TypeScript', 'Vercel Functions, Cloudflare Workers, or AWS SAM', 'Sharp or Canvas', 'R2 or S3 object storage'],
       folderStructure: `snap-watermark/
 ├── api/
 │   ├── health.ts        (fast sanity check)
@@ -549,38 +549,38 @@ export async function checkoutHandler(order: { id: string; total: number }) {
         {
           id: 'sl-p1-m1',
           title: 'Create a stateless `watermark.ts` endpoint',
-          detail: 'Accept an image URL or multipart upload, validate file type & size (< 5MB), and return a resized image.',
+          detail: 'Accept an image URL or multipart upload, validate file type and size under 5MB, and return a resized image.',
         },
         {
           id: 'sl-p1-m2',
           title: 'Hoist reusable clients outside the handler',
-          detail: 'Initialize your storage/HTTP client at module top-level and log cold vs. warm invocation timing.',
+          detail: 'Initialize your storage or HTTP client at module top level and log cold versus warm invocation timing.',
         },
         {
           id: 'sl-p1-m3',
-          title: 'Add strict timeout & input guardrails',
-          detail: 'Reject oversized images cleanly with `413 Payload Too Large` before allocating memory.',
+          title: 'Add timeout and input guardrails',
+          detail: 'Reject oversized images with `413 Payload Too Large` before allocating memory.',
         },
         {
           id: 'sl-p1-m4',
-          title: 'Break it on purpose: Send a 10MB file & compare cold vs. warm logs',
-          detail: 'Verify oversized uploads fail fast with `413`, then let the function go idle and compare cold-start vs. warm-start latency in your structured logs.',
+          title: 'Break it on purpose by sending a 10MB file and comparing cold versus warm logs',
+          detail: 'Verify that oversized uploads fail fast with `413`. Let the function go idle, then compare cold-start and warm-start latency in structured logs.',
         },
       ],
       architectureRules: [
-        'Do not rely on local disk files surviving between requests — treat every invocation as potentially brand new.',
-        'Measure and log execution duration (`ms`) on every call to build intuition for serverless billing.',
+        'Do not assume local disk files survive between requests. Treat every invocation as a brand-new container.',
+        'Measure and log execution duration in `ms` on every call so you see how serverless billing scales.',
       ],
     },
     {
       id: 'proj-sl-webhooks',
       architectureId: 'serverless',
-      title: 'GitHub / Stripe Webhook-to-Discord Notifier',
+      title: 'GitHub or Stripe webhook-to-Discord notifier',
       difficulty: 'stretch',
       estimatedTime: '1 weekend',
       summary:
-        'Build a two-function pipeline: a fast intake function verifies webhook signatures and replies `202`, while a queued worker formats and posts Discord/Slack alerts.',
-      suggestedStack: ['TypeScript', 'AWS SAM / Serverless Framework / Upstash QStash', 'Zod', 'Discord/Slack Webhook'],
+        'Build a two-function pipeline. A fast intake function verifies webhook signatures and replies `202`, while a queued worker formats and posts Discord or Slack alerts.',
+      suggestedStack: ['TypeScript', 'AWS SAM, Serverless Framework, or Upstash QStash', 'Zod', 'Discord or Slack Webhook'],
       folderStructure: `webhook-notifier/
 ├── src/
 │   ├── functions/
@@ -592,39 +592,39 @@ export async function checkoutHandler(order: { id: string; total: number }) {
       milestones: [
         {
           id: 'sl-p2-m1',
-          title: 'Implement HMAC signature verification in Intake',
-          detail: 'Reject unsigned/tampered webhook requests with `401` in under 30ms.',
+          title: 'Implement HMAC signature verification in intake',
+          detail: 'Reject unsigned or tampered webhook requests with `401` in under 30ms.',
         },
         {
           id: 'sl-p2-m2',
           title: 'Push validated payloads to a queue and return `202`',
-          detail: 'Never wait for Discord/Slack’s API inside the webhook receiver so Stripe/GitHub never marks your endpoint as failing.',
+          detail: 'Do not wait for the Discord or Slack API inside the webhook receiver so Stripe and GitHub never mark your endpoint as failing.',
         },
         {
           id: 'sl-p2-m3',
-          title: 'Build the async worker with retry & DLQ handling',
-          detail: 'Simulate a Discord 500 error and verify the job retries automatically without losing the event.',
+          title: 'Build the async worker with retries and a DLQ',
+          detail: 'Simulate a Discord 500 error and verify that the job retries automatically without losing the event.',
         },
         {
           id: 'sl-p2-m4',
-          title: 'Break it on purpose: Replay a duplicate webhook & tamper with 1 byte',
-          detail: 'Send the exact same signed webhook twice to confirm deduplication, then alter 1 character in the JSON body to verify Intake rejects it with `401 Unauthorized`.',
+          title: 'Break it on purpose by replaying a duplicate webhook and altering 1 byte',
+          detail: 'Send the same signed webhook twice to confirm deduplication. Then alter 1 character in the JSON body to verify that intake rejects it with `401 Unauthorized`.',
         },
       ],
       architectureRules: [
-        'Keep `intakeWebhook` under 100ms p95 — zero external third-party HTTP calls in the intake path.',
-        'Include an event ID check so duplicate webhook deliveries don’t spam the same Discord alert twice.',
+        'Keep `intakeWebhook` under 100ms p95 with zero external third-party HTTP calls in the intake path.',
+        'Check the event ID so duplicate webhook deliveries do not post the same Discord alert twice.',
       ],
       starterHints: [
         {
           id: 'sl-p2-hint-hmac',
-          label: 'Raw-Body HMAC Verification',
+          label: 'Raw-body HMAC verification',
           summary:
-            'Always compute the HMAC over the exact raw request string/buffer BEFORE `JSON.parse()`, and compare with `crypto.timingSafeEqual`.',
+            'Compute the HMAC over the raw request string or buffer before calling `JSON.parse()`, and compare signatures with `crypto.timingSafeEqual`.',
           steps: [
-            'Check the provider’s timestamp header first and reject requests older than 5 minutes.',
-            'Compute `createHmac("sha256", secret).update(rawBody).digest()` and compare with `timingSafeEqual`.',
-            'Deduplicate by the provider’s delivery/event ID in Redis (`SETNX evt:<id> 1 EX 86400`) or SQLite.',
+            'Check the provider timestamp header first and reject requests older than 5 minutes.',
+            'Compute `createHmac("sha256", secret).update(rawBody).digest()` and compare it using `timingSafeEqual`.',
+            'Deduplicate by the provider delivery or event ID in Redis using `SETNX evt:<id> 1 EX 86400` or in SQLite.',
           ],
           code: {
             filename: 'src/shared/verifySignature.ts',
@@ -641,15 +641,15 @@ export function isValidHmac(rawBody: Buffer, headerSigHex: string, secret: strin
     },
   ],
   comparisonProfile: {
-    idealTeamSize: '1–15 engineers (or any team for event glue)',
+    idealTeamSize: '1 to 15 engineers, or any team for event glue',
     deploymentUnit: 'Individual stateless functions',
-    scalingStyle: 'Automatic per-request scale to zero & burst',
+    scalingStyle: 'Automatic per-request scale to zero and burst',
     opsComplexity: 'Low',
     devVelocityEarly: 'High',
     faultIsolation: 'High',
     costAtIdle: 'Near Zero',
     dataConsistency: 'Per-Function / Mixed',
-    typicalDatastore: 'Pooled/HTTP Postgres, DynamoDB, S3/R2 Object Storage',
-    bestFor: 'Spiky traffic, scheduled jobs, webhooks, media/file processing, zero-idle cost',
+    typicalDatastore: 'Pooled or HTTP Postgres, DynamoDB, and S3 or R2 object storage',
+    bestFor: 'Spiky traffic, scheduled jobs, webhooks, media processing, and near-zero idle cost',
   },
 };

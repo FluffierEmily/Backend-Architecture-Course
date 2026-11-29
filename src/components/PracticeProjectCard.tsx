@@ -55,7 +55,7 @@ function buildMarkdownBrief(project: PracticeProject): string {
     '```',
     '',
     '## Milestones',
-    ...project.milestones.map((m) => `- [ ] **${m.title}** — ${m.detail}`),
+    ...project.milestones.map((m) => `- [ ] **${m.title}.** ${m.detail}`),
     '',
     '## Key Architectural Rules ("Don\'t Cheat")',
     ...project.architectureRules.map((r) => `- ${r}`),

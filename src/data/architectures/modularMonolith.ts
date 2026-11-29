@@ -5,37 +5,37 @@ export const modularMonolithModule: ArchitectureModule = {
   order: 1,
   name: 'Modular Monolith',
   shortName: 'Modular Monolith',
-  tagline: 'One deployable app, strictly divided into clean, independent business modules.',
+  tagline: 'One deployable backend divided into independent business modules with explicit boundaries.',
   accentColor: 'indigo',
   beginnerSummary:
-    'A Modular Monolith runs as a single backend application and deploys as one unit, but its internal codebase is organized by business domain (such as Billing, Projects, and Auth) with strict boundaries. You get the speed and simplicity of a monolith without turning your codebase into spaghetti.',
+    'A Modular Monolith runs as one backend application and deploys as one unit. The codebase separates code by business domain, such as Billing, Projects, and Auth, and blocks direct imports between module internals. Teams keep simple deployments and fast local debugging without cross-module coupling.',
   whenToUse: [
-    'Early-to-mid stage startups and small-to-medium teams (1–25 engineers).',
-    'Domains that are still evolving where business boundaries may shift.',
-    'Apps needing strong ACID database transactions across features with low operational overhead.',
-    'When shipping features quickly matters more than scaling one component to millions of requests.',
+    'Your team has 1 to 25 engineers at an early or mid-stage company.',
+    'Your domain boundaries are still changing as the product matures.',
+    'Your features need ACID database transactions with low operational overhead.',
+    'Your team prioritizes fast feature delivery over scaling one component independently.',
   ],
   whenToAvoid: [
-    'Huge engineering organizations (50+ devs) stepping on each other’s release trains.',
-    'Workloads where one feature needs radically different hardware (e.g., GPU video transcoding vs. simple CRUD).',
-    'Strict compliance requirements forcing physical network isolation between subsystems.',
+    'An engineering organization has more than 50 engineers who block each other on shared release schedules.',
+    'One workload requires different hardware than the rest of the backend, for example GPU video transcoding alongside standard CRUD endpoints.',
+    'Compliance rules require physical network isolation between subsystems.',
   ],
   scenario: {
     company: 'PulseBoard',
     domain: 'B2B Team Project Management SaaS',
-    teamSize: '5 full-stack & backend engineers',
-    trafficProfile: 'Steady weekday business traffic (~40 requests/sec)',
+    teamSize: '5 full-stack and backend engineers',
+    trafficProfile: 'Steady weekday business traffic at about 40 requests per second',
     story:
-      'PulseBoard helps small agencies track projects, tasks, team permissions, and monthly subscriptions. Two months ago they nearly jumped straight to 6 microservices, until they realized they would spend half their week managing Kubernetes and network retries instead of talking to customers.',
+      'PulseBoard helps small agencies track projects, tasks, team permissions, and monthly subscriptions. Two months ago, the team planned to split the backend into 6 microservices. They stopped after realizing Kubernetes maintenance and network retries would take half of every work week away from customer features.',
     whyThisArchitecture:
-      'With 5 engineers, deploying one TypeScript API divided into isolated modules (Auth, Projects, Billing, Notifications) lets them ship daily, run local tests in seconds, and extract a single module into a separate service later only if real traffic demands it.',
+      'Five engineers deploy one TypeScript API split into four isolated modules for Auth, Projects, Billing, and Notifications. They ship daily and run local tests in seconds. If one module later outgrows the shared process, the team can extract it into a standalone service.',
   },
   diagram: {
     normalSummary:
-      'Requests enter one HTTP server and route to clean domain modules. Modules talk through explicit public TypeScript interfaces rather than reaching into each other’s database tables.',
+      'Requests enter one HTTP server and route to isolated domain modules. Modules call each other through public TypeScript interfaces and never query another module\'s database tables.',
     failureTitle: 'What happens if a module throws an unhandled error or leaks memory?',
     failureSummary:
-      'Because all modules share one process, a memory leak or crash in one module can bring down the entire app — though good error boundaries and multiple stateless replicas reduce the impact.',
+      'All modules share one process, so a memory leak or unhandled crash in one module can take down the entire application. Error boundaries and multiple stateless replicas limit user impact.',
     nodes: [
       {
         id: 'client',
@@ -44,8 +44,8 @@ export const modularMonolithModule: ArchitectureModule = {
         kind: 'client',
         x: 75,
         y: 170,
-        beginnerSummary: 'Sends standard HTTPS requests to a single backend API URL.',
-        failureNote: 'Users see a 502/503 if the single process crashes without healthy replicas.',
+        beginnerSummary: 'The client sends HTTPS requests to one backend API URL.',
+        failureNote: 'Users receive 502 or 503 errors if the process crashes without healthy replicas.',
       },
       {
         id: 'router',
@@ -54,8 +54,8 @@ export const modularMonolithModule: ArchitectureModule = {
         kind: 'gateway',
         x: 245,
         y: 170,
-        beginnerSummary: 'Authenticates requests and hands them to the right internal domain module.',
-        failureNote: 'Shares the same Node.js process as the modules behind it.',
+        beginnerSummary: 'The router authenticates incoming requests and dispatches them to the matching domain module.',
+        failureNote: 'The router runs inside the same Node.js process as the modules behind it.',
       },
       {
         id: 'projects',
@@ -64,8 +64,8 @@ export const modularMonolithModule: ArchitectureModule = {
         kind: 'module',
         x: 455,
         y: 75,
-        beginnerSummary: 'Owns boards and tasks. Calls Billing through BillingApi — never queries billing tables directly.',
-        failureNote: 'Throws a caught error normally, but an unguarded crash impacts the shared process.',
+        beginnerSummary: 'This module owns boards and tasks. It calls Billing through BillingApi and never queries billing tables directly.',
+        failureNote: 'Caught errors stay local to the request, but an unhandled crash stops the shared process.',
       },
       {
         id: 'billing',
@@ -74,8 +74,8 @@ export const modularMonolithModule: ArchitectureModule = {
         kind: 'module',
         x: 455,
         y: 170,
-        beginnerSummary: 'Single source of truth for subscription limits, invoices, and plan upgrades.',
-        failureNote: 'If Billing has a memory leak, it starves Projects and Notifications in the same process.',
+        beginnerSummary: 'This module owns subscription limits, invoices, and plan upgrades.',
+        failureNote: 'A memory leak in Billing starves Projects and Notifications because they share one process.',
       },
       {
         id: 'notifications',
@@ -84,8 +84,8 @@ export const modularMonolithModule: ArchitectureModule = {
         kind: 'module',
         x: 455,
         y: 265,
-        beginnerSummary: 'Listens to internal domain events (e.g., TaskAssigned) to send emails cleanly.',
-        failureNote: 'Slow email retries inside the process can tie up memory if not offloaded carefully.',
+        beginnerSummary: 'This module subscribes to internal domain events, such as TaskAssigned, to send emails.',
+        failureNote: 'Slow email retries inside the web process consume memory unless a background queue handles them.',
       },
       {
         id: 'db',
@@ -94,8 +94,8 @@ export const modularMonolithModule: ArchitectureModule = {
         kind: 'database',
         x: 690,
         y: 170,
-        beginnerSummary: 'One database server for simplicity, logically split into schemas (projects.*, billing.*) owned by each module.',
-        failureNote: 'One heavy unindexed query in Projects can slow down Billing queries on the same DB.',
+        beginnerSummary: 'One PostgreSQL server stores all data, separated into private schemas like projects.* and billing.* for each module.',
+        failureNote: 'One slow unindexed query in Projects can saturate connections and slow down Billing queries on the same DB.',
       },
     ],
     edges: [
@@ -111,65 +111,65 @@ export const modularMonolithModule: ArchitectureModule = {
   deepDiveConcepts: [
     {
       id: 'mm-in-process-reliability',
-      badge: 'Reliability Caveat',
-      title: 'In-Process Events vs. Persistent Job Queues',
+      badge: 'Reliability caveat',
+      title: 'In-process events versus persistent job queues',
       summary:
-        'An in-process event bus keeps modules decoupled inside one Node.js server, but events held only in RAM vanish immediately if the server crashes or restarts mid-deploy.',
+        'An in-process event bus decouples modules inside one Node.js server. Events held only in RAM disappear if the server crashes or restarts during a deploy.',
       bulletPoints: [
-        'Safe for in-process events: updating non-critical caches, local audit logs, or lightweight UI notifications.',
-        'Use a persistent queue (BullMQ, pg-boss, or a Postgres Outbox table) for anything that MUST NOT be lost: billing receipts, password reset emails, or webhook deliveries.',
+        'Use in-process events for non-critical work like local cache updates, audit logs, or lightweight UI notifications.',
+        'Use a persistent queue such as BullMQ, pg-boss, or a PostgreSQL Outbox table for billing receipts, password reset emails, and webhook deliveries that must survive restarts.',
       ],
       keyTakeaway:
-        'You don’t need microservices to get durable async jobs — a Modular Monolith paired with one Redis/Postgres job queue handles 95% of real-world background work.',
+        'A Modular Monolith paired with one Redis or PostgreSQL job queue handles durable background work without microservices.',
     },
     {
       id: 'mm-event-loop',
-      badge: 'Node.js Runtime',
-      title: 'Protecting the Shared Event Loop',
+      badge: 'Node.js runtime',
+      title: 'Protecting the shared event loop',
       summary:
-        'Because all modules share one Node.js process, CPU-heavy work (large CSV exports, PDF rendering, slow synchronous crypto) in a single module freezes incoming HTTP requests for EVERY module at once.',
+        'All modules share one Node.js process. CPU-heavy work in one module, such as large CSV exports, PDF rendering, or synchronous cryptography, blocks incoming HTTP requests for every module.',
       bulletPoints: [
-        'Keep HTTP request handlers I/O-bound and fast.',
-        'Offload heavy CPU jobs to a separate worker process (sharing the same repo!) or Node Worker Threads.',
+        'Keep HTTP request handlers I/O-bound and short.',
+        'Move heavy CPU jobs to a separate worker process from the same repository or to Node Worker Threads.',
       ],
       keyTakeaway:
-        'Shared process = shared blast radius for CPU spikes and memory leaks. Isolate heavy compute into background worker processes.',
+        'A shared process shares CPU spikes and memory leaks across modules. Isolate heavy compute in background worker processes.',
     },
     {
       id: 'mm-boundary-enforcement',
-      badge: 'CI & Architecture Hygiene',
-      title: 'Enforcing Boundaries & Background Workers in Practice',
+      badge: 'CI and architecture hygiene',
+      title: 'Enforcing boundaries and background workers',
       summary:
-        'Good intentions fade under deadlines. Real Modular Monoliths stay clean because CI blocks bad imports automatically and heavy jobs run in a separate worker process from the same repo.',
+        'Teams skip manual conventions under deadline pressure. Production Modular Monoliths keep module boundaries intact because CI blocks invalid imports and a separate worker process runs heavy jobs from the same repository.',
       bulletPoints: [
-        'Use `eslint-plugin-boundaries`, `dependency-cruiser`, or TypeScript project references so CI rejects any import reaching past another module’s `publicApi.ts`.',
-        'Run two processes from the same codebase: `node dist/web.js` for fast HTTP traffic and `node dist/worker.js` for scheduled reports, email batches, and heavy exports.',
+        'Configure `eslint-plugin-boundaries`, `dependency-cruiser`, or TypeScript project references so CI rejects any import that bypasses another module\'s `publicApi.ts`.',
+        'Run two processes from the same codebase, using `node dist/web.js` for HTTP traffic and `node dist/worker.js` for scheduled reports, email batches, and heavy exports.',
       ],
       keyTakeaway:
-        'Automate boundary checks in CI and separate HTTP vs. worker processes — that single habit prevents 90% of monoliths from decaying into spaghetti.',
+        'Automated CI boundary checks and separate web and worker processes keep a Modular Monolith maintainable as the codebase grows.',
     },
     {
       id: 'mm-bounded-contexts',
-      badge: 'Domain Modeling',
-      title: 'How to Draw Clean Module Boundaries (Bounded Contexts)',
+      badge: 'Domain modeling',
+      title: 'Drawing module boundaries with Bounded Contexts',
       summary:
-        'Beginners often ask "where does one module end and another begin?" Group code by business capability and change frequency (Bounded Contexts) rather than splitting by database table.',
+        'Group code into modules by business capability and change frequency rather than by database table. Each Bounded Context owns the data and logic for one business area.',
       bulletPoints: [
-        'A "User" means credentials & MFA to Auth, a seat count & invoice contact to Billing, and an assignee name to Projects — let each module model only the fields it owns.',
-        'Cohesion heuristic: if two folders constantly change together in the same pull request, they belong inside the same module; if separate squads own different cadences (Conway’s Law), draw a boundary between them.',
+        'Let each module model only the user fields it owns. Auth stores credentials and MFA, Billing tracks seat counts and invoice contacts, and Projects stores assignee names.',
+        'Merge folders that change together in the same pull requests into one module. Split code owned by different teams on different release schedules into separate modules.',
       ],
       keyTakeaway:
-        'Draw module lines around independent business capabilities, not CRUD tables — cohesive boundaries keep cross-module calls rare and clean.',
+        'Draw module boundaries around independent business capabilities instead of CRUD tables so cross-module calls stay rare.',
     },
   ],
   codeComparisons: [
     {
       id: 'mm-cross-module-db',
-      title: 'Cross-Module Database Coupling vs. Module Public API',
-      subtitle: 'Keep each module’s database tables private behind a clean interface.',
+      title: 'Cross-module database coupling versus a module public API',
+      subtitle: 'Keep each module\'s database tables private behind an explicit interface.',
       context:
-        'When a user creates a new project in PulseBoard, the Projects module must verify whether their workspace plan allows more projects.',
-      problemTitle: 'Pitfall: Reaching straight into Billing’s SQL tables',
+        'When a user creates a new project in PulseBoard, the Projects module checks whether the workspace plan allows more projects.',
+      problemTitle: 'Querying Billing\'s SQL tables directly',
       problemFile: 'src/modules/projects/createProject.ts',
       problemCode: `import { db } from '../../shared/db';
 
@@ -193,7 +193,7 @@ export async function createProject(orgId: string, name: string) {
 
   return db.projects.insert({ orgId, name });
 }`,
-      refactoredTitle: 'Refactored: Calling Billing’s explicit public contract',
+      refactoredTitle: 'Calling Billing\'s public contract',
       refactoredFile: 'src/modules/projects/createProject.ts',
       refactoredCode: `import { billingApi } from '../billing/publicApi';
 import { projectRepo } from './projectRepo';
@@ -216,35 +216,35 @@ export async function createProject(orgId: string, name: string) {
       annotations: [
         {
           id: 'mm-1-sql-leak',
-          label: '1. Hidden Table Coupling',
+          label: '1. Hidden table coupling',
           problemLines: [4, 10],
           refactoredLines: [1, 1],
           severity: 'high',
           problemExplanation:
-            'The Projects module queries `billing_subscriptions` directly. If the Billing team renames `max_projects` or switches to add-on seats, the Projects module silently breaks at runtime.',
+            'The Projects module queries `billing_subscriptions` directly. If the Billing team renames `max_projects` or switches to add-on seats, the Projects module breaks at runtime.',
           refactoredExplanation:
-            'Projects imports only `billingApi` from Billing’s public entrypoint. Billing can refactor its tables or pricing rules freely without breaking any other module.',
+            'Projects imports only `billingApi` from Billing\'s public entrypoint. Billing can refactor its tables or pricing rules without breaking other modules.',
         },
         {
           id: 'mm-1-business-rules',
-          label: '2. Duplicated Business Rules',
+          label: '2. Duplicated business rules',
           problemLines: [12, 19],
           refactoredLines: [7, 15],
           severity: 'medium',
           problemExplanation:
-            'Projects now re-implements Billing’s rules (`status === active`, comparing `max_projects`). What about grace periods or enterprise overrides? Those rules end up copy-pasted everywhere.',
+            'Projects re-implements Billing\'s rules by checking `status === \'active\'` and comparing `max_projects`. Rules like grace periods or enterprise overrides end up duplicated across modules.',
           refactoredExplanation:
-            'Billing owns 100% of quota logic inside `checkProjectQuota()`. Projects just checks `quota.allowed` — and if Billing is ever extracted into a microservice later, only `billingApi` changes to an HTTP call.',
+            'Billing owns all quota logic inside `checkProjectQuota()`. Projects checks `quota.allowed`. If the team later extracts Billing into a separate service, only `billingApi` changes to an HTTP call.',
         },
       ],
     },
     {
       id: 'mm-god-service',
-      title: 'Tangled Side Effects vs. In-Process Domain Events',
+      title: 'Tangled side effects versus in-process domain events',
       subtitle: 'Prevent circular imports by decoupling secondary reactions from core writes.',
       context:
-        'When a PulseBoard task is marked complete, the system needs to notify watchers, update weekly team stats, and trigger Slack integrations.',
-      problemTitle: 'Pitfall: One giant function importing every other module',
+        'When a PulseBoard task is marked complete, the backend notifies watchers, updates weekly team stats, and triggers Slack integrations.',
+      problemTitle: 'One function importing every other module',
       problemFile: 'src/modules/projects/completeTask.ts',
       problemCode: `import { emailService } from '../notifications/emailService';
 import { slackClient } from '../integrations/slackClient';
@@ -261,7 +261,7 @@ export async function completeTask(taskId: string, userId: string) {
 
   return task;
 }`,
-      refactoredTitle: 'Refactored: Publishing a typed in-process domain event',
+      refactoredTitle: 'Publishing a typed in-process domain event',
       refactoredFile: 'src/modules/projects/completeTask.ts',
       refactoredCode: `import { domainEvents } from '../../shared/domainEvents';
 import { taskRepo } from './taskRepo';
@@ -282,37 +282,37 @@ export async function completeTask(taskId: string, userId: string) {
       annotations: [
         {
           id: 'mm-2-imports',
-          label: '1. Spiderweb Imports',
+          label: '1. Tangled cross-module imports',
           problemLines: [1, 3],
           refactoredLines: [1, 1],
           severity: 'high',
           problemExplanation:
-            'Projects imports internals of Notifications, Integrations, and Analytics. Soon Analytics imports Projects, creating circular dependencies and slow, brittle tests.',
+            'Projects imports internals from Notifications, Integrations, and Analytics. Once Analytics imports Projects, circular dependencies form and tests slow down.',
           refactoredExplanation:
-            'Projects depends only on a tiny typed `domainEvents` bus. Other modules subscribe to `task.completed` on their own without Projects even knowing they exist.',
+            'Projects depends only on the typed `domainEvents` bus. Other modules subscribe to `task.completed` independently while Projects stays unaware of its listeners.',
         },
         {
           id: 'mm-2-fragility',
-          label: '2. Fragile Inline Side Effects',
+          label: '2. Fragile inline side effects',
           problemLines: [9, 12],
           refactoredLines: [7, 13],
           severity: 'medium',
           problemExplanation:
-            'If Slack’s API times out on line 11, `completeTask()` throws an error and analytics never updates — even though the task was already completed!',
+            'If Slack\'s API times out on line 11, `completeTask()` throws an error and Analytics never updates even though the task write already succeeded.',
           refactoredExplanation:
-            'Each listener handles its own errors independently. Note: for mission-critical work that must survive server crashes/restarts, persist these events in a job queue (BullMQ/pg-boss) instead of memory.',
+            'Each listener handles its own errors independently. For work that must survive server crashes or restarts, persist these events in a job queue like BullMQ or pg-boss instead of memory.',
         },
       ],
       howToImplement: [
         {
           id: 'mm-isolated-event-bus',
-          label: 'Isolate Listener Errors in eventBus.ts',
+          label: 'Isolate listener errors in eventBus.ts',
           summary:
-            'A standard Node `EventEmitter` can crash the process or skip other subscribers if one listener throws — wrap each handler with `Promise.allSettled`.',
+            'A standard Node `EventEmitter` can crash the process or skip remaining subscribers when one listener throws. Wrap every handler call with `Promise.allSettled`.',
           steps: [
             'Store listeners in a `Map<eventName, Handler[]>` inside `shared/domainEvents.ts`.',
-            'When `publish()` runs, execute every listener inside `Promise.allSettled(...)` so a bug in Slack notifications never breaks `completeTask()` or blocks Analytics.',
-            'Log any rejected listener with the event name and `correlationId` so failures never vanish silently.',
+            'Run every listener inside `Promise.allSettled(...)` when `publish()` executes so a failure in Slack notifications does not break `completeTask()` or block Analytics.',
+            'Log each rejected listener with the event name and `correlationId` so failures stay visible.',
           ],
           code: {
             filename: 'src/shared/domainEvents.ts',
@@ -332,11 +332,11 @@ export async function completeTask(taskId: string, userId: string) {
     },
     {
       id: 'mm-event-loop-blocking',
-      title: 'Blocking the Shared Event Loop vs. Background Worker Queue',
-      subtitle: 'One CPU-heavy route inside a Node.js monolith can freeze every other module.',
+      title: 'Blocking the shared event loop versus a background worker queue',
+      subtitle: 'One CPU-heavy route inside a Node.js monolith blocks every other module.',
       context:
-        'A PulseBoard enterprise customer clicks "Export All 80,000 Tasks to CSV" right while other teams are logging in and updating boards.',
-      problemTitle: 'Pitfall: Heavy synchronous loop freezing the shared Node.js thread',
+        'A PulseBoard enterprise customer exports 80,000 tasks to CSV while other teams log in and update boards.',
+      problemTitle: 'Synchronous loop blocking the shared Node.js thread',
       problemFile: 'src/modules/reports/exportReport.ts',
       problemCode: `import { taskRepo } from '../projects/taskRepo';
 
@@ -353,7 +353,7 @@ export async function exportOrgReport(orgId: string) {
   // Auth, Billing & Projects ALL freeze for 4 seconds while this runs!
   return csv;
 }`,
-      refactoredTitle: 'Refactored: Enqueueing heavy work onto a persistent background worker',
+      refactoredTitle: 'Enqueueing heavy work onto a persistent background worker',
       refactoredFile: 'src/modules/reports/exportReport.ts',
       refactoredCode: `import { reportQueue } from '../../shared/jobQueue';
 
@@ -373,35 +373,35 @@ export async function requestOrgReport(orgId: string, requestedBy: string) {
       annotations: [
         {
           id: 'mm-3-blocking',
-          label: '1. Event-Loop Starvation',
+          label: '1. Event-loop starvation',
           problemLines: [6, 11],
           refactoredLines: [4, 8],
           severity: 'high',
           problemExplanation:
-            'Node.js runs JavaScript on a single main thread. Spending 4 seconds hashing 80,000 rows synchronously halts incoming HTTP requests across Auth, Billing, and Projects simultaneously.',
+            'Node.js runs JavaScript on one main thread. Hashing 80,000 rows synchronously for 4 seconds blocks incoming HTTP requests across Auth, Billing, and Projects.',
           refactoredExplanation:
-            'Pushing a tiny job payload onto a persistent queue hands the heavy CPU work to a dedicated background worker process (deployed from the same repo) so web traffic never stalls.',
+            'Enqueuing a small job payload onto a persistent queue moves heavy CPU work to a separate background worker process from the same repository. Incoming web requests stay responsive.',
         },
         {
           id: 'mm-3-fast-reply',
-          label: '2. Crash-Safe Async Response',
+          label: '2. Crash-safe async response',
           problemLines: [13, 14],
           refactoredLines: [10, 14],
           severity: 'medium',
           problemExplanation:
-            'If the user closes their browser or the server restarts mid-export, the work fails and may leak memory.',
+            'If the user closes the browser or the server restarts mid-export, the export fails and may leak memory.',
           refactoredExplanation:
-            'Returning `{ jobId, status: "queued" }` replies in milliseconds, survives server restarts, and notifies the user once the file is ready.',
+            'Returning `{ jobId, status: "queued" }` replies in milliseconds, survives server restarts, and lets the worker notify the user when the file is ready.',
         },
       ],
     },
     {
       id: 'mm-concurrency-race',
-      title: 'Read-Modify-Write Race Condition vs. Atomic Conditional Update',
-      subtitle: 'Checking state in JavaScript and updating SQL in two separate steps allows double-booking under concurrency.',
+      title: 'Read-modify-write race condition versus an atomic conditional update',
+      subtitle: 'Checking state in JavaScript and updating SQL in two separate queries allows double-booking under concurrency.',
       context:
-        'Two PulseBoard workspace admins simultaneously click "Claim Last Promo Seat" for the exact same seat pool.',
-      problemTitle: 'Pitfall: Checking seats in JS, then updating in a second query',
+        'Two PulseBoard workspace admins click "Claim Last Promo Seat" at the same time for the same seat pool.',
+      problemTitle: 'Checking seats in JavaScript before updating in a second query',
       problemFile: 'src/modules/billing/claimPromoSeat.ts',
       problemCode: `export async function claimPromoSeat(orgId: string, seatPoolId: string) {
   // Read-Modify-Write Race: two concurrent users both see remaining = 1!
@@ -420,7 +420,7 @@ export async function requestOrgReport(orgId: string, requestedBy: string) {
   );
   return { claimed: true, orgId };
 }`,
-      refactoredTitle: 'Refactored: Single atomic conditional SQL update + tenant scope',
+      refactoredTitle: 'Atomic conditional SQL update with tenant scope',
       refactoredFile: 'src/modules/billing/claimPromoSeat.ts',
       refactoredCode: `export async function claimPromoSeat(orgId: string, seatPoolId: string) {
   // Atomic conditional update: DB enforces concurrency & tenant scope in 1 step
@@ -440,80 +440,80 @@ export async function requestOrgReport(orgId: string, requestedBy: string) {
       annotations: [
         {
           id: 'mm-4-race',
-          label: '1. Read-Modify-Write Race Window',
+          label: '1. Read-modify-write race window',
           problemLines: [2, 9],
           refactoredLines: [2, 10],
           severity: 'high',
           problemExplanation:
-            'Between the `SELECT` on line 3 and the `UPDATE` on line 12, a second request reads the exact same `seats_remaining = 1` — both pass the `if` check and oversell the seat pool.',
+            'Between the `SELECT` on line 3 and the `UPDATE` on line 12, a second request reads the same `seats_remaining = 1` value. Both requests pass the `if` check and oversell the seat pool.',
           refactoredExplanation:
-            'Putting `AND seats_remaining >= 1` and `AND org_id = $2` directly in one atomic SQL `UPDATE ... RETURNING` lets PostgreSQL serialize the row write safely and also prevents cross-tenant IDOR bugs.',
+            'Placing `AND seats_remaining >= 1` and `AND org_id = $2` in one atomic SQL `UPDATE ... RETURNING` lets PostgreSQL serialize the row write and blocks cross-tenant IDOR bugs.',
         },
         {
           id: 'mm-4-tenant-check',
-          label: '2. Safe Optimistic Concurrency',
+          label: '2. Optimistic concurrency and tenant ownership',
           problemLines: [11, 16],
           refactoredLines: [12, 15],
           severity: 'medium',
           problemExplanation:
-            'Writing back a JS-computed value (`pool.seats_remaining - 1`) silently overwrites concurrent updates and ignores `orgId` ownership on the row.',
+            'Writing back a JavaScript-computed value, `pool.seats_remaining - 1`, overwrites concurrent updates and ignores `orgId` ownership on the row.',
           refactoredExplanation:
-            'Incrementing a `version` column lets complex multi-field edits use Optimistic Locking (`WHERE version = $expected`), while HTTP `Idempotency-Key` headers stop client network retries.',
+            'Incrementing a `version` column supports Optimistic Locking with `WHERE version = $expected` for multi-field edits. HTTP `Idempotency-Key` headers prevent duplicate mutations from client network retries.',
         },
       ],
     },
   ],
   bestPractices: [
     {
-      title: 'Organize Folders by Domain, Not by Technical Layer',
+      title: 'Organize folders by domain instead of technical layer',
       detail:
-        'Group files as `modules/billing/*` and `modules/projects/*` rather than putting every controller in one giant `controllers/` folder.',
+        'Group files under `modules/billing/*` and `modules/projects/*` rather than placing every controller in one `controllers/` folder.',
     },
     {
-      title: 'Enforce Module Boundaries Automatically',
+      title: 'Enforce module boundaries in CI',
       detail:
-        'Use ESLint import rules (like `eslint-plugin-boundaries`) so CI fails immediately if one module imports another module’s internal files.',
+        'Configure ESLint import rules such as `eslint-plugin-boundaries` so CI fails whenever a module imports another module\'s internal files.',
     },
     {
-      title: 'Give Each Module Its Own Database Schema or Table Prefix',
+      title: 'Assign each module its own database schema or table prefix',
       detail:
-        'Even inside one PostgreSQL instance, separate schemas (`billing.*`, `projects.*`) make table ownership obvious and future extraction painless.',
+        'Inside one PostgreSQL instance, separate schemas like `billing.*` and `projects.*` make table ownership explicit and simplify future extraction.',
     },
     {
-      title: 'Use a Persistent Queue for Critical Background Work',
+      title: 'Use a persistent queue for critical background work',
       detail:
-        'In-memory events disappear on restart. Back emails, reports, and webhooks with a persistent queue (BullMQ / pg-boss) and run heavy CPU jobs in a separate worker process.',
+        'In-memory events disappear on restart. Back emails, reports, and webhooks with a persistent queue like BullMQ or pg-boss, and run heavy CPU jobs in a separate worker process.',
     },
     {
-      title: 'Return Plain DTOs Across Module Boundaries',
+      title: 'Return plain DTOs across module boundaries',
       detail:
-        'Expose simple TypeScript data objects from `publicApi.ts` rather than raw ORM entities with lazy-loaded database handles that leak persistence coupling.',
+        'Expose plain TypeScript data objects from `publicApi.ts` instead of raw ORM entities with lazy-loaded database handles that leak persistence coupling.',
     },
     {
-      title: 'Route Heavy Reporting Queries to a Read Replica',
+      title: 'Route heavy reporting queries to a read replica',
       detail:
-        'Point analytics dashboards and bulk CSV exports at a read replica so expensive read queries never starve core transactional writes (keep post-write user reads on primary to avoid replication lag).',
+        'Send analytics dashboards and bulk CSV exports to a read replica so expensive read queries do not starve transactional writes. Keep post-write user reads on the primary database to avoid replication lag.',
     },
     {
-      title: 'Scope Every Query & Cache Key by Tenant ID (Multi-Tenant Safety)',
+      title: 'Scope every query and cache key by tenant ID',
       detail:
-        'In B2B SaaS monoliths, enforce `org_id` / `tenant_id` in PostgreSQL Row-Level Security (RLS) and prefix Redis keys (`tenant:{id}:*`) so a missing `WHERE` filter can never leak another customer’s data.',
+        'In B2B SaaS monoliths, enforce `org_id` or `tenant_id` with PostgreSQL RLS and prefix Redis keys with `tenant:{id}:*` so a missing `WHERE` filter cannot leak another customer\'s data.',
     },
   ],
   pitfalls: [
     {
-      title: 'The "Big Ball of Mud" Drift',
-      symptom: 'Developers take shortcuts under deadline pressure and import helpers/repositories across folders.',
+      title: 'Drift into a tangled monolith',
+      symptom: 'Developers take shortcuts under deadline pressure and import helpers or repositories across module folders.',
       fix: 'Expose one `publicApi.ts` file per module and block deep cross-module imports in your linter.',
       howToImplement: {
         id: 'mm-eslint-boundaries',
-        label: 'Enforce Boundaries in ESLint',
+        label: 'Enforce boundaries in ESLint',
         summary:
-          'Configure `eslint-plugin-boundaries` (or `no-restricted-imports`) so CI fails the moment one module reaches past another module’s `publicApi.ts`.',
+          'Configure `eslint-plugin-boundaries` or `no-restricted-imports` so CI fails whenever one module imports past another module\'s `publicApi.ts`.',
         steps: [
-          'Keep every module’s public functions in `src/modules/<name>/publicApi.ts` and internal repos/helpers in sibling files.',
-          'Add a simple import restriction rule in `eslint.config.js` blocking deep imports into `../<other-module>/*` except `publicApi`.',
-          'Run ESLint in CI on every pull request so boundary drift is caught automatically.',
+          'Keep each module\'s public functions in `src/modules/<name>/publicApi.ts` and internal repositories or helpers in sibling files.',
+          'Add an import restriction rule in `eslint.config.js` that blocks deep imports into `../<other-module>/*` except `publicApi`.',
+          'Run ESLint in CI on every pull request so boundary violations fail the build.',
         ],
         code: {
           filename: 'eslint.config.js',
@@ -530,43 +530,43 @@ rules: {
       },
     },
     {
-      title: 'Missing Tenant Isolation (Cross-Tenant Leaks & IDOR)',
-      symptom: 'A user changes `/api/projects/104` to `/api/projects/105` and views another organization’s records or cached response.',
-      fix: 'Require `tenantId` from the verified auth context in every repository call, enable Postgres RLS, and include `tenantId` in cache keys.',
+      title: 'Missing tenant isolation and IDOR leaks',
+      symptom: 'A user changes `/api/projects/104` to `/api/projects/105` and views another organization\'s records or cached response.',
+      fix: 'Require `tenantId` from the verified auth context in every repository call, enable PostgreSQL RLS, and include `tenantId` in cache keys.',
     },
     {
-      title: 'Offset Pagination & Unbounded List Queries',
-      symptom: 'Endpoints like `GET /tasks?page=500` (`OFFSET 25000`) scan tens of thousands of rows and spike database CPU as tables grow.',
-      fix: 'Use cursor/keyset pagination (`WHERE created_at < $cursor LIMIT 50`) and always enforce a strict max page size.',
+      title: 'Offset pagination and unbounded list queries',
+      symptom: 'Endpoints like `GET /tasks?page=500` with `OFFSET 25000` scan tens of thousands of rows and spike database CPU as tables grow.',
+      fix: 'Use cursor or keyset pagination with `WHERE created_at < $cursor LIMIT 50` and enforce a maximum page size.',
     },
     {
-      title: 'Blocking the Shared Event Loop',
-      symptom: 'One heavy report export or image resize makes login and unrelated endpoints time out for every user.',
+      title: 'Blocking the shared event loop',
+      symptom: 'One heavy report export or image resize causes login and unrelated endpoints to time out for every user.',
       fix: 'Move CPU-intensive tasks out of the HTTP process into background worker processes or Worker Threads.',
     },
     {
-      title: 'Losing In-Process Events on Crash or Deploy',
-      symptom: 'Welcome emails or billing syncs randomly vanish whenever a container restarts during a rolling deploy.',
-      fix: 'Persist critical events in a database Outbox table or durable job queue instead of fire-and-forget RAM emitters.',
+      title: 'Losing in-process events on crash or deploy',
+      symptom: 'Welcome emails or billing syncs disappear whenever a container restarts during a rolling deploy.',
+      fix: 'Persist critical events in a database Outbox table or durable job queue instead of fire-and-forget in-memory emitters.',
     },
     {
-      title: 'Shared Mega-ORM Models',
-      symptom: 'Every module imports one giant 40-column `User` or `Organization` ORM class with cascading relations, turning every schema tweak into a repo-wide refactor.',
-      fix: 'Keep each module’s persistence model focused on its own columns and pass lightweight DTOs across module boundaries.',
+      title: 'Shared oversized ORM models',
+      symptom: 'Every module imports one 40-column `User` or `Organization` ORM class with cascading relations, so any schema change forces edits across the repository.',
+      fix: 'Keep each module\'s persistence model scoped to its own columns and pass lightweight DTOs across module boundaries.',
     },
     {
-      title: 'Cross-Module Long Transactions & DB Locks',
-      symptom: 'Wrapping calls across 4 modules inside one long database transaction triggers lock contention, slow checkouts, and random deadlocks.',
-      fix: 'Keep SQL transactions small and scoped to one module’s tables; coordinate secondary side effects after commit via events or a job queue.',
+      title: 'Cross-module long transactions and DB locks',
+      symptom: 'Wrapping calls across 4 modules inside one long database transaction causes lock contention, slow checkouts, and deadlocks.',
+      fix: 'Keep SQL transactions short and scoped to one module\'s tables. Trigger secondary side effects after commit through events or a job queue.',
       howToImplement: {
         id: 'mm-db-timeouts-indexes',
-        label: 'Guard Shared Postgres With Query Budgets',
+        label: 'Guard shared PostgreSQL with query budgets',
         summary:
           'Protect healthy modules from one slow unindexed query or stuck transaction on the shared database.',
         steps: [
-          'Set a default `statement_timeout` (e.g., `5000ms`) on your web DB pool so a runaway query cancels automatically instead of pinning connections.',
-          'Run `EXPLAIN ANALYZE` on any query over 100ms and add composite indexes matching your `WHERE` + `ORDER BY` columns (like `(org_id, created_at DESC)`).',
-          'Never make external HTTP calls (Stripe, Slack, email) inside an open `db.transaction()` — commit first, then enqueue the side effect.',
+          'Set a default `statement_timeout`, for example `5000ms`, on the web DB pool so runaway queries cancel instead of pinning connections.',
+          'Run `EXPLAIN ANALYZE` on any query over 100ms and add composite indexes matching the `WHERE` and `ORDER BY` columns, such as `(org_id, created_at DESC)`.',
+          'Avoid external HTTP calls to Stripe, Slack, or email providers inside an open `db.transaction()`. Commit first, then enqueue the side effect.',
         ],
         code: {
           filename: 'src/shared/db.ts',
@@ -579,19 +579,19 @@ rules: {
       },
     },
     {
-      title: 'Premature Extraction to Microservices',
-      symptom: 'Splitting a clean 3-developer monolith into 8 network services before hitting any real team or scaling bottleneck.',
-      fix: 'Wait until a specific module genuinely needs independent deploys or dedicated scaling before extracting it.',
+      title: 'Premature extraction to microservices',
+      symptom: 'A 3-developer team splits a working monolith into 8 network services before hitting a team or scaling bottleneck.',
+      fix: 'Wait until a specific module needs independent deploys or dedicated scaling before extracting it.',
     },
   ],
   miniChecks: [
     {
       id: 'mm-check-1',
       prompt:
-        'A 4-person startup is building an MVP for a veterinary clinic scheduling & invoicing app with a 10-week launch deadline.',
+        'A 4-person startup is building an MVP for a veterinary clinic scheduling and invoicing application with a 10-week launch deadline.',
       isGoodFit: true,
       explanation:
-        'Great fit! A Modular Monolith gives a 4-person team maximum shipping speed, simple local debugging, and easy ACID transactions across appointments and invoices — while keeping modules clean as the product matures.',
+        'A Modular Monolith gives a 4-person team fast feature delivery, simple local debugging, and ACID transactions across appointments and invoices. Module boundaries keep the codebase organized as the product grows.',
     },
     {
       id: 'mm-check-2',
@@ -600,19 +600,19 @@ rules: {
       isGoodFit: false,
       betterAlternative: 'microservices',
       explanation:
-        'Not the best fit. At 90 engineers and multiple programming languages, a single deployable monolith becomes an organizational bottleneck — Microservices fit this team structure much better.',
+        'At 90 engineers and three programming languages, one deployable monolith becomes a release bottleneck. Microservices match this team structure better.',
     },
   ],
   practiceProjects: [
     {
       id: 'proj-mm-habits',
       architectureId: 'modular-monolith',
-      title: 'Personal Habit & Streak Tracker API',
+      title: 'Personal habit and streak tracker API',
       difficulty: 'starter',
-      estimatedTime: '2–4 hours',
+      estimatedTime: '2 to 4 hours',
       summary:
-        'Build a single TypeScript REST API organized into three strictly isolated modules: Users, Habits, and Streaks.',
-      suggestedStack: ['Node.js + TypeScript', 'Fastify or Express', 'SQLite (better-sqlite3 / Prisma)', 'ESLint boundaries'],
+        'Build one TypeScript REST API organized into three isolated modules: Users, Habits, and Streaks.',
+      suggestedStack: ['Node.js and TypeScript', 'Fastify or Express', 'SQLite with better-sqlite3 or Prisma', 'ESLint boundaries'],
       folderStructure: `habit-tracker/
 ├── src/
 │   ├── shared/
@@ -631,7 +631,7 @@ rules: {
         },
         {
           id: 'mm-p1-m2',
-          title: 'Implement habit check-ins via `habits` module',
+          title: 'Implement habit check-ins in the `habits` module',
           detail: 'Expose `POST /habits/:id/check-in` and save check-ins into a `habits_checkins` table.',
         },
         {
@@ -641,23 +641,23 @@ rules: {
         },
         {
           id: 'mm-p1-m4',
-          title: 'Break it on purpose: Test boundary lint & listener error logs',
-          detail: 'Temporarily import `streaks/repo.ts` from `habits` to verify ESLint fails, then throw an error inside the streak listener and confirm structured logs capture it without breaking check-in.',
+          title: 'Test boundary linting and listener error logs',
+          detail: 'Temporarily import `streaks/repo.ts` from `habits` to verify ESLint fails. Next, throw an error inside the streak listener and confirm structured logs capture it without failing check-in.',
         },
       ],
       architectureRules: [
-        'Never import another module’s `repo.ts` directly — only import from `publicApi.ts`.',
-        'Prefix every table with its module name (`users_*`, `habits_*`, `streaks_*`) and forbid cross-module SQL JOINs.',
+        'Import another module only through `publicApi.ts` and never import its `repo.ts` directly.',
+        'Prefix every table with its module name, such as `users_*`, `habits_*`, and `streaks_*`, and forbid cross-module SQL JOINs.',
       ],
       starterHints: [
         {
           id: 'mm-proj-hint-bus',
-          label: 'Safe In-Process Event Bus',
+          label: 'Safe in-process event bus',
           summary:
-            'Use `Promise.allSettled` inside `eventBus.ts` so throwing an error in `streaks/listener.ts` logs cleanly without failing `POST /habits/:id/check-in`.',
+            'Use `Promise.allSettled` inside `eventBus.ts` so an error in `streaks/listener.ts` logs without failing `POST /habits/:id/check-in`.',
           steps: [
             'Keep a `Map<string, Array<(payload: any) => Promise<void> | void>>` in `src/shared/eventBus.ts`.',
-            'Loop listeners with `Promise.allSettled` and log rejected outcomes with structured JSON.',
+            'Loop through listeners with `Promise.allSettled` and log rejected outcomes as structured JSON.',
           ],
           code: {
             filename: 'src/shared/eventBus.ts',
@@ -677,12 +677,12 @@ export const eventBus = {
     {
       id: 'proj-mm-library',
       architectureId: 'modular-monolith',
-      title: 'Neighborhood Library & Book-Lending Portal',
+      title: 'Neighborhood library and book-lending portal',
       difficulty: 'stretch',
       estimatedTime: '1 weekend',
       summary:
-        'Manage book inventory, member accounts, borrowing periods, and automatic late fines across four well-bounded modules.',
-      suggestedStack: ['Node.js + TypeScript', 'Fastify', 'PostgreSQL (separate schemas)', 'Vitest'],
+        'Manage book inventory, member accounts, borrowing periods, and automatic late fines across four bounded modules.',
+      suggestedStack: ['Node.js and TypeScript', 'Fastify', 'PostgreSQL with separate schemas', 'Vitest'],
       folderStructure: `library-monolith/
 ├── src/
 │   ├── shared/
@@ -697,45 +697,45 @@ export const eventBus = {
         {
           id: 'mm-p2-m1',
           title: 'Model private schemas for Catalog and Members',
-          detail: 'Expose `catalogApi.reserveCopy()` and `membersApi.isEligibleToBorrow()` as explicit contracts.',
+          detail: 'Expose `catalogApi.reserveCopy()` and `membersApi.isEligibleToBorrow()` as explicit module contracts.',
         },
         {
           id: 'mm-p2-m2',
           title: 'Orchestrate book checkout inside the Loans module',
-          detail: 'Check member eligibility and reserve a book copy through module interfaces — zero direct table reads.',
+          detail: 'Check member eligibility and reserve a book copy through module interfaces without direct table reads.',
         },
         {
           id: 'mm-p2-m3',
-          title: 'Trigger overdue fines via a `loan.returnedLate` event',
-          detail: 'Have the Fines module listen for late returns, create a fine record, and expose unpaid totals back to Members.',
+          title: 'Trigger overdue fines with a `loan.returnedLate` event',
+          detail: 'Have the Fines module subscribe to late returns, create a fine record, and expose unpaid totals to Members.',
         },
         {
           id: 'mm-p2-m4',
           title: 'Add an automated boundary check test',
-          detail: 'Write a quick Vitest or ESLint rule verifying no file imports another module’s private internals.',
+          detail: 'Write a Vitest test or ESLint rule that verifies no file imports another module\'s private internals.',
         },
         {
           id: 'mm-p2-m5',
-          title: 'Break it on purpose: Simulate a slow report & inspect latency logs',
+          title: 'Simulate a slow report and inspect latency logs',
           detail: 'Add a 2-second delay to a fines summary query, log request durations with a correlation ID, and observe why heavy reporting belongs in a worker or read replica.',
         },
       ],
       architectureRules: [
-        'Loans may call `catalogApi` and `membersApi`, but Catalog and Members must never import from Loans.',
-        'All four modules deploy as one Node.js server with one single `npm start` command.',
+        'Loans may call `catalogApi` and `membersApi`, while Catalog and Members must never import from Loans.',
+        'All four modules deploy as one Node.js server with one `npm start` command.',
       ],
     },
   ],
   comparisonProfile: {
-    idealTeamSize: '1–25 engineers',
-    deploymentUnit: 'Single app binary / container',
-    scalingStyle: 'Replicate whole app horizontally',
+    idealTeamSize: '1 to 25 engineers',
+    deploymentUnit: 'Single app binary or container',
+    scalingStyle: 'Replicate the full app horizontally',
     opsComplexity: 'Low',
     devVelocityEarly: 'High',
     faultIsolation: 'Moderate',
     costAtIdle: 'Fixed (Low)',
     dataConsistency: 'Strong (ACID)',
-    typicalDatastore: 'Single Postgres (separate module schemas) + optional Redis',
-    bestFor: 'Startups, SaaS MVPs, evolving domains, fast shipping with low ops overhead',
+    typicalDatastore: 'Single PostgreSQL instance with separate module schemas and optional Redis',
+    bestFor: 'Startups, SaaS MVPs, evolving domains, and fast shipping with low operational overhead',
   },
 };

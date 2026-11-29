@@ -59,7 +59,7 @@ const MODULE_STEPS = [
   { id: 'story', shortLabel: '1. Story', fullLabel: 'Overview & Real-World Story' },
   { id: 'diagram', shortLabel: '2. Visual Flow', fullLabel: 'Interactive Flow & Mental Models' },
   { id: 'code', shortLabel: '3. Code', fullLabel: 'Problematic vs. Refactored Code' },
-  { id: 'practices', shortLabel: '4. Dos & Don’ts', fullLabel: 'Best Practices & Pitfalls' },
+  { id: 'practices', shortLabel: "4. Dos & Don'ts", fullLabel: 'Best Practices & Pitfalls' },
   { id: 'checks', shortLabel: '5. Quick Check', fullLabel: 'Test Your Intuition' },
   { id: 'projects', shortLabel: '6. Projects', fullLabel: 'Self-Paced Practice Projects' },
 ] as const;
@@ -296,7 +296,7 @@ function ModulePageContent({
         <div className="space-y-5 sm:space-y-6">
           {/* Unified Core Idea + Real-World Scenario Card */}
           <SurfaceCard as="section" id="scenario">
-            <CalloutBox type="info" title={<CourseText text="TL;DR — The Core Idea" />}>
+            <CalloutBox type="info" title={<CourseText text="TL;DR: The Core Idea" />}>
               <p className="text-sm leading-7 text-slate-800 dark:text-slate-100">
                 <CourseText text={mod.beginnerSummary} />
               </p>
@@ -603,7 +603,7 @@ function ModulePageContent({
               </h2>
               <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">
                 Step through one example at a time and click highlighted lines to compare what
-                breaks vs. how the refactor fixes it.
+                breaks against how the refactor fixes it.
               </p>
             </div>
 
@@ -778,8 +778,8 @@ function ModulePageContent({
               Test Your Intuition
             </h2>
             <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">
-              Quick 30-second gut checks — spot when {mod.shortName} is the right call and when it’s
-              a trap.
+              Quick 30-second checks. Spot when {mod.shortName} fits and when another architecture
+              works better.
             </p>
           </div>
           <MiniDecisionCheck
@@ -804,8 +804,8 @@ function ModulePageContent({
               Self-Paced {mod.shortName} Projects
             </h2>
             <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">
-              Optional weekend blueprints — copy a Markdown brief into a local repo and check off
-              milestones whenever you’re ready.
+              Optional weekend blueprints. Copy a Markdown brief into a local repo and check off
+              milestones when you are ready.
             </p>
           </div>
 
