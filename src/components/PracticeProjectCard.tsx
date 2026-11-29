@@ -204,7 +204,7 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
 
       {/* Quiet Stack Line (No pill-tag clutter) */}
       <p className="mt-3 font-mono text-[11px] text-slate-500 dark:text-slate-400">
-        {project.suggestedStack.join(' · ')}
+        <CourseText text={project.suggestedStack.join(' · ')} />
       </p>
 
       {/* Checkable Milestones with Slim Progress Bar */}

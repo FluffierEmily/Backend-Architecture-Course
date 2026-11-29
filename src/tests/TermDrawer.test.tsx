@@ -29,13 +29,20 @@ describe('Abbreviation tooltips and right-side TermDrawer', () => {
     expect(tooltip.parentElement).toBe(document.body);
     expect(tooltip.className).toContain('z-[100]');
 
-    // Clicking RLS opens the right-side drawer with explanation, usage, and example code
+    // Clicking RLS opens the right-side drawer with explanation, usage, example code, and official links
     fireEvent.click(rlsTrigger);
     const dialog = screen.getByRole('dialog', { name: /RLS — Row-Level Security/i });
     expect(dialog).toBeInTheDocument();
     expect(dialog).toHaveTextContent(/In Plain English/i);
     expect(dialog).toHaveTextContent(/How It’s Used in Backends/i);
     expect(dialog).toHaveTextContent(/SET LOCAL/);
+    const officialLink = screen.getByRole('link', { name: /PostgreSQL Row Security Policies Docs/i });
+    expect(officialLink).toHaveAttribute(
+      'href',
+      'https://www.postgresql.org/docs/current/ddl-rowsecurity.html'
+    );
+    expect(officialLink).toHaveAttribute('target', '_blank');
+    expect(officialLink).toHaveAttribute('rel', 'noopener noreferrer');
 
     // Clicking a related term switches drawer content and shows Back navigation
     const idorButton = screen.getByRole('button', { name: /IDOR/i });
@@ -71,19 +78,69 @@ describe('Abbreviation tooltips and right-side TermDrawer', () => {
     expect(screen.getByRole('button', { name: 'UUID' })).toBeInTheDocument();
   });
 
-  it('validates that every relatedTerms reference points to a valid drawer-enabled term', () => {
-    expect(ABBREVIATIONS.length).toBeGreaterThanOrEqual(80);
+  it('shows tooltips and drawers with official links for frameworks and technologies', () => {
+    renderWithDrawer(
+      'Run Fastify on Node.js with PostgreSQL, BullMQ, and Cloudflare Workers via Docker Compose.'
+    );
+
+    // Multi-word technologies match cleanly instead of splitting into shorter tokens
+    expect(screen.getByRole('button', { name: 'Cloudflare Workers' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Docker Compose' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Node.js' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'PostgreSQL' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'BullMQ' })).toBeInTheDocument();
+
+    const fastifyTrigger = screen.getByRole('button', { name: 'Fastify' });
+    fireEvent.mouseEnter(fastifyTrigger);
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/High-Performance Node\.js Web Framework/i);
+
+    fireEvent.click(fastifyTrigger);
+    const dialog = screen.getByRole('dialog', { name: /Fastify — High-Performance Node\.js Web Framework/i });
+    expect(dialog).toBeInTheDocument();
+    expect(dialog).toHaveTextContent(/Framework & Tech/i);
+    const docsLink = screen.getByRole('link', { name: /Fastify Official Documentation/i });
+    expect(docsLink).toHaveAttribute('href', 'https://fastify.dev/docs/latest/');
+    expect(docsLink).toHaveAttribute('target', '_blank');
+    expect(docsLink).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('validates that every entry has unique tokens, valid relatedTerms, and https official links', () => {
+    expect(ABBREVIATIONS.length).toBeGreaterThanOrEqual(130);
+    const seenIds = new Set<string>();
+    const seenTokens = new Set<string>();
+
     for (const entry of ABBREVIATIONS) {
+      expect(seenIds.has(entry.id), `Duplicate term id "${entry.id}"`).toBe(false);
+      seenIds.add(entry.id);
+
+      for (const token of [entry.term, ...(entry.aliases ?? [])]) {
+        expect(seenTokens.has(token), `Duplicate token "${token}" on "${entry.id}"`).toBe(false);
+        seenTokens.add(token);
+      }
+
       expect(entry.fullName.length).toBeGreaterThan(2);
       expect(entry.shortTooltip.length).toBeGreaterThan(10);
-      if (entry.drawer?.relatedTerms) {
-        for (const relId of entry.drawer.relatedTerms) {
-          const target = ABBREVIATION_BY_ID[relId];
-          expect(target, `Missing relatedTerm "${relId}" on "${entry.id}"`).toBeDefined();
-          expect(
-            target?.drawer,
-            `relatedTerm "${relId}" on "${entry.id}" should have a drawer`
-          ).toBeDefined();
+
+      if (entry.drawer) {
+        expect(
+          entry.drawer.officialLinks?.length ?? 0,
+          `Missing officialLinks on drawer-enabled entry "${entry.id}"`
+        ).toBeGreaterThanOrEqual(1);
+
+        for (const link of entry.drawer.officialLinks ?? []) {
+          expect(link.label.length).toBeGreaterThan(2);
+          expect(link.url, `Invalid official link URL on "${entry.id}"`).toMatch(/^https:\/\//);
+        }
+
+        if (entry.drawer.relatedTerms) {
+          for (const relId of entry.drawer.relatedTerms) {
+            const target = ABBREVIATION_BY_ID[relId];
+            expect(target, `Missing relatedTerm "${relId}" on "${entry.id}"`).toBeDefined();
+            expect(
+              target?.drawer,
+              `relatedTerm "${relId}" on "${entry.id}" should have a drawer`
+            ).toBeDefined();
+          }
         }
       }
     }

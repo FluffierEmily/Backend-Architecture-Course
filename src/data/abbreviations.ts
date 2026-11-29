@@ -1,3 +1,5 @@
+import { TECHNOLOGIES } from './technologies';
+
 export type TermCategory =
   | 'architecture'
   | 'data'
@@ -5,7 +7,13 @@ export type TermCategory =
   | 'security'
   | 'reliability'
   | 'ops'
+  | 'technology'
   | 'general';
+
+export interface TermLink {
+  label: string;
+  url: string;
+}
 
 export interface TermDrawerGuide {
   plainEnglish: string;
@@ -16,6 +24,7 @@ export interface TermDrawerGuide {
   };
   watchOut?: string;
   relatedTerms?: string[];
+  officialLinks?: TermLink[];
 }
 
 export interface AbbreviationEntry {
@@ -28,7 +37,7 @@ export interface AbbreviationEntry {
   drawer?: TermDrawerGuide;
 }
 
-export const ABBREVIATIONS: AbbreviationEntry[] = [
+const BASE_ABBREVIATIONS: AbbreviationEntry[] = [
   // =========================================================================
   // ARCHITECTURE & SYSTEM PATTERNS
   // =========================================================================
@@ -737,7 +746,7 @@ await sns.send(new PublishCommand({
   {
     id: 's3',
     term: 'S3',
-    aliases: ['R2'],
+    aliases: ['AWS S3', 'R2'],
     fullName: 'Object Storage (AWS S3 / Cloudflare R2)',
     shortTooltip: 'Durable, cheap cloud blob storage for images, PDFs, backups, and Claim Check payloads.',
     category: 'data',
@@ -2325,9 +2334,21 @@ const requestId = req.headers['x-request-id'] ?? randomUUID();`,
   {
     id: 'sam',
     term: 'SAM',
+    aliases: ['AWS SAM'],
     fullName: 'AWS Serverless Application Model',
-    shortTooltip: 'Framework and CLI for defining and deploying AWS Lambda functions, APIs, and queues.',
-    category: 'ops',
+    shortTooltip: 'Official AWS framework and CLI for defining, locally testing, and deploying Lambda functions, APIs, and queues.',
+    category: 'technology',
+    drawer: {
+      plainEnglish:
+        'AWS SAM extends CloudFormation with concise shorthand (`AWS::Serverless::Function`) so you declare Lambda functions, API Gateway routes, SQS queues, and least-privilege IAM policies in one `template.yaml` file.',
+      howItsUsed: [
+        'Run `sam local start-api` to test Lambda handlers locally in Docker before deploying to AWS.',
+      ],
+      relatedTerms: ['aws-lambda', 'serverless-framework', 'faas', 'iam'],
+      officialLinks: [
+        { label: 'AWS SAM Developer Guide', url: 'https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/what-is-sam.html' },
+      ],
+    },
   },
   {
     id: 'sms',
@@ -2395,6 +2416,148 @@ const requestId = req.headers['x-request-id'] ?? randomUUID();`,
   },
 ];
 
+const ABBREVIATION_OFFICIAL_LINKS: Record<string, TermLink[]> = {
+  api: [{ label: 'MDN Web APIs & HTTP Overview', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview' }],
+  eda: [{ label: 'AWS Event-Driven Architecture Guide', url: 'https://aws.amazon.com/event-driven-architecture/' }],
+  bff: [{ label: 'Microsoft Cloud Design Patterns: Backends for Frontends', url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends' }],
+  cqrs: [{ label: 'Microsoft Cloud Design Patterns: CQRS', url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs' }],
+  crud: [{ label: 'MDN HTTP Request Methods', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods' }],
+  dto: [{ label: 'Martin Fowler: Data Transfer Object', url: 'https://martinfowler.com/eaaCatalog/dataTransferObject.html' }],
+  faas: [
+    { label: 'AWS Lambda Documentation', url: 'https://docs.aws.amazon.com/lambda/' },
+    { label: 'Cloudflare Workers Documentation', url: 'https://developers.cloudflare.com/workers/' },
+  ],
+  adr: [{ label: 'Architectural Decision Records (ADR) Portal', url: 'https://adr.github.io/' }],
+  nfr: [{ label: 'AWS Well-Architected Framework', url: 'https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html' }],
+  saas: [{ label: 'AWS SaaS Architecture Fundamentals', url: 'https://docs.aws.amazon.com/whitepapers/latest/saas-architecture-fundamentals/welcome.html' }],
+  acid: [{ label: 'PostgreSQL Transaction Isolation & ACID Docs', url: 'https://www.postgresql.org/docs/current/transaction-iso.html' }],
+  sql: [{ label: 'PostgreSQL SQL Language Reference', url: 'https://www.postgresql.org/docs/current/sql.html' }],
+  nosql: [{ label: 'Amazon DynamoDB Core Components', url: 'https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.CoreComponents.html' }],
+  db: [{ label: 'PostgreSQL Official Documentation', url: 'https://www.postgresql.org/docs/current/' }],
+  rls: [{ label: 'PostgreSQL Row Security Policies Docs', url: 'https://www.postgresql.org/docs/current/ddl-rowsecurity.html' }],
+  orm: [
+    { label: 'Prisma Documentation', url: 'https://www.prisma.io/docs' },
+    { label: 'Drizzle ORM Documentation', url: 'https://orm.drizzle.team/docs/overview' },
+  ],
+  fk: [{ label: 'PostgreSQL Foreign Key Constraints Docs', url: 'https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-FK' }],
+  cdc: [{ label: 'Debezium CDC Documentation', url: 'https://debezium.io/documentation/' }],
+  wal: [{ label: 'PostgreSQL Write-Ahead Logging (WAL) Docs', url: 'https://www.postgresql.org/docs/current/wal-intro.html' }],
+  cap: [{ label: 'Jepsen: Consistency Models & CAP', url: 'https://jepsen.io/consistency' }],
+  cp: [{ label: 'Jepsen: Strong Consistency & Linearizability', url: 'https://jepsen.io/consistency/models/linearizable' }],
+  ap: [{ label: 'Jepsen: Eventual Consistency', url: 'https://jepsen.io/consistency/models' }],
+  kv: [
+    { label: 'Redis Data Types Documentation', url: 'https://redis.io/docs/latest/develop/data-types/' },
+    { label: 'Cloudflare Workers KV Docs', url: 'https://developers.cloudflare.com/kv/' },
+  ],
+  ttl: [{ label: 'Redis EXPIRE Command Docs', url: 'https://redis.io/docs/latest/commands/expire/' }],
+  dlq: [{ label: 'AWS SQS Dead-Letter Queues Docs', url: 'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html' }],
+  sqs: [{ label: 'Amazon SQS Developer Guide', url: 'https://docs.aws.amazon.com/sqs/' }],
+  sns: [{ label: 'Amazon SNS Developer Guide', url: 'https://docs.aws.amazon.com/sns/' }],
+  fifo: [{ label: 'AWS SQS FIFO Queues Guide', url: 'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues.html' }],
+  s3: [
+    { label: 'Amazon S3 User Guide', url: 'https://docs.aws.amazon.com/s3/' },
+    { label: 'Cloudflare R2 Documentation', url: 'https://developers.cloudflare.com/r2/' },
+  ],
+  rds: [
+    { label: 'Amazon RDS User Guide', url: 'https://docs.aws.amazon.com/rds/' },
+    { label: 'Amazon RDS Proxy Guide', url: 'https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html' },
+  ],
+  json: [
+    { label: 'JSON Official Specification', url: 'https://www.json.org/' },
+    { label: 'PostgreSQL JSON & JSONB Types', url: 'https://www.postgresql.org/docs/current/datatype-json.html' },
+  ],
+  http: [{ label: 'MDN HTTP Documentation', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP' }],
+  rest: [{ label: 'RFC 9110: HTTP Semantics', url: 'https://www.rfc-editor.org/rfc/rfc9110.html' }],
+  grpc: [{ label: 'gRPC Official Documentation', url: 'https://grpc.io/docs/' }],
+  rpc: [{ label: 'gRPC Core Concepts & RPC Life Cycle', url: 'https://grpc.io/docs/what-is-grpc/core-concepts/' }],
+  apq: [{ label: 'Apollo Automatic Persisted Queries Docs', url: 'https://www.apollographql.com/docs/apollo-server/performance/apq/' }],
+  sse: [{ label: 'MDN Server-Sent Events Guide', url: 'https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events' }],
+  ws: [{ label: 'MDN WebSockets API Documentation', url: 'https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API' }],
+  cdn: [
+    { label: 'MDN HTTP Caching Guide', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching' },
+    { label: 'Cloudflare CDN Documentation', url: 'https://developers.cloudflare.com/cache/' },
+  ],
+  dns: [{ label: 'Kubernetes DNS for Services and Pods', url: 'https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/' }],
+  l4: [{ label: 'AWS Network Load Balancer (L4) Docs', url: 'https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html' }],
+  l7: [
+    { label: 'AWS Application Load Balancer (L7) Docs', url: 'https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html' },
+    { label: 'NGINX Reverse Proxy Guide', url: 'https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy/' },
+  ],
+  lb: [{ label: 'AWS Elastic Load Balancing Documentation', url: 'https://docs.aws.amazon.com/elasticloadbalancing/' }],
+  tcp: [{ label: 'MDN Transmission Control Protocol (TCP)', url: 'https://developer.mozilla.org/en-US/docs/Glossary/TCP' }],
+  tls: [{ label: 'MDN Transport Layer Security (TLS)', url: 'https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security' }],
+  mtls: [{ label: 'Istio Mutual TLS Security Concepts', url: 'https://istio.io/latest/docs/concepts/security/#mutual-tls-authentication' }],
+  cors: [{ label: 'MDN Cross-Origin Resource Sharing (CORS)', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS' }],
+  ip: [{ label: 'MDN X-Forwarded-For & Proxy Trust', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-For' }],
+  uri: [{ label: 'MDN Identifying Resources on the Web (URI/URL)', url: 'https://developer.mozilla.org/en-US/docs/Web/URI' }],
+  mime: [{ label: 'MDN MIME Types Reference', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/MIME_types' }],
+  jwt: [
+    { label: 'RFC 7519: JSON Web Token (JWT)', url: 'https://datatracker.ietf.org/doc/html/rfc7519' },
+    { label: 'JWT.io Introduction', url: 'https://jwt.io/introduction' },
+  ],
+  hmac: [{ label: 'Node.js crypto.createHmac() Docs', url: 'https://nodejs.org/api/crypto.html#cryptocreatehmacalgorithm-key-options' }],
+  'sha-256': [{ label: 'Node.js crypto.createHash() Docs', url: 'https://nodejs.org/api/crypto.html#cryptocreatehashalgorithm-options' }],
+  idor: [{ label: 'OWASP API1: Broken Object Level Authorization (IDOR)', url: 'https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/' }],
+  rbac: [{ label: 'OWASP Authorization Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html' }],
+  abac: [{ label: 'NIST Guide to Attribute Based Access Control (ABAC)', url: 'https://csrc.nist.gov/publications/detail/sp/800-162/final' }],
+  iam: [{ label: 'AWS IAM Best Practices', url: 'https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html' }],
+  waf: [
+    { label: 'AWS WAF Documentation', url: 'https://docs.aws.amazon.com/waf/' },
+    { label: 'Cloudflare WAF Documentation', url: 'https://developers.cloudflare.com/waf/' },
+  ],
+  ddos: [{ label: 'OWASP Denial of Service Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html' }],
+  pii: [{ label: 'OWASP Logging & PII Protection Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html' }],
+  gdpr: [{ label: 'Official GDPR Overview & Right to Erasure', url: 'https://gdpr.eu/right-to-be-forgotten/' }],
+  dek: [{ label: 'AWS KMS Envelope Encryption Concepts', url: 'https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#enveloping' }],
+  kms: [{ label: 'AWS Key Management Service (KMS) Docs', url: 'https://docs.aws.amazon.com/kms/' }],
+  pci: [{ label: 'PCI Security Standards Council', url: 'https://www.pcisecuritystandards.org/' }],
+  soc2: [{ label: 'AICPA SOC 2 Trust Services Criteria', url: 'https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2' }],
+  sso: [{ label: 'OpenID Connect Overview', url: 'https://openid.net/developers/how-connect-works/' }],
+  mfa: [{ label: 'OWASP Multifactor Authentication Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html' }],
+  p95: [{ label: 'Google SRE Book: Monitoring Distributed Systems', url: 'https://sre.google/sre-book/monitoring-distributed-systems/' }],
+  slo: [{ label: 'Google SRE Book: Service Level Objectives', url: 'https://sre.google/sre-book/service-level-objectives/' }],
+  sla: [{ label: 'Google SRE Workbook: Implementing SLOs & SLAs', url: 'https://sre.google/workbook/implementing-slos/' }],
+  rpo: [{ label: 'AWS Disaster Recovery Options (RPO & RTO)', url: 'https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/recovery-objectives.html' }],
+  rto: [{ label: 'AWS Well-Architected Reliability Pillar', url: 'https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html' }],
+  'multi-az': [{ label: 'Amazon RDS Multi-AZ Deployments Docs', url: 'https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html' }],
+  sigterm: [{ label: 'Node.js Process Signal Events Docs', url: 'https://nodejs.org/api/process.html#signal-events' }],
+  'ci-cd': [{ label: 'GitHub Actions Documentation', url: 'https://docs.github.com/en/actions' }],
+  qps: [{ label: 'Google SRE Book: Load Balancing & Capacity Planning', url: 'https://sre.google/sre-book/load-balancing-frontend/' }],
+  dau: [{ label: 'AWS Well-Architected Performance Efficiency Pillar', url: 'https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html' }],
+  rpm: [{ label: 'MDN HTTP 429 Too Many Requests & Retry-After', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429' }],
+  ttft: [{ label: 'MDN Server-Sent Events for Streaming Responses', url: 'https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events' }],
+  llm: [{ label: 'Google Gemini API Documentation', url: 'https://ai.google.dev/gemini-api/docs' }],
+  ml: [{ label: 'Google ML Rules & Production Systems', url: 'https://developers.google.com/machine-learning/guides/rules-of-ml' }],
+  iot: [{ label: 'Apache Kafka Streaming & IoT Use Cases', url: 'https://kafka.apache.org/uses' }],
+  io: [{ label: 'Node.js Overview of Blocking vs Non-Blocking I/O', url: 'https://nodejs.org/en/learn/asynchronous-work/overview-of-blocking-vs-non-blocking' }],
+  oom: [{ label: 'Node.js Streams Documentation', url: 'https://nodejs.org/api/stream.html' }],
+  gc: [{ label: 'V8 Garbage Collection & Memory Overview', url: 'https://v8.dev/blog/trash-talk' }],
+  vpc: [{ label: 'Amazon VPC User Guide', url: 'https://docs.aws.amazon.com/vpc/' }],
+  eni: [{ label: 'AWS Lambda VPC Networking Guide', url: 'https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html' }],
+  nat: [{ label: 'Amazon VPC NAT Gateways Docs', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html' }],
+  sdk: [{ label: 'AWS SDK for JavaScript v3 Developer Guide', url: 'https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/welcome.html' }],
+  sre: [{ label: 'Google Site Reliability Engineering (SRE) Books', url: 'https://sre.google/books/' }],
+  uuid: [
+    { label: 'RFC 9562: Universally Unique IDentifiers (UUIDs)', url: 'https://www.rfc-editor.org/rfc/rfc9562.html' },
+    { label: 'MDN crypto.randomUUID()', url: 'https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID' },
+  ],
+};
+
+export const ABBREVIATIONS: AbbreviationEntry[] = [
+  ...BASE_ABBREVIATIONS.map((entry) => {
+    const links = ABBREVIATION_OFFICIAL_LINKS[entry.id];
+    if (!entry.drawer || !links || entry.drawer.officialLinks) return entry;
+    return {
+      ...entry,
+      drawer: {
+        ...entry.drawer,
+        officialLinks: links,
+      },
+    };
+  }),
+  ...TECHNOLOGIES,
+];
+
 // Fast O(1) lookup by id or exact matched token
 export const ABBREVIATION_BY_ID: Record<string, AbbreviationEntry> = {};
 export const ABBREVIATION_BY_TOKEN: Record<string, AbbreviationEntry> = {};
@@ -2414,7 +2577,7 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-// Sort longest-first so CI/CD beats CI, Multi-AZ beats AZ, HTTPS beats HTTP, NoSQL beats SQL, etc.
+// Sort longest-first so CI/CD beats CI, Cloudflare Workers beats Cloudflare, AWS Lambda beats AWS/Lambda, etc.
 const sortedTokens = [...new Set(allTokens)].sort((a, b) => b.length - a.length);
 
 // Match tokens only when NOT immediately preceded or followed by an alphanumeric/underscore char
