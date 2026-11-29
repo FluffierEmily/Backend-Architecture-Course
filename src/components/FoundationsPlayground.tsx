@@ -277,7 +277,7 @@ export function FoundationsPlayground({
           </div>
 
           {/* Single Primary Action Footer */}
-          <div className="mt-7 flex flex-col gap-4 border-t border-stone-200 pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between dark:border-slate-700/80">
+          <div className="mt-7 flex flex-col gap-4 pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between dark:border-slate-700/80">
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
               <span>Used in:</span>
               {activeBlock.relevantArchitectures.map((archId) => {
@@ -301,9 +301,7 @@ export function FoundationsPlayground({
                 onClick={() => selectBlock(activeIndex + 1)}
                 className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
               >
-                <span className="truncate">
-                  Next: {FOUNDATION_BLOCKS[activeIndex + 1].name.split(' (')[0]}
-                </span>
+                <span>Next</span>
                 <ChevronRight className="h-4 w-4 shrink-0" />
               </button>
             ) : onFinishBlocks ? (
