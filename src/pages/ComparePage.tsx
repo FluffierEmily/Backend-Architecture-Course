@@ -5,6 +5,7 @@ import { ARCHITECTURE_MODULES } from '../data/architectures';
 import { COURSE_COUNTS } from '../data/courseMeta';
 import type { ArchitectureId } from '../types/course';
 import { usePersistedState } from '../hooks/usePersistedState';
+import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
 import { ArchitectureDecisionFlowchart, StranglerFigDiagram } from '../components/CompareVisuals';
 import { ArchitectureIconBadge } from '../components/ArchitectureIcon';
 import { CalloutBox } from '../components/CalloutBox';
@@ -551,8 +552,15 @@ export function ComparePage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const stepSwipeHandlers = useSwipeNavigation({
+    enabled: viewMode === 'guided',
+    onSwipeLeft:
+      stepIdx < COMPARE_STEPS.length - 1 ? () => goToStep(stepIdx + 1) : undefined,
+    onSwipeRight: stepIdx > 0 ? () => goToStep(stepIdx - 1) : undefined,
+  });
+
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-6 sm:space-y-8" {...stepSwipeHandlers}>
       <header className="space-y-4 sm:space-y-5">
         <div>
           <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">

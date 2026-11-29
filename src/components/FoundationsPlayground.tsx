@@ -36,6 +36,7 @@ import { CourseText } from './CourseText';
 import { ArchitectureIcon } from './ArchitectureIcon';
 import { SurfaceCard } from './SurfaceCard';
 import { usePersistedState } from '../hooks/usePersistedState';
+import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
 
 const BLOCK_ICONS: Record<FoundationBlock['icon'], typeof Globe> = {
   globe: Globe,
@@ -67,7 +68,8 @@ const isBlockIndex = (v: unknown): v is number =>
   typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < FOUNDATION_BLOCKS.length;
 const isStringArray = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((item) => typeof item === 'string');
-const isLabId = (v: unknown): v is 'spike' | 'breaker' | 'reliability' =>
+const LAB_ORDER = ['spike', 'breaker', 'reliability'] as const;
+const isLabId = (v: unknown): v is (typeof LAB_ORDER)[number] =>
   v === 'spike' || v === 'breaker' || v === 'reliability';
 
 export function FoundationsPlayground({
@@ -123,11 +125,31 @@ export function FoundationsPlayground({
     };
   }, [jumpOpen]);
 
+  const activeLabIdx = LAB_ORDER.indexOf(activeLab);
+
+  const blocksSwipeHandlers = useSwipeNavigation({
+    enabled: section === 'blocks' || section === 'both',
+    onSwipeLeft:
+      activeIndex < FOUNDATION_BLOCKS.length - 1
+        ? () => selectBlock(activeIndex + 1)
+        : onFinishBlocks,
+    onSwipeRight: activeIndex > 0 ? () => selectBlock(activeIndex - 1) : undefined,
+  });
+
+  const labSwipeHandlers = useSwipeNavigation({
+    enabled: section === 'lab' || section === 'both',
+    onSwipeLeft:
+      activeLabIdx < LAB_ORDER.length - 1
+        ? () => setActiveLab(LAB_ORDER[activeLabIdx + 1])
+        : undefined,
+    onSwipeRight: activeLabIdx > 0 ? () => setActiveLab(LAB_ORDER[activeLabIdx - 1]) : undefined,
+  });
+
   return (
     <div className="space-y-8 sm:space-y-10">
       {/* PART 1: Open Main-Content Lesson Panel (Flush under page header, no card chrome) */}
       {(section === 'blocks' || section === 'both') && (
-        <section className="pt-4 sm:pt-5">
+        <section className="pt-4 sm:pt-5" {...blocksSwipeHandlers}>
           {/* Slim Progress Bar + Quiet Controls */}
           <div className="mb-5 space-y-2.5 sm:mb-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -320,7 +342,10 @@ export function FoundationsPlayground({
 
       {/* PART 2: Interactive Mini-Labs (1 calm lab at a time via clean switcher) */}
       {(section === 'lab' || section === 'both') && (
-        <div className={`space-y-4 ${section === 'lab' ? 'pt-5 sm:pt-6' : ''}`}>
+        <div
+          className={`space-y-4 ${section === 'lab' ? 'pt-5 sm:pt-6' : ''}`}
+          {...labSwipeHandlers}
+        >
           <div
             className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:pb-0"
             role="tablist"

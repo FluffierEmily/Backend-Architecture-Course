@@ -30,6 +30,7 @@ import { PracticeProjectCard } from '../components/PracticeProjectCard';
 import { SurfaceCard } from '../components/SurfaceCard';
 import type { CourseProgressState } from '../hooks/useCourseProgress';
 import { usePersistedState } from '../hooks/usePersistedState';
+import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
 import { loadCodeComparison, prefetchCodeComparison } from '../routes/prefetch';
 
 const CodeComparison = lazy(() =>
@@ -177,8 +178,39 @@ function ModulePageContent({
     };
   }, [conceptJumpOpen]);
 
+  const stepSwipeHandlers = useSwipeNavigation({
+    enabled: viewMode === 'guided',
+    onSwipeLeft:
+      stepIdx < MODULE_STEPS.length - 1 ? () => goToStep(stepIdx + 1) : undefined,
+    onSwipeRight: stepIdx > 0 ? () => goToStep(stepIdx - 1) : undefined,
+  });
+
+  const conceptSwipeHandlers = useSwipeNavigation({
+    enabled: viewMode === 'guided' && mod.deepDiveConcepts.length > 1,
+    onSwipeLeft:
+      conceptIdx < mod.deepDiveConcepts.length - 1
+        ? () => selectConcept(conceptIdx + 1)
+        : undefined,
+    onSwipeRight: conceptIdx > 0 ? () => selectConcept(conceptIdx - 1) : undefined,
+  });
+
+  const codeSwipeHandlers = useSwipeNavigation({
+    enabled: viewMode === 'guided' && mod.codeComparisons.length > 1,
+    onSwipeLeft:
+      codeIdx < mod.codeComparisons.length - 1
+        ? () => setCodeIdx((i) => Math.min(mod.codeComparisons.length - 1, i + 1))
+        : undefined,
+    onSwipeRight: codeIdx > 0 ? () => setCodeIdx((i) => Math.max(0, i - 1)) : undefined,
+  });
+
+  const practiceSwipeHandlers = useSwipeNavigation({
+    enabled: viewMode === 'guided',
+    onSwipeLeft: practiceTab === 'do' ? () => setPracticeTab('avoid') : undefined,
+    onSwipeRight: practiceTab === 'avoid' ? () => setPracticeTab('do') : undefined,
+  });
+
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-6 sm:space-y-8" {...stepSwipeHandlers}>
       {/* Calm Header matching Foundations */}
       <header className="space-y-4 sm:space-y-5">
         <div className="flex items-start gap-3 sm:gap-4">
@@ -362,7 +394,7 @@ function ModulePageContent({
 
             {viewMode === 'guided' && activeConcept ? (
               /* Single Calm Pattern Card (Foundations-style stepper) */
-              <SurfaceCard>
+              <SurfaceCard {...conceptSwipeHandlers}>
                 <div className="mb-5 space-y-3 sm:mb-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div ref={conceptJumpRef} className="relative">
@@ -560,7 +592,7 @@ function ModulePageContent({
 
       {/* STEP 3: Problematic vs. Refactored Code Comparisons */}
       {isVisible('code') && (
-        <section id="code" className="space-y-5">
+        <section id="code" className="space-y-5" {...codeSwipeHandlers}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
@@ -645,7 +677,7 @@ function ModulePageContent({
 
       {/* STEP 4: Best Practices & Common Pitfalls (One focused list at a time in Guided mode) */}
       {isVisible('practices') && (
-        <section id="practices" className="space-y-5">
+        <section id="practices" className="space-y-5" {...practiceSwipeHandlers}>
           {viewMode === 'guided' && (
             <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
               <button

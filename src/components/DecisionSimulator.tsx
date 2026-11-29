@@ -19,6 +19,7 @@ import { ARCHITECTURE_META, ARCHITECTURE_META_BY_ID } from '../data/courseMeta';
 import { SIMULATOR_SCENARIOS } from '../data/simulatorScenarios';
 import type { ArchitectureId, SimulatorOutcome } from '../types/course';
 import { readUiState, usePersistedState, writeUiState } from '../hooks/usePersistedState';
+import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
 import {
   ArchitectureIcon,
   ArchitectureIconBadge,
@@ -157,10 +158,19 @@ export function DecisionSimulator({
     };
   }, [jumpOpen]);
 
+  const scenarioSwipeHandlers = useSwipeNavigation({
+    onSwipeLeft:
+      scenarioIdx < SIMULATOR_SCENARIOS.length - 1
+        ? () => handleSelectScenario(scenarioIdx + 1)
+        : undefined,
+    onSwipeRight:
+      scenarioIdx > 0 ? () => handleSelectScenario(scenarioIdx - 1) : undefined,
+  });
+
   return (
     <div className="space-y-6">
       {/* Unified Calm Case Card (Matches FoundationsPlayground layout) */}
-      <SurfaceCard>
+      <SurfaceCard {...scenarioSwipeHandlers}>
         {/* Slim Progress Track + Jump Dropdown inside the card */}
         <div className="mb-5 space-y-3 sm:mb-6">
           <div className="flex flex-wrap items-center justify-between gap-2">

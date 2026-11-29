@@ -5,17 +5,20 @@ import { PracticeProjectCard } from '../components/PracticeProjectCard';
 import { ArchitectureIcon } from '../components/ArchitectureIcon';
 import type { ProjectArchitectureId } from '../types/course';
 import { usePersistedState } from '../hooks/usePersistedState';
+import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
 
 interface ProjectsPageProps {
   completedMilestones: string[];
   onToggleMilestone: (milestoneId: string) => void;
 }
 
-const VALID_ARCH_FILTERS = new Set<string>([
+const ARCH_FILTER_ORDER: ('all' | ProjectArchitectureId)[] = [
   'all',
-  'hybrid',
   ...ARCHITECTURE_META.map((m) => m.id),
-]);
+  'hybrid',
+];
+
+const VALID_ARCH_FILTERS = new Set<string>(ARCH_FILTER_ORDER);
 
 const ALL_MILESTONE_IDS = ALL_PRACTICE_PROJECTS.flatMap((p) => p.milestones.map((m) => m.id));
 const TOTAL_MILESTONES = ALL_MILESTONE_IDS.length;
@@ -58,8 +61,18 @@ export function ProjectsPage({
     [completedSet]
   );
 
+  const filterIdx = ARCH_FILTER_ORDER.indexOf(archFilter);
+  const filterSwipeHandlers = useSwipeNavigation({
+    onSwipeLeft:
+      filterIdx >= 0 && filterIdx < ARCH_FILTER_ORDER.length - 1
+        ? () => setArchFilter(ARCH_FILTER_ORDER[filterIdx + 1])
+        : undefined,
+    onSwipeRight:
+      filterIdx > 0 ? () => setArchFilter(ARCH_FILTER_ORDER[filterIdx - 1]) : undefined,
+  });
+
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-6 sm:space-y-8" {...filterSwipeHandlers}>
       <header className="space-y-4 sm:space-y-5">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">

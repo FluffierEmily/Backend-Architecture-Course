@@ -3,6 +3,7 @@ import { CheckCircle2, ChevronLeft, ChevronRight, XCircle } from 'lucide-react';
 import type { ArchitectureId, MiniDecisionCheckItem } from '../types/course';
 import { ARCHITECTURE_META_BY_ID } from '../data/courseMeta';
 import { usePersistedState } from '../hooks/usePersistedState';
+import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
 import { ArchitectureIcon } from './ArchitectureIcon';
 import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
@@ -50,6 +51,16 @@ export function MiniDecisionCheck({
     setAnswers((prev) => ({ ...prev, [checkId]: choice }));
     onCompleteCheck?.(checkId);
   };
+
+  const checkSwipeHandlers = useSwipeNavigation({
+    enabled: !showAll && checks.length > 1,
+    onSwipeLeft:
+      activeIndex < checks.length - 1
+        ? () => setActiveIndex((i) => Math.min(checks.length - 1, i + 1))
+        : undefined,
+    onSwipeRight:
+      activeIndex > 0 ? () => setActiveIndex((i) => Math.max(0, i - 1)) : undefined,
+  });
 
   const renderCheckContent = (check: MiniDecisionCheckItem, index: number, isSingle: boolean) => {
     const hasAnswered = check.id in answers;
@@ -177,7 +188,7 @@ export function MiniDecisionCheck({
   if (!activeCheck) return null;
 
   return (
-    <SurfaceCard>
+    <SurfaceCard {...checkSwipeHandlers}>
       {/* Slim Progress Header matching Foundations */}
       <div className="mb-5 space-y-3 sm:mb-6">
         <div className="flex flex-wrap items-center justify-between gap-2">

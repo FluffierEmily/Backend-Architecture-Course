@@ -23,6 +23,7 @@ import { ArchitectureIcon, ARCHITECTURE_VISUALS } from './ArchitectureIcon';
 import type { CourseProgressState } from '../hooks/useCourseProgress';
 import type { ThemeMode } from '../hooks/useTheme';
 import type { ReadingPrefs } from '../hooks/useReadingPrefs';
+import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
 
 interface LayoutProps {
   children: ReactNode;
@@ -77,12 +78,19 @@ const CourseSidebar = memo(function CourseSidebar({
   onResetProgress,
   onSetConfirmReset,
 }: CourseSidebarProps) {
+  const sidebarSwipeHandlers = useSwipeNavigation({
+    onSwipeLeft: onCloseNow,
+    enabled: sidebarOpen,
+    edgeExclusionPx: 0,
+  });
+
   return (
     <aside
       aria-label="Course sidebar"
       aria-hidden={!sidebarOpen}
       onMouseEnter={onCancelScheduledClose}
       onMouseLeave={onScheduleClose}
+      {...sidebarSwipeHandlers}
       className={`fixed inset-y-0 left-0 z-50 h-dvh w-[min(19rem,86vw)] border-r border-stone-200 bg-white shadow-xl transition-[transform,opacity,visibility] duration-200 ease-out sm:w-72 dark:border-slate-800 dark:bg-[#0c1322] ${
         sidebarOpen
           ? 'visible translate-x-0 opacity-100'
@@ -404,6 +412,12 @@ export function Layout({
     };
   }, [sidebarOpen, closeSidebarNow]);
 
+  const backdropSwipeHandlers = useSwipeNavigation({
+    onSwipeLeft: closeSidebarNow,
+    enabled: sidebarOpen,
+    edgeExclusionPx: 0,
+  });
+
   return (
     <div className="min-h-dvh bg-[#faf9f6] text-slate-900 dark:bg-[#0f172a] dark:text-slate-100">
       {/* Full-Height Clickable & Hoverable Left Edge Area (Desktop Only) */}
@@ -472,6 +486,7 @@ export function Layout({
         <div
           className="fixed inset-0 z-40 bg-slate-950/35 backdrop-blur-[1px]"
           onClick={closeSidebarNow}
+          {...backdropSwipeHandlers}
         />
       )}
 

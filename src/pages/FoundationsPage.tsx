@@ -7,6 +7,7 @@ import { CourseText } from '../components/CourseText';
 import { SurfaceCard } from '../components/SurfaceCard';
 import { BEGINNER_GLOSSARY } from '../data/foundations';
 import { usePersistedState } from '../hooks/usePersistedState';
+import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
 
 interface FoundationsPageProps {
   isCompleted: boolean;
@@ -45,8 +46,15 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const stepSwipeHandlers = useSwipeNavigation({
+    enabled: viewMode === 'guided',
+    onSwipeLeft:
+      stepIdx < FOUNDATION_STEPS.length - 1 ? () => goToStep(stepIdx + 1) : undefined,
+    onSwipeRight: stepIdx > 0 ? () => goToStep(stepIdx - 1) : undefined,
+  });
+
   return (
-    <div>
+    <div {...stepSwipeHandlers}>
       <header className="space-y-4 sm:space-y-5">
         <div>
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
