@@ -17,7 +17,7 @@ import {
   Sun,
   X,
 } from 'lucide-react';
-import { ARCHITECTURE_META, COURSE_COUNTS } from '../data/courseMeta';
+import { ARCHITECTURE_META, COURSE_COUNTS, FOUNDATION_SECTIONS } from '../data/courseMeta';
 import { prefetchRoute } from '../routes/prefetch';
 import { ArchitectureIcon, ARCHITECTURE_VISUALS } from './ArchitectureIcon';
 import type { CourseProgressState } from '../hooks/useCourseProgress';
@@ -39,10 +39,31 @@ interface LayoutProps {
 const AUTO_HIDE_DELAY_MS = 200;
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `flex items-center justify-between gap-2.5 rounded-md px-3.5 py-2.5 text-sm font-medium transition ${
+  `group flex items-center justify-between gap-2.5 rounded-r-md border-l-2 px-3 py-2 text-sm transition ${
     isActive
-      ? 'bg-indigo-600 text-white shadow-xs'
-      : 'text-slate-700 hover:bg-stone-100 dark:text-slate-300 dark:hover:bg-slate-800/80'
+      ? 'border-indigo-600 bg-indigo-500/[0.08] font-semibold text-indigo-700 dark:border-indigo-400 dark:bg-indigo-400/[0.12] dark:text-indigo-200'
+      : 'border-transparent font-medium text-slate-600 hover:bg-stone-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white'
+  }`;
+
+const parentNavLinkClass = ({ isActive }: { isActive: boolean }) =>
+  `group flex items-center justify-between gap-2.5 rounded-r-md border-l-2 border-transparent px-3 py-2 text-sm transition ${
+    isActive
+      ? 'font-semibold text-slate-900 hover:bg-stone-100/70 dark:text-white dark:hover:bg-slate-800/50'
+      : 'font-medium text-slate-600 hover:bg-stone-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white'
+  }`;
+
+const subNavLinkClass = ({ isActive }: { isActive: boolean }) =>
+  `-ml-px flex items-center justify-between gap-2 rounded-r-md border-l-2 py-1.5 pl-4 pr-3 text-[13px] transition ${
+    isActive
+      ? 'border-indigo-600 bg-indigo-500/[0.08] font-semibold text-indigo-700 dark:border-indigo-400 dark:bg-indigo-400/[0.12] dark:text-indigo-200'
+      : 'border-transparent font-medium text-slate-500 hover:border-stone-300 hover:bg-stone-100/60 hover:text-slate-900 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:bg-slate-800/40 dark:hover:text-slate-200'
+  }`;
+
+const navIconClass = (isActive: boolean) =>
+  `h-4 w-4 shrink-0 transition-colors ${
+    isActive
+      ? 'text-indigo-600 dark:text-indigo-400'
+      : 'text-slate-400 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300'
   }`;
 
 interface CourseSidebarProps {
@@ -150,10 +171,10 @@ const CourseSidebar = memo(function CourseSidebar({
 
         {/* Navigation */}
         <nav
-          className="flex-1 space-y-6 overflow-y-auto px-3.5 py-5"
+          className="flex-1 space-y-6 overflow-y-auto px-3 py-5"
           aria-label="Course navigation"
         >
-          <div className="space-y-1.5">
+          <div className="space-y-0.5">
             <NavLink
               to="/"
               end
@@ -162,33 +183,60 @@ const CourseSidebar = memo(function CourseSidebar({
               onMouseEnter={() => prefetchRoute('/')}
               onFocus={() => prefetchRoute('/')}
             >
-              <span className="flex items-center gap-2.5">
-                <Home className="h-4 w-4" />
-                Overview
-              </span>
-            </NavLink>
-            <NavLink
-              to="/foundations"
-              className={navLinkClass}
-              onClick={onCloseNow}
-              onMouseEnter={() => prefetchRoute('/foundations')}
-              onFocus={() => prefetchRoute('/foundations')}
-            >
-              <span className="flex items-center gap-2.5">
-                <BookOpen className="h-4 w-4" />
-                0. Foundations
-              </span>
-              {completedSections.includes('foundations') && (
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+              {({ isActive }) => (
+                <span className="flex items-center gap-2.5">
+                  <Home className={navIconClass(isActive)} />
+                  Overview
+                </span>
               )}
             </NavLink>
+            <div>
+              <NavLink
+                to="/foundations"
+                className={parentNavLinkClass}
+                onClick={onCloseNow}
+                onMouseEnter={() => prefetchRoute('/foundations')}
+                onFocus={() => prefetchRoute('/foundations')}
+              >
+                {({ isActive }) => (
+                  <>
+                    <span className="flex items-center gap-2.5">
+                      <BookOpen className={navIconClass(isActive)} />
+                      0. Foundations
+                    </span>
+                    {completedSections.includes('foundations') && (
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    )}
+                  </>
+                )}
+              </NavLink>
+
+              <div
+                role="group"
+                aria-label="Foundations sections"
+                className="mt-0.5 ml-[22px] space-y-0.5 border-l border-stone-200/90 dark:border-slate-800"
+              >
+                {FOUNDATION_SECTIONS.map((section) => (
+                  <NavLink
+                    key={section.id}
+                    to={section.path}
+                    className={subNavLinkClass}
+                    onClick={onCloseNow}
+                    onMouseEnter={() => prefetchRoute(section.path)}
+                    onFocus={() => prefetchRoute(section.path)}
+                  >
+                    <span className="truncate">{section.numberedLabel}</span>
+                  </NavLink>
+                ))}
+              </div>
+            </div>
           </div>
 
           <div>
-            <p className="mb-2 px-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <p className="mb-1.5 px-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Architectures
             </p>
-            <div className="space-y-1.5">
+            <div className="space-y-0.5">
               {ARCHITECTURE_META.map((mod) => {
                 const modPath = `/modules/${mod.id}`;
                 return (
@@ -200,23 +248,17 @@ const CourseSidebar = memo(function CourseSidebar({
                     onMouseEnter={() => prefetchRoute(modPath)}
                     onFocus={() => prefetchRoute(modPath)}
                   >
-                    {({ isActive }) => (
-                      <>
-                        <span className="flex min-w-0 items-center gap-2.5">
-                          <ArchitectureIcon
-                            architectureId={mod.id}
-                            className={`h-4 w-4 ${
-                              isActive ? 'text-white' : ARCHITECTURE_VISUALS[mod.id].iconColor
-                            }`}
-                          />
-                          <span className="truncate">
-                            {mod.order}. {mod.shortName}
-                          </span>
-                        </span>
-                        {completedSections.includes(mod.id) && (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
-                        )}
-                      </>
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <ArchitectureIcon
+                        architectureId={mod.id}
+                        className={`h-4 w-4 shrink-0 ${ARCHITECTURE_VISUALS[mod.id].iconColor}`}
+                      />
+                      <span className="truncate">
+                        {mod.order}. {mod.shortName}
+                      </span>
+                    </span>
+                    {completedSections.includes(mod.id) && (
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     )}
                   </NavLink>
                 );
@@ -225,10 +267,10 @@ const CourseSidebar = memo(function CourseSidebar({
           </div>
 
           <div>
-            <p className="mb-2 px-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <p className="mb-1.5 px-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Practice &amp; Decide
             </p>
-            <div className="space-y-1.5">
+            <div className="space-y-0.5">
               <NavLink
                 to="/compare"
                 className={navLinkClass}
@@ -236,10 +278,12 @@ const CourseSidebar = memo(function CourseSidebar({
                 onMouseEnter={() => prefetchRoute('/compare')}
                 onFocus={() => prefetchRoute('/compare')}
               >
-                <span className="flex items-center gap-2.5">
-                  <SlidersHorizontal className="h-4 w-4" />
-                  Compare All 4
-                </span>
+                {({ isActive }) => (
+                  <span className="flex items-center gap-2.5">
+                    <SlidersHorizontal className={navIconClass(isActive)} />
+                    Compare All 4
+                  </span>
+                )}
               </NavLink>
               <NavLink
                 to="/simulator"
@@ -248,13 +292,17 @@ const CourseSidebar = memo(function CourseSidebar({
                 onMouseEnter={() => prefetchRoute('/simulator')}
                 onFocus={() => prefetchRoute('/simulator')}
               >
-                <span className="flex items-center gap-2.5">
-                  <Compass className="h-4 w-4" />
-                  Decision Simulator
-                </span>
-                <span className="rounded-sm bg-indigo-500/20 px-2 py-0.5 font-mono text-[11px] font-bold">
-                  {simulatorAttemptCount}/{COURSE_COUNTS.simulatorScenarios}
-                </span>
+                {({ isActive }) => (
+                  <>
+                    <span className="flex items-center gap-2.5">
+                      <Compass className={navIconClass(isActive)} />
+                      Decision Simulator
+                    </span>
+                    <span className="rounded-sm bg-indigo-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300">
+                      {simulatorAttemptCount}/{COURSE_COUNTS.simulatorScenarios}
+                    </span>
+                  </>
+                )}
               </NavLink>
               <NavLink
                 to="/projects"
@@ -263,13 +311,17 @@ const CourseSidebar = memo(function CourseSidebar({
                 onMouseEnter={() => prefetchRoute('/projects')}
                 onFocus={() => prefetchRoute('/projects')}
               >
-                <span className="flex items-center gap-2.5">
-                  <FolderGit2 className="h-4 w-4" />
-                  Practice Projects
-                </span>
-                <span className="rounded-sm bg-stone-200 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                  {COURSE_COUNTS.practiceProjects}
-                </span>
+                {({ isActive }) => (
+                  <>
+                    <span className="flex items-center gap-2.5">
+                      <FolderGit2 className={navIconClass(isActive)} />
+                      Practice Projects
+                    </span>
+                    <span className="rounded-sm bg-stone-200/80 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                      {COURSE_COUNTS.practiceProjects}
+                    </span>
+                  </>
+                )}
               </NavLink>
             </div>
           </div>

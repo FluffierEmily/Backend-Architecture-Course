@@ -7,7 +7,11 @@ import { useCourseProgress } from './hooks/useCourseProgress';
 import { useTheme } from './hooks/useTheme';
 import { useReadingPrefs } from './hooks/useReadingPrefs';
 import { clearPersistedUiState, readUiState, writeUiState } from './hooks/usePersistedState';
-import { ARCHITECTURE_META_BY_ID } from './data/courseMeta';
+import {
+  ARCHITECTURE_META_BY_ID,
+  FOUNDATION_SECTION_BY_ID,
+  type FoundationSectionId,
+} from './data/courseMeta';
 import {
   loadComparePage,
   loadFoundationsPage,
@@ -33,6 +37,10 @@ const VALID_STATIC_PATHS = new Set(['/', '/foundations', '/compare', '/simulator
 function isValidCoursePath(value: unknown): value is string {
   if (typeof value !== 'string') return false;
   if (VALID_STATIC_PATHS.has(value)) return true;
+  if (value.startsWith('/foundations/')) {
+    const slug = value.replace('/foundations/', '') as FoundationSectionId;
+    return Boolean(FOUNDATION_SECTION_BY_ID[slug]);
+  }
   if (value.startsWith('/modules/')) {
     const slug = value.replace('/modules/', '') as ArchitectureId;
     return Boolean(ARCHITECTURE_META_BY_ID[slug]);
@@ -42,6 +50,12 @@ function isValidCoursePath(value: unknown): value is string {
 
 function getTitleForPath(pathname: string): string {
   if (pathname === '/foundations') return `Foundations · ${BASE_TITLE}`;
+  if (pathname.startsWith('/foundations/')) {
+    const slug = pathname.replace('/foundations/', '') as FoundationSectionId;
+    const section = FOUNDATION_SECTION_BY_ID[slug];
+    if (section) return `${section.label} · Foundations · ${BASE_TITLE}`;
+    return `Foundations · ${BASE_TITLE}`;
+  }
   if (pathname === '/compare') return `Compare All 4 · ${BASE_TITLE}`;
   if (pathname === '/simulator') return `Decision Simulator · ${BASE_TITLE}`;
   if (pathname === '/projects') return `Practice Projects · ${BASE_TITLE}`;
@@ -138,8 +152,9 @@ export function AppRoutes() {
             path="/"
             element={<HomePage progress={progress} overallPercent={overallPercent} />}
           />
+          <Route path="/foundations" element={<Navigate to="/foundations/blocks" replace />} />
           <Route
-            path="/foundations"
+            path="/foundations/:section"
             element={
               <FoundationsPage
                 isCompleted={progress.completedSections.includes('foundations')}

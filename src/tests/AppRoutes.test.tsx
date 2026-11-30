@@ -35,15 +35,29 @@ describe('AppRoutes integration', () => {
     expect(document.title).toBe('Interactive Backend Architectures Course');
   });
 
-  it('renders Foundations page with guided steps and interactive resilience labs', async () => {
+  it('renders Foundations page via sidebar sub-items and interactive resilience labs', async () => {
     renderAt('/foundations');
-    expect(document.title).toBe('Foundations · Interactive Backend Architectures Course');
     expect(
       await screen.findByRole('heading', { name: /backend architecture foundations/i })
     ).toBeInTheDocument();
+    expect(document.title).toBe(
+      'Building Blocks · Foundations · Interactive Backend Architectures Course'
+    );
+    // Page-level first nav tabs were moved into the sidebar
+    expect(screen.queryByRole('tab', { name: /1\. building blocks/i })).not.toBeInTheDocument();
 
-    // Navigate to Step 2 (Interactive Labs)
-    fireEvent.click(screen.getByRole('tab', { name: /2\. interactive labs/i }));
+    // Open sidebar and verify Foundations sub-items
+    fireEvent.click(screen.getByRole('button', { name: /open navigation sidebar/i }));
+    expect(screen.getByRole('link', { name: /1\. building blocks/i })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+
+    // Navigate to Step 2 (Interactive Labs) via sidebar sub-item
+    fireEvent.click(screen.getByRole('link', { name: /2\. interactive labs/i }));
+    expect(document.title).toBe(
+      'Interactive Labs · Foundations · Interactive Backend Architectures Course'
+    );
     fireEvent.click(screen.getByRole('button', { name: /trigger 10x flash spike/i }));
     expect(screen.getByText(/OVERLOADED \(503 Errors!\)/i)).toBeInTheDocument();
     expect(screen.getByText(/Absorbing Spike Smoothly/i)).toBeInTheDocument();
@@ -61,6 +75,16 @@ describe('AppRoutes integration', () => {
     fireEvent.click(screen.getByRole('button', { name: /simulate crash right after db commit/i }));
     expect(screen.getByText(/Event Lost!/i)).toBeInTheDocument();
     expect(screen.getByText(/Zero Loss!/i)).toBeInTheDocument();
+
+    // Navigate to Step 3 (Quick Glossary) via sidebar sub-item
+    fireEvent.click(screen.getByRole('button', { name: /open navigation sidebar/i }));
+    fireEvent.click(screen.getByRole('link', { name: /3\. quick glossary/i }));
+    expect(document.title).toBe(
+      'Quick Glossary · Foundations · Interactive Backend Architectures Course'
+    );
+    expect(
+      screen.getByRole('heading', { name: /architecture terms you'll hear everywhere/i })
+    ).toBeInTheDocument();
   });
 
   it('renders all 4 architecture module pages with guided steps and All Sections mode', async () => {

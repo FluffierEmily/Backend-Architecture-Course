@@ -19,7 +19,7 @@ function runOnce(key: string, loader: () => Promise<unknown>): void {
 export function prefetchRoute(pathname: string): void {
   if (pathname === '/') {
     runOnce('home', loadHomePage);
-  } else if (pathname === '/foundations') {
+  } else if (pathname === '/foundations' || pathname.startsWith('/foundations/')) {
     runOnce('foundations', loadFoundationsPage);
   } else if (pathname.startsWith('/modules/')) {
     runOnce('module', loadModulePage);

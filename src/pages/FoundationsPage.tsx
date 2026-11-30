@@ -1,12 +1,15 @@
-import { startTransition } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { FoundationsPlayground } from '../components/FoundationsPlayground';
 import { ArchitectureIcon } from '../components/ArchitectureIcon';
 import { CourseText } from '../components/CourseText';
 import { SurfaceCard } from '../components/SurfaceCard';
+import {
+  FOUNDATION_SECTIONS,
+  FOUNDATION_SECTION_BY_ID,
+  type FoundationSectionId,
+} from '../data/courseMeta';
 import { BEGINNER_GLOSSARY } from '../data/foundations';
-import { usePersistedState } from '../hooks/usePersistedState';
 import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
 
 interface FoundationsPageProps {
@@ -14,128 +17,70 @@ interface FoundationsPageProps {
   onMarkComplete: () => void;
 }
 
-const FOUNDATION_STEPS = [
-  { id: 'blocks', label: '1. Building Blocks' },
-  { id: 'lab', label: '2. Interactive Labs' },
-  { id: 'glossary', label: '3. Quick Glossary' },
-] as const;
-
-type FoundationStepId = (typeof FOUNDATION_STEPS)[number]['id'];
-
-const isViewMode = (v: unknown): v is 'guided' | 'all' => v === 'guided' || v === 'all';
-const isFoundationStepIdx = (v: unknown): v is number =>
-  typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < FOUNDATION_STEPS.length;
-
 export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPageProps) {
-  const [viewMode, setViewMode] = usePersistedState<'guided' | 'all'>(
-    'foundations.viewMode',
-    'guided',
-    isViewMode
-  );
-  const [stepIdx, setStepIdx] = usePersistedState<number>(
-    'foundations.stepIdx',
-    0,
-    isFoundationStepIdx
-  );
+  const { section } = useParams<{ section: string }>();
+  const navigate = useNavigate();
 
-  const activeStep: FoundationStepId = FOUNDATION_STEPS[stepIdx].id;
-  const isVisible = (id: FoundationStepId) => viewMode === 'all' || activeStep === id;
+  const activeSection: FoundationSectionId | null =
+    section && section in FOUNDATION_SECTION_BY_ID ? (section as FoundationSectionId) : null;
+
+  const stepIdx = activeSection
+    ? FOUNDATION_SECTIONS.findIndex((s) => s.id === activeSection)
+    : 0;
 
   const goToStep = (next: number) => {
-    setStepIdx(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const target = FOUNDATION_SECTIONS[next];
+    if (!target) return;
+    navigate(target.path);
   };
 
   const stepSwipeHandlers = useSwipeNavigation({
-    enabled: viewMode === 'guided',
+    enabled: activeSection !== null,
     onSwipeLeft:
-      stepIdx < FOUNDATION_STEPS.length - 1 ? () => goToStep(stepIdx + 1) : undefined,
+      stepIdx < FOUNDATION_SECTIONS.length - 1 ? () => goToStep(stepIdx + 1) : undefined,
     onSwipeRight: stepIdx > 0 ? () => goToStep(stepIdx - 1) : undefined,
   });
 
+  if (!activeSection) {
+    return <Navigate to="/foundations/blocks" replace />;
+  }
+
+  const activeSectionMeta = FOUNDATION_SECTION_BY_ID[activeSection];
+
   return (
     <div {...stepSwipeHandlers}>
-      <header className="space-y-4 sm:space-y-5">
-        <div>
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-            <span>Module 0 · Beginner On-Ramp</span>
-            {isCompleted && (
-              <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                · <CheckCircle2 className="h-3.5 w-3.5" /> Completed
-              </span>
-            )}
-          </div>
-          <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-            Backend Architecture Foundations
-          </h1>
-          <p className="mt-2 text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">
-            Every backend combines the same core building blocks. Work through them one at a time
-            before comparing the 4 architectures.
-          </p>
-        </div>
-
-        {/* Single Quiet Underline Tab Bar + Subtle View Mode Link */}
-        <div className="flex flex-col gap-2 border-b border-stone-200 sm:flex-row sm:items-center sm:justify-between sm:gap-4 dark:border-slate-700/80">
-          {viewMode === 'guided' ? (
-            <div
-              className="no-scrollbar -mb-px flex w-full flex-nowrap gap-5 overflow-x-auto sm:w-auto sm:flex-wrap sm:gap-6"
-              role="tablist"
-            >
-              {FOUNDATION_STEPS.map((step, i) => {
-                const isActive = i === stepIdx;
-                return (
-                  <button
-                    key={step.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => setStepIdx(i)}
-                    className={`shrink-0 whitespace-nowrap border-b-2 py-2.5 text-sm font-semibold transition sm:pt-0 sm:pb-3 ${
-                      isActive
-                        ? 'border-indigo-500 text-slate-900 dark:text-white'
-                        : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-                    }`}
-                  >
-                    {step.label}
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
-            <span className="pb-2 text-xs font-medium text-slate-500 sm:pb-3 dark:text-slate-400">
-              Showing all 3 sections on one page
+      <header className="border-b border-stone-200 pb-5 dark:border-slate-700/80">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+          <span>Module 0 · Beginner On-Ramp</span>
+          <span className="text-slate-400 dark:text-slate-500">
+            · {activeSectionMeta.numberedLabel}
+          </span>
+          {isCompleted && (
+            <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+              · <CheckCircle2 className="h-3.5 w-3.5" /> Completed
             </span>
           )}
-
-          <button
-            type="button"
-            onClick={() =>
-              startTransition(() => setViewMode((m) => (m === 'guided' ? 'all' : 'guided')))
-            }
-            className="self-start pb-2.5 text-xs font-medium text-slate-500 underline decoration-slate-400/50 underline-offset-4 transition hover:text-indigo-600 sm:self-auto sm:pb-3 dark:text-slate-400 dark:hover:text-indigo-300"
-          >
-            {viewMode === 'guided' ? 'All Sections' : 'Back to Guided Steps'}
-          </button>
         </div>
+        <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+          Backend Architecture Foundations
+        </h1>
+        <p className="mt-2 text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">
+          Every backend combines the same core building blocks. Work through them one at a time
+          before comparing the 4 architectures.
+        </p>
       </header>
 
-      {/* Step 1 & Step 2 */}
-      {viewMode === 'all' ? (
-        <FoundationsPlayground section="both" />
-      ) : (
-        <>
-          {isVisible('blocks') && (
-            <FoundationsPlayground section="blocks" onFinishBlocks={() => goToStep(1)} />
-          )}
-          {isVisible('lab') && <FoundationsPlayground section="lab" />}
-        </>
+      {/* Section 1: Building Blocks */}
+      {activeSection === 'blocks' && (
+        <FoundationsPlayground section="blocks" onFinishBlocks={() => goToStep(1)} />
       )}
 
-      {/* Step 3: Beginner Glossary */}
-      {isVisible('glossary') && (
-        <section
-          className={`space-y-4 ${viewMode === 'all' ? 'pt-8 sm:pt-10' : 'pt-6 sm:pt-7'}`}
-        >
+      {/* Section 2: Interactive Labs */}
+      {activeSection === 'labs' && <FoundationsPlayground section="lab" />}
+
+      {/* Section 3: Beginner Glossary */}
+      {activeSection === 'glossary' && (
+        <section className="space-y-4 pt-6 sm:pt-7">
           <div>
             <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
               {BEGINNER_GLOSSARY.length} Architecture Terms You'll Hear Everywhere
@@ -160,7 +105,7 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
       )}
 
       {/* Quiet Step Footer (Only shown when needed — Step 1 already has Next Block inside panel) */}
-      {viewMode === 'guided' && stepIdx === 1 && (
+      {activeSection === 'labs' && (
         <footer className="mt-6 flex flex-col-reverse gap-3 sm:mt-8 sm:flex-row sm:items-center sm:justify-between">
           <button
             type="button"
@@ -182,7 +127,7 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
         </footer>
       )}
 
-      {(viewMode === 'all' || stepIdx === 2) && (
+      {activeSection === 'glossary' && (
         <SurfaceCard
           as="footer"
           padding="sm"

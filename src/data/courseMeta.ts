@@ -87,6 +87,38 @@ export const SIMULATOR_SCENARIO_META: SimulatorScenarioMeta[] = [
   { id: 'sim-realtime-collab', bestFit: 'microservices' },
 ];
 
+export const FOUNDATION_SECTIONS = [
+  {
+    id: 'blocks',
+    path: '/foundations/blocks',
+    label: 'Building Blocks',
+    numberedLabel: '1. Building Blocks',
+  },
+  {
+    id: 'labs',
+    path: '/foundations/labs',
+    label: 'Interactive Labs',
+    numberedLabel: '2. Interactive Labs',
+  },
+  {
+    id: 'glossary',
+    path: '/foundations/glossary',
+    label: 'Quick Glossary',
+    numberedLabel: '3. Quick Glossary',
+  },
+] as const;
+
+export type FoundationSectionId = (typeof FOUNDATION_SECTIONS)[number]['id'];
+
+export const FOUNDATION_SECTION_BY_ID: Record<
+  FoundationSectionId,
+  (typeof FOUNDATION_SECTIONS)[number]
+> = {
+  blocks: FOUNDATION_SECTIONS[0],
+  labs: FOUNDATION_SECTIONS[1],
+  glossary: FOUNDATION_SECTIONS[2],
+};
+
 export const COURSE_COUNTS = {
   foundationBlocks: 18,
   beginnerGlossary: 34,
