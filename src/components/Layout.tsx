@@ -112,7 +112,7 @@ const CourseSidebar = memo(function CourseSidebar({
       onMouseEnter={onCancelScheduledClose}
       onMouseLeave={onScheduleClose}
       {...sidebarSwipeHandlers}
-      className={`fixed inset-y-0 left-0 z-50 h-dvh w-[min(19rem,86vw)] border-r border-stone-200 bg-white shadow-xl transition-[transform,opacity,visibility] duration-200 ease-out sm:w-72 dark:border-slate-800 dark:bg-[#0c1322] ${
+      className={`fixed inset-y-0 left-0 z-50 h-dvh w-[min(19rem,86vw)] border-r border-stone-200 bg-white shadow-xl will-change-transform transition-[translate,transform,opacity,visibility] duration-300 ease-in-out motion-reduce:transition-none sm:w-72 dark:border-slate-800 dark:bg-[#0c1322] ${
         sidebarOpen
           ? 'visible translate-x-0 opacity-100'
           : 'invisible pointer-events-none -translate-x-full opacity-0'
@@ -534,13 +534,14 @@ export function Layout({
       </header>
 
       {/* Backdrop when Sidebar is Open */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-slate-950/35 backdrop-blur-[1px]"
-          onClick={closeSidebarNow}
-          {...backdropSwipeHandlers}
-        />
-      )}
+      <div
+        aria-hidden="true"
+        onClick={closeSidebarNow}
+        {...backdropSwipeHandlers}
+        className={`fixed inset-0 z-40 bg-slate-950/35 backdrop-blur-[1px] transition-[opacity,visibility] duration-300 ease-in-out motion-reduce:transition-none ${
+          sidebarOpen ? 'visible opacity-100' : 'invisible pointer-events-none opacity-0'
+        }`}
+      />
 
       {/* Auto-Hiding Overlay Sidebar */}
       <CourseSidebar
