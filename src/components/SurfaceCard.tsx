@@ -69,7 +69,7 @@ export interface DiagramFrameProps {
 }
 
 /**
- * Dark canvas wrapper for SVG architecture and concept diagrams (`rounded-md`),
+ * Theme-adaptive canvas wrapper for SVG architecture and concept diagrams (`rounded-md`),
  * with a built-in mobile swipe cue and optional caption.
  */
 export function DiagramFrame({
@@ -80,16 +80,16 @@ export function DiagramFrame({
 }: DiagramFrameProps) {
   return (
     <figure
-      className={`overflow-hidden rounded-md border border-slate-800 bg-[#0b1120] p-2.5 sm:p-3.5 ${className}`.trim()}
+      className={`overflow-hidden rounded-md border border-stone-200/90 bg-[var(--diag-canvas)] p-2.5 sm:p-3.5 dark:border-slate-800 ${className}`.trim()}
     >
       {showSwipeHint && (
-        <div className="mb-1.5 flex items-center justify-end px-1 text-[10px] font-medium text-slate-400 sm:hidden">
+        <div className="mb-1.5 flex items-center justify-end px-1 text-[10px] font-medium text-slate-500 sm:hidden dark:text-slate-400">
           Swipe diagram
         </div>
       )}
       <div className="overflow-x-auto">{children}</div>
       {caption && (
-        <figcaption className="mt-2 px-1 text-[11px] font-medium text-slate-400">
+        <figcaption className="mt-2 px-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
           {caption}
         </figcaption>
       )}

@@ -19,11 +19,85 @@
     /* Crisp cyan secondary accent — non-signal, calm complement to primary indigo */
     --accent-secondary: #f9679c;
     --accent-secondary-soft: #f9679c1f;
+
+    /* Calm editorial diagram tokens (Light Mode) */
+    --diag-canvas: #f8f7f4;
+    --diag-grid: rgba(100, 116, 139, 0.14);
+    --diag-panel: #f1efe9;
+    --diag-panel-border: #dcd8ce;
+    --diag-node-bg: #ffffff;
+    --diag-node-border: #cbd5e1;
+    --diag-text: #0f172a;
+    --diag-muted: #475569;
+    --diag-subtle: #64748b;
+    --diag-line: #94a3b8;
+    --diag-divider: #e2dfd7;
+
+    --diag-indigo-bg: #f4f5fc;
+    --diag-indigo-border: #a5b0d8;
+    --diag-indigo-text: #4338ca;
+
+    --diag-sky-bg: #f2f7fa;
+    --diag-sky-border: #93b8ce;
+    --diag-sky-text: #0369a1;
+
+    --diag-emerald-bg: #f1f8f5;
+    --diag-emerald-border: #8bc0ab;
+    --diag-emerald-text: #0f766e;
+
+    --diag-amber-bg: #fbf7ef;
+    --diag-amber-border: #d4b17a;
+    --diag-amber-text: #a16207;
+
+    --diag-rose-bg: #fcf3f5;
+    --diag-rose-border: #d89aa7;
+    --diag-rose-text: #be123c;
+
+    --diag-violet-bg: #f6f4fc;
+    --diag-violet-border: #b6a6d8;
+    --diag-violet-text: #6d28d9;
   }
 
   .dark {
     --accent-secondary: #f9679c;
     --accent-secondary-soft: #f9679c24;
+
+    /* Calm editorial diagram tokens (Dark Mode — low-chroma, non-neon) */
+    --diag-canvas: #101829;
+    --diag-grid: rgba(148, 163, 184, 0.08);
+    --diag-panel: #131d31;
+    --diag-panel-border: #25334a;
+    --diag-node-bg: #172235;
+    --diag-node-border: #33435c;
+    --diag-text: #e2e8f0;
+    --diag-muted: #94a3b8;
+    --diag-subtle: #64748b;
+    --diag-line: #4b5d78;
+    --diag-divider: #1f2c42;
+
+    --diag-indigo-bg: #1a2138;
+    --diag-indigo-border: #485485;
+    --diag-indigo-text: #a8b4e6;
+
+    --diag-sky-bg: #152536;
+    --diag-sky-border: #3a607c;
+    --diag-sky-text: #8bbad6;
+
+    --diag-emerald-bg: #142829;
+    --diag-emerald-border: #366a5e;
+    --diag-emerald-text: #7ec4b0;
+
+    --diag-amber-bg: #26221b;
+    --diag-amber-border: #78603c;
+    --diag-amber-text: #d6b67c;
+
+    --diag-rose-bg: #291a24;
+    --diag-rose-border: #7c4453;
+    --diag-rose-text: #d993a3;
+
+    --diag-violet-bg: #1e1e36;
+    --diag-violet-border: #564d82;
+    --diag-violet-text: #b7abe3;
   }
 
   html,

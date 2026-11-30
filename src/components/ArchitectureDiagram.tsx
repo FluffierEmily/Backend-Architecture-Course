@@ -4,6 +4,7 @@ import { usePersistedState } from '../hooks/usePersistedState';
 import { ArchitectureIconBadge } from './ArchitectureIcon';
 import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
+import { D } from './diagramTokens';
 import { SegmentedControl } from './SegmentedControl';
 import { SubPanel, SurfaceCard } from './SurfaceCard';
 
@@ -14,13 +15,13 @@ interface ArchitectureDiagramProps {
 }
 
 const NODE_COLORS: Record<DiagramNode['kind'], { fill: string; stroke: string; badge: string }> = {
-  client: { fill: '#1e293b', stroke: '#94a3b8', badge: 'Client' },
-  gateway: { fill: '#1e1b4b', stroke: '#818cf8', badge: 'Gateway' },
-  module: { fill: '#1e1b4b', stroke: '#6366f1', badge: 'Module' },
-  service: { fill: '#0c4a6e', stroke: '#38bdf8', badge: 'Service' },
-  function: { fill: '#451a03', stroke: '#f59e0b', badge: 'Function' },
-  queue: { fill: '#064e3b', stroke: '#10b981', badge: 'Queue / Broker' },
-  database: { fill: '#312e81', stroke: '#a78bfa', badge: 'Database' },
+  client: { fill: D.nodeBg, stroke: D.nodeBorder, badge: 'Client' },
+  gateway: { fill: D.indigo.bg, stroke: D.indigo.border, badge: 'Gateway' },
+  module: { fill: D.indigo.bg, stroke: D.indigo.border, badge: 'Module' },
+  service: { fill: D.sky.bg, stroke: D.sky.border, badge: 'Service' },
+  function: { fill: D.amber.bg, stroke: D.amber.border, badge: 'Function' },
+  queue: { fill: D.emerald.bg, stroke: D.emerald.border, badge: 'Queue / Broker' },
+  database: { fill: D.violet.bg, stroke: D.violet.border, badge: 'Database' },
 };
 
 const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean';
@@ -105,7 +106,7 @@ export function ArchitectureDiagram({
           <p className="px-0.5 text-[11px] font-medium text-slate-500 sm:hidden dark:text-slate-400">
             Swipe diagram or pick a component below.
           </p>
-          <div className="overflow-x-auto rounded-md border border-slate-800 bg-[#0b1120] p-2.5 sm:p-3">
+          <div className="overflow-x-auto rounded-md border border-stone-200/90 bg-[var(--diag-canvas)] p-2.5 sm:p-3 dark:border-slate-800">
           <svg
             viewBox="0 0 800 340"
             className="h-auto w-full min-w-[540px]"
@@ -122,7 +123,18 @@ export function ArchitectureDiagram({
                 markerHeight="6"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+                <path d="M 0 1 L 10 5 L 0 9 z" fill={D.line} />
+              </marker>
+              <marker
+                id="arrow-async"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 1 L 10 5 L 0 9 z" fill={D.sky.border} />
               </marker>
               <marker
                 id="arrow-fail"
@@ -133,7 +145,7 @@ export function ArchitectureDiagram({
                 markerHeight="6"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+                <path d="M 0 1 L 10 5 L 0 9 z" fill={D.rose.border} />
               </marker>
               <marker
                 id="arrow-buffer"
@@ -144,13 +156,13 @@ export function ArchitectureDiagram({
                 markerHeight="6"
                 orient="auto-start-reverse"
               >
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+                <path d="M 0 1 L 10 5 L 0 9 z" fill={D.emerald.border} />
               </marker>
             </defs>
 
             {/* Subtle grid dots */}
             <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="1" fill="#1e293b" />
+              <circle cx="2" cy="2" r="1" fill={D.grid} />
             </pattern>
             <rect width="800" height="340" fill="url(#dot-grid)" rx="4" />
 
@@ -176,16 +188,18 @@ export function ArchitectureDiagram({
               const isBuffering = failureMode && edge.buffersInFailureMode;
 
               const stroke = isFailing
-                ? '#f43f5e'
+                ? D.rose.border
                 : isBuffering
-                ? '#10b981'
+                ? D.emerald.border
                 : edge.async
-                ? '#38bdf8'
-                : '#64748b';
+                ? D.sky.border
+                : D.line;
               const markerEnd = isFailing
                 ? 'url(#arrow-fail)'
                 : isBuffering
                 ? 'url(#arrow-buffer)'
+                : edge.async
+                ? 'url(#arrow-async)'
                 : 'url(#arrow-normal)';
 
               return (
@@ -196,7 +210,7 @@ export function ArchitectureDiagram({
                     x2={x2}
                     y2={y2}
                     stroke={stroke}
-                    strokeWidth={isFailing || isBuffering ? 2.6 : 1.8}
+                    strokeWidth={isFailing || isBuffering ? 2 : 1.5}
                     strokeDasharray={edge.async || isFailing || isBuffering ? '6 6' : undefined}
                     className={
                       isFailing
@@ -212,9 +226,9 @@ export function ArchitectureDiagram({
                     y={my - 10}
                     width="72"
                     height="17"
-                    rx="3"
-                    fill="#0f172a"
-                    stroke={isFailing ? '#f43f5e' : isBuffering ? '#10b981' : '#334155'}
+                    rx="4"
+                    fill={D.canvas}
+                    stroke={isFailing ? D.rose.border : isBuffering ? D.emerald.border : D.nodeBorder}
                     strokeWidth="0.8"
                   />
                   <text
@@ -223,7 +237,7 @@ export function ArchitectureDiagram({
                     textAnchor="middle"
                     fontSize="9.5"
                     fontWeight="600"
-                    fill={isFailing ? '#fda4af' : isBuffering ? '#6ee7b7' : '#cbd5e1'}
+                    fill={isFailing ? D.rose.text : isBuffering ? D.emerald.text : D.muted}
                   >
                     {edge.label}
                   </text>
@@ -260,16 +274,16 @@ export function ArchitectureDiagram({
                     y={node.y - 28}
                     width="116"
                     height="56"
-                    rx="5"
+                    rx="6"
                     fill={palette.fill}
                     stroke={
                       isSelected
-                        ? '#ffffff'
+                        ? D.text
                         : hasFailureEdge
-                        ? '#f43f5e'
+                        ? D.rose.border
                         : palette.stroke
                     }
-                    strokeWidth={isSelected ? 2.8 : 1.6}
+                    strokeWidth={isSelected ? 2 : 1.2}
                   />
                   <text
                     x={node.x}
@@ -277,7 +291,7 @@ export function ArchitectureDiagram({
                     textAnchor="middle"
                     fontSize="12"
                     fontWeight="700"
-                    fill="#f8fafc"
+                    fill={D.text}
                   >
                     {node.label}
                   </text>
@@ -287,7 +301,7 @@ export function ArchitectureDiagram({
                       y={node.y + 13}
                       textAnchor="middle"
                       fontSize="9.5"
-                      fill="#94a3b8"
+                      fill={D.muted}
                     >
                       {node.sublabel}
                     </text>
@@ -298,22 +312,22 @@ export function ArchitectureDiagram({
           </svg>
 
           {/* Legend */}
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-2 text-[11px] text-slate-400">
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-2 text-[11px] text-slate-500 dark:text-slate-400">
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-0.5 w-5 bg-slate-400" /> Sync call
+              <span className="inline-block h-0.5 w-5 bg-[var(--diag-line)]" /> Sync call
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-0.5 w-5 border-t-2 border-dashed border-sky-400" />{' '}
+              <span className="inline-block h-0.5 w-5 border-t-2 border-dashed border-[var(--diag-sky-border)]" />{' '}
               Async / Event
             </span>
             {failureMode && (
               <>
-                <span className="inline-flex items-center gap-1.5 text-rose-300">
-                  <span className="inline-block h-0.5 w-5 border-t-2 border-dashed border-rose-500" />{' '}
+                <span className="inline-flex items-center gap-1.5 text-[var(--diag-rose-text)]">
+                  <span className="inline-block h-0.5 w-5 border-t-2 border-dashed border-[var(--diag-rose-border)]" />{' '}
                   Impacted / Bottleneck
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-emerald-300">
-                  <span className="inline-block h-0.5 w-5 border-t-2 border-dashed border-emerald-500" />{' '}
+                <span className="inline-flex items-center gap-1.5 text-[var(--diag-emerald-text)]">
+                  <span className="inline-block h-0.5 w-5 border-t-2 border-dashed border-[var(--diag-emerald-border)]" />{' '}
                   Buffered
                 </span>
               </>

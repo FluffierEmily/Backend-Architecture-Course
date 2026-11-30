@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Activity, AlertTriangle, CheckCircle2, RefreshCw, ShieldAlert, Zap } from 'lucide-react';
 import { CourseText } from './CourseText';
+import { D } from './diagramTokens';
 import { DiagramFrame, SubPanel } from './SurfaceCard';
 
 type BreakerState = 'closed' | 'open' | 'half-open';
@@ -119,12 +120,12 @@ export function CircuitBreakerLab() {
           <path
             d="M 192 78 C 235 32, 265 32, 290 74"
             fill="none"
-            stroke={state === 'open' ? '#f43f5e' : '#475569'}
-            strokeWidth={state === 'open' ? 2.6 : 1.6}
-            strokeDasharray="6 5"
+            stroke={state === 'open' ? D.rose.border : D.line}
+            strokeWidth={state === 'open' ? 1.8 : 1.3}
+            strokeDasharray="5 5"
             className={state === 'open' ? 'animate-flow-fast' : undefined}
           />
-          <text x="242" y="34" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={state === 'open' ? '#fda4af' : '#94a3b8'}>
+          <text x="242" y="34" textAnchor="middle" fontSize="9.5" fontWeight="600" fill={state === 'open' ? D.rose.text : D.muted}>
             3 failures →
           </text>
 
@@ -132,12 +133,12 @@ export function CircuitBreakerLab() {
           <path
             d="M 432 78 C 475 32, 505 32, 530 74"
             fill="none"
-            stroke={state === 'half-open' ? '#f59e0b' : '#475569'}
-            strokeWidth={state === 'half-open' ? 2.6 : 1.6}
-            strokeDasharray="6 5"
+            stroke={state === 'half-open' ? D.amber.border : D.line}
+            strokeWidth={state === 'half-open' ? 1.8 : 1.3}
+            strokeDasharray="5 5"
             className={state === 'half-open' ? 'animate-flow' : undefined}
           />
-          <text x="482" y="34" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={state === 'half-open' ? '#fcd34d' : '#94a3b8'}>
+          <text x="482" y="34" textAnchor="middle" fontSize="9.5" fontWeight="600" fill={state === 'half-open' ? D.amber.text : D.muted}>
             Cooldown expires →
           </text>
 
@@ -145,11 +146,11 @@ export function CircuitBreakerLab() {
           <path
             d="M 600 120 C 510 166, 210 166, 120 120"
             fill="none"
-            stroke={state === 'closed' ? '#10b981' : '#334155'}
-            strokeWidth={state === 'closed' ? 2.2 : 1.5}
-            strokeDasharray="6 5"
+            stroke={state === 'closed' ? D.emerald.border : D.line}
+            strokeWidth={state === 'closed' ? 1.7 : 1.2}
+            strokeDasharray="5 5"
           />
-          <text x="360" y="164" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#6ee7b7">
+          <text x="360" y="164" textAnchor="middle" fontSize="9.5" fontWeight="600" fill={D.emerald.text}>
             ← Probe succeeds (Resume traffic)
           </text>
 
@@ -157,11 +158,11 @@ export function CircuitBreakerLab() {
           <path
             d="M 530 112 C 500 132, 465 132, 432 112"
             fill="none"
-            stroke="#f43f5e"
-            strokeWidth="1.4"
+            stroke={D.rose.border}
+            strokeWidth="1.2"
             strokeDasharray="4 4"
           />
-          <text x="482" y="138" textAnchor="middle" fontSize="9" fill="#fda4af">
+          <text x="482" y="138" textAnchor="middle" fontSize="9" fill={D.rose.text}>
             ← Probe fails
           </text>
 
@@ -171,15 +172,15 @@ export function CircuitBreakerLab() {
             y="62"
             width="148"
             height="56"
-            rx="5"
-            fill={state === 'closed' ? '#064e3b' : '#0f172a'}
-            stroke={state === 'closed' ? '#10b981' : '#334155'}
-            strokeWidth={state === 'closed' ? 2.6 : 1.4}
+            rx="6"
+            fill={state === 'closed' ? D.emerald.bg : D.nodeBg}
+            stroke={state === 'closed' ? D.emerald.border : D.nodeBorder}
+            strokeWidth={state === 'closed' ? 1.8 : 1.1}
           />
-          <text x="118" y="86" textAnchor="middle" fontSize="12" fontWeight="800" fill="#f8fafc">
+          <text x="118" y="86" textAnchor="middle" fontSize="12" fontWeight="700" fill={D.text}>
             1. CLOSED
           </text>
-          <text x="118" y="104" textAnchor="middle" fontSize="9.5" fill={state === 'closed' ? '#6ee7b7' : '#94a3b8'}>
+          <text x="118" y="104" textAnchor="middle" fontSize="9.5" fill={state === 'closed' ? D.emerald.text : D.muted}>
             Normal (~45ms) · {consecutiveFailures}/{BREAKER_FAILURE_THRESHOLD} fails
           </text>
 
@@ -189,15 +190,15 @@ export function CircuitBreakerLab() {
             y="62"
             width="148"
             height="56"
-            rx="5"
-            fill={state === 'open' ? '#4c0519' : '#0f172a'}
-            stroke={state === 'open' ? '#f43f5e' : '#334155'}
-            strokeWidth={state === 'open' ? 2.6 : 1.4}
+            rx="6"
+            fill={state === 'open' ? D.rose.bg : D.nodeBg}
+            stroke={state === 'open' ? D.rose.border : D.nodeBorder}
+            strokeWidth={state === 'open' ? 1.8 : 1.1}
           />
-          <text x="360" y="86" textAnchor="middle" fontSize="12" fontWeight="800" fill="#f8fafc">
+          <text x="360" y="86" textAnchor="middle" fontSize="12" fontWeight="700" fill={D.text}>
             2. OPEN
           </text>
-          <text x="360" y="104" textAnchor="middle" fontSize="9.5" fill={state === 'open' ? '#fda4af' : '#94a3b8'}>
+          <text x="360" y="104" textAnchor="middle" fontSize="9.5" fill={state === 'open' ? D.rose.text : D.muted}>
             Fail-Fast Fallback (5ms)
           </text>
 
@@ -207,15 +208,15 @@ export function CircuitBreakerLab() {
             y="62"
             width="148"
             height="56"
-            rx="5"
-            fill={state === 'half-open' ? '#451a03' : '#0f172a'}
-            stroke={state === 'half-open' ? '#f59e0b' : '#334155'}
-            strokeWidth={state === 'half-open' ? 2.6 : 1.4}
+            rx="6"
+            fill={state === 'half-open' ? D.amber.bg : D.nodeBg}
+            stroke={state === 'half-open' ? D.amber.border : D.nodeBorder}
+            strokeWidth={state === 'half-open' ? 1.8 : 1.1}
           />
-          <text x="602" y="86" textAnchor="middle" fontSize="12" fontWeight="800" fill="#f8fafc">
+          <text x="602" y="86" textAnchor="middle" fontSize="12" fontWeight="700" fill={D.text}>
             3. HALF-OPEN
           </text>
-          <text x="602" y="104" textAnchor="middle" fontSize="9.5" fill={state === 'half-open' ? '#fcd34d' : '#94a3b8'}>
+          <text x="602" y="104" textAnchor="middle" fontSize="9.5" fill={state === 'half-open' ? D.amber.text : D.muted}>
             1 Probe Request
           </text>
         </svg>
@@ -403,30 +404,30 @@ export function AvailabilityAndOutboxLab() {
             aria-label="Visual comparison of Dual-Write losing an event on crash versus Transactional Outbox preserving it atomically"
           >
             {/* Top: Dual-Write */}
-            <text x="16" y="22" fontSize="10.5" fontWeight="800" fill={crashInjected ? '#fda4af' : '#cbd5e1'}>
+            <text x="16" y="22" fontSize="10.5" fontWeight="700" fill={crashInjected ? D.rose.text : D.muted}>
               1. DUAL-WRITE (Two separate operations)
             </text>
-            <rect x="16" y="32" width="118" height="36" rx="4" fill="#1e1b4b" stroke="#818cf8" strokeWidth="1.4" />
-            <text x="75" y="54" textAnchor="middle" fontSize="11" fontWeight="700" fill="#f8fafc">Trip Service</text>
+            <rect x="16" y="32" width="118" height="36" rx="5" fill={D.nodeBg} stroke={D.indigo.border} strokeWidth="1.2" />
+            <text x="75" y="54" textAnchor="middle" fontSize="11" fontWeight="700" fill={D.text}>Trip Service</text>
 
-            <line x1="134" y1="50" x2="210" y2="50" stroke="#10b981" strokeWidth="2" />
-            <rect x="214" y="32" width="144" height="36" rx="4" fill="#312e81" stroke="#10b981" strokeWidth="1.4" />
-            <text x="286" y="54" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#ecfdf5">DB Commit ✓</text>
+            <line x1="134" y1="50" x2="210" y2="50" stroke={D.emerald.border} strokeWidth="1.5" />
+            <rect x="214" y="32" width="144" height="36" rx="5" fill={D.violet.bg} stroke={D.emerald.border} strokeWidth="1.2" />
+            <text x="286" y="54" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={D.text}>DB Commit ✓</text>
 
             <line
               x1="358"
               y1="50"
               x2="490"
               y2="50"
-              stroke={crashInjected ? '#f43f5e' : '#38bdf8'}
-              strokeWidth="2"
+              stroke={crashInjected ? D.rose.border : D.line}
+              strokeWidth="1.5"
               strokeDasharray="5 5"
               className={crashInjected ? undefined : 'animate-flow'}
             />
             {crashInjected && (
               <g>
-                <rect x="384" y="36" width="84" height="26" rx="3" fill="#4c0519" stroke="#f43f5e" strokeWidth="1.4" />
-                <text x="426" y="53" textAnchor="middle" fontSize="10" fontWeight="800" fill="#fda4af">✕ CRASH!</text>
+                <rect x="384" y="36" width="84" height="26" rx="4" fill={D.rose.bg} stroke={D.rose.border} strokeWidth="1.1" />
+                <text x="426" y="53" textAnchor="middle" fontSize="10" fontWeight="700" fill={D.rose.text}>✕ CRASH</text>
               </g>
             )}
 
@@ -435,39 +436,39 @@ export function AvailabilityAndOutboxLab() {
               y="32"
               width="206"
               height="36"
-              rx="4"
-              fill={crashInjected ? '#1f0a12' : '#064e3b'}
-              stroke={crashInjected ? '#f43f5e' : '#10b981'}
-              strokeWidth="1.4"
+              rx="5"
+              fill={crashInjected ? D.rose.bg : D.emerald.bg}
+              stroke={crashInjected ? D.rose.border : D.emerald.border}
+              strokeWidth="1.2"
             />
-            <text x="597" y="54" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={crashInjected ? '#fda4af' : '#ecfdf5'}>
+            <text x="597" y="54" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={crashInjected ? D.rose.text : D.text}>
               {crashInjected ? 'Broker: Event Lost Forever' : 'Broker: TripCompleted'}
             </text>
 
             {/* Bottom: Transactional Outbox */}
-            <text x="16" y="96" fontSize="10.5" fontWeight="800" fill="#6ee7b7">
+            <text x="16" y="96" fontSize="10.5" fontWeight="700" fill={D.emerald.text}>
               2. TRANSACTIONAL OUTBOX (Atomic DB Write + Relay)
             </text>
-            <rect x="16" y="106" width="118" height="36" rx="4" fill="#1e1b4b" stroke="#818cf8" strokeWidth="1.4" />
-            <text x="75" y="128" textAnchor="middle" fontSize="11" fontWeight="700" fill="#f8fafc">Trip Service</text>
+            <rect x="16" y="106" width="118" height="36" rx="5" fill={D.nodeBg} stroke={D.indigo.border} strokeWidth="1.2" />
+            <text x="75" y="128" textAnchor="middle" fontSize="11" fontWeight="700" fill={D.text}>Trip Service</text>
 
-            <line x1="134" y1="124" x2="174" y2="124" stroke="#10b981" strokeWidth="2" />
+            <line x1="134" y1="124" x2="174" y2="124" stroke={D.emerald.border} strokeWidth="1.5" />
 
-            <rect x="178" y="102" width="234" height="44" rx="4" fill="#052e16" stroke="#10b981" strokeWidth="1.8" />
-            <text x="295" y="120" textAnchor="middle" fontSize="10" fontWeight="800" fill="#6ee7b7">
+            <rect x="178" y="102" width="234" height="44" rx="5" fill={D.emerald.bg} stroke={D.emerald.border} strokeWidth="1.3" />
+            <text x="295" y="120" textAnchor="middle" fontSize="10" fontWeight="700" fill={D.emerald.text}>
               1 Atomic SQL Transaction ✓
             </text>
-            <text x="295" y="136" textAnchor="middle" fontSize="9.5" fill="#ecfdf5">
+            <text x="295" y="136" textAnchor="middle" fontSize="9.5" fill={D.text}>
               UPDATE trips + INSERT outbox_events
             </text>
 
-            <line x1="412" y1="124" x2="490" y2="124" stroke="#10b981" strokeWidth="2" strokeDasharray="6 5" className="animate-flow" />
-            <text x="451" y="116" textAnchor="middle" fontSize="9" fontWeight="700" fill="#6ee7b7">
+            <line x1="412" y1="124" x2="490" y2="124" stroke={D.emerald.border} strokeWidth="1.5" strokeDasharray="5 5" className="animate-flow" />
+            <text x="451" y="116" textAnchor="middle" fontSize="9" fontWeight="600" fill={D.emerald.text}>
               {crashInjected ? 'Relay recovers' : 'Relay / CDC'}
             </text>
 
-            <rect x="494" y="106" width="206" height="36" rx="4" fill="#064e3b" stroke="#10b981" strokeWidth="1.6" />
-            <text x="597" y="128" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#ecfdf5">
+            <rect x="494" y="106" width="206" height="36" rx="5" fill={D.emerald.bg} stroke={D.emerald.border} strokeWidth="1.2" />
+            <text x="597" y="128" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={D.text}>
               Broker: Guaranteed Delivery ✓
             </text>
           </svg>
