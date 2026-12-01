@@ -22,6 +22,8 @@ interface PracticeProjectCardProps {
   completedMilestones: string[] | ReadonlySet<string>;
   onToggleMilestone: (milestoneId: string) => void;
   showArchitectureBadge?: boolean;
+  cardless?: boolean;
+  className?: string;
 }
 
 function getArchitectureLabel(
@@ -90,7 +92,9 @@ function areProjectCardPropsEqual(
   if (
     prev.project !== next.project ||
     prev.onToggleMilestone !== next.onToggleMilestone ||
-    prev.showArchitectureBadge !== next.showArchitectureBadge
+    prev.showArchitectureBadge !== next.showArchitectureBadge ||
+    prev.cardless !== next.cardless ||
+    prev.className !== next.className
   ) {
     return false;
   }
@@ -107,6 +111,8 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
   completedMilestones,
   onToggleMilestone,
   showArchitectureBadge = false,
+  cardless = false,
+  className = '',
 }: PracticeProjectCardProps) {
   const [openDrawer, setOpenDrawer] = usePersistedState<'none' | 'folder' | 'rules' | 'hints'>(
     `project.${project.id}.openDrawer`,
@@ -150,8 +156,8 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
     }
   };
 
-  return (
-    <SurfaceCard padding="md" className="flex flex-col">
+  const body = (
+    <>
       {/* Quiet Eyebrow + Copy Action */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-1.5 font-semibold">
@@ -210,7 +216,13 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
       </p>
 
       {/* Checkable Milestones with Slim Progress Bar */}
-      <div className="mt-5 border-t border-stone-200 pt-4 dark:border-slate-700/80">
+      <div
+        className={
+          cardless
+            ? 'mt-5'
+            : 'mt-5 border-t border-stone-200 pt-4 dark:border-slate-700/80'
+        }
+      >
         <div className="mb-2 flex items-center justify-between text-xs">
           <span className="font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Milestones
@@ -227,7 +239,7 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
           />
         </div>
 
-        <div className="space-y-1.5">
+        <div className={cardless ? '-mx-2.5 space-y-1 sm:-mx-2' : 'space-y-1.5'}>
           {project.milestones.map((m) => {
             const isChecked = completedSet.has(m.id);
             return (
@@ -235,7 +247,11 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
                 key={m.id}
                 type="button"
                 onClick={() => onToggleMilestone(m.id)}
-                className="flex w-full items-start gap-2.5 rounded-md p-2.5 text-left transition hover:bg-stone-50 sm:p-2 dark:hover:bg-[#0f172a]/70"
+                className={`flex w-full items-start gap-2.5 rounded-md p-2.5 text-left transition sm:p-2 ${
+                  cardless
+                    ? 'hover:bg-stone-200/50 dark:hover:bg-slate-800/50'
+                    : 'hover:bg-stone-50 dark:hover:bg-[#0f172a]/70'
+                }`}
               >
                 {isChecked ? (
                   <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
@@ -263,7 +279,13 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
       </div>
 
       {/* Progressive Disclosure Footer: Folder Layout & Key Rules on demand */}
-      <div className="mt-auto border-t border-stone-200 pt-4 dark:border-slate-700/80">
+      <div
+        className={
+          cardless
+            ? 'mt-4'
+            : 'mt-auto border-t border-stone-200 pt-4 dark:border-slate-700/80'
+        }
+      >
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold">
           <button
             type="button"
@@ -312,7 +334,7 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
         </div>
 
         {openDrawer === 'folder' && (
-          <pre className="mt-3 overflow-x-auto rounded-md border border-slate-800 bg-[#0b1120] p-3 font-mono text-[11px] leading-6 text-slate-200 sm:p-3.5 sm:text-xs">
+          <pre className="mt-3 overflow-x-auto rounded-md border border-slate-800 bg-[#0b1120] p-3 font-mono text-[11px] leading-6 text-slate-200 sm:p-3.5 sm:text-xs lg:overflow-x-visible lg:whitespace-pre-wrap lg:break-words">
             {project.folderStructure}
           </pre>
         )}
@@ -338,6 +360,16 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
           </div>
         )}
       </div>
+    </>
+  );
+
+  if (cardless) {
+    return <article className={`flex flex-col ${className}`.trim()}>{body}</article>;
+  }
+
+  return (
+    <SurfaceCard padding="md" className={`flex flex-col ${className}`.trim()}>
+      {body}
     </SurfaceCard>
   );
 }, areProjectCardPropsEqual);

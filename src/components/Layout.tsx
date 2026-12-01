@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   BookOpen,
   CheckCircle2,
@@ -17,10 +17,17 @@ import {
   Sun,
   X,
 } from 'lucide-react';
-import { ARCHITECTURE_META, COURSE_COUNTS, FOUNDATION_SECTIONS } from '../data/courseMeta';
-import { prefetchRoute } from '../routes/prefetch';
+import {
+  ARCHITECTURE_META,
+  COURSE_COUNTS,
+  FOUNDATION_SECTIONS,
+  MODULE_STEPS,
+  type ModuleStepId,
+} from '../data/courseMeta';
+import { prefetchCodeComparison, prefetchRoute } from '../routes/prefetch';
 import { ArchitectureIcon, ARCHITECTURE_VISUALS } from './ArchitectureIcon';
 import type { CourseProgressState } from '../hooks/useCourseProgress';
+import { readUiState } from '../hooks/usePersistedState';
 import type { ThemeMode } from '../hooks/useTheme';
 import type { ReadingPrefs } from '../hooks/useReadingPrefs';
 import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
@@ -83,6 +90,18 @@ interface CourseSidebarProps {
   onSetConfirmReset: (value: boolean) => void;
 }
 
+const isModuleStepIndex = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < MODULE_STEPS.length;
+
+function getActiveModuleStepId(modId: string, search: string): ModuleStepId {
+  const param = new URLSearchParams(search).get('step');
+  if (param && MODULE_STEPS.some((step) => step.id === param)) {
+    return param as ModuleStepId;
+  }
+  const savedIdx = readUiState<number>(`module.${modId}.stepIdx`, 0, isModuleStepIndex);
+  return MODULE_STEPS[savedIdx]?.id ?? 'story';
+}
+
 const CourseSidebar = memo(function CourseSidebar({
   sidebarOpen,
   confirmReset,
@@ -99,6 +118,7 @@ const CourseSidebar = memo(function CourseSidebar({
   onResetProgress,
   onSetConfirmReset,
 }: CourseSidebarProps) {
+  const location = useLocation();
   const sidebarSwipeHandlers = useSwipeNavigation({
     onSwipeLeft: onCloseNow,
     enabled: sidebarOpen,
@@ -239,28 +259,65 @@ const CourseSidebar = memo(function CourseSidebar({
             <div className="space-y-0.5">
               {ARCHITECTURE_META.map((mod) => {
                 const modPath = `/modules/${mod.id}`;
+                const isActiveModule = location.pathname === modPath;
+                const activeStepId = isActiveModule
+                  ? getActiveModuleStepId(mod.id, location.search)
+                  : null;
                 return (
-                  <NavLink
-                    key={mod.id}
-                    to={modPath}
-                    className={navLinkClass}
-                    onClick={onCloseNow}
-                    onMouseEnter={() => prefetchRoute(modPath)}
-                    onFocus={() => prefetchRoute(modPath)}
-                  >
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <ArchitectureIcon
-                        architectureId={mod.id}
-                        className={`h-4 w-4 shrink-0 ${ARCHITECTURE_VISUALS[mod.id].iconColor}`}
-                      />
-                      <span className="truncate">
-                        {mod.order}. {mod.shortName}
+                  <div key={mod.id}>
+                    <NavLink
+                      to={modPath}
+                      className={isActiveModule ? parentNavLinkClass : navLinkClass}
+                      onClick={onCloseNow}
+                      onMouseEnter={() => prefetchRoute(modPath)}
+                      onFocus={() => prefetchRoute(modPath)}
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <ArchitectureIcon
+                          architectureId={mod.id}
+                          className={`h-4 w-4 shrink-0 ${ARCHITECTURE_VISUALS[mod.id].iconColor}`}
+                        />
+                        <span className="truncate">
+                          {mod.order}. {mod.shortName}
+                        </span>
                       </span>
-                    </span>
-                    {completedSections.includes(mod.id) && (
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                      {completedSections.includes(mod.id) && (
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                      )}
+                    </NavLink>
+
+                    {isActiveModule && (
+                      <div
+                        role="group"
+                        aria-label={`${mod.shortName} sections`}
+                        className="mt-0.5 ml-[22px] space-y-0.5 border-l border-stone-200/90 dark:border-slate-800"
+                      >
+                        {MODULE_STEPS.map((step) => {
+                          const stepPath = `${modPath}?step=${step.id}`;
+                          const isActiveStep = activeStepId === step.id;
+                          return (
+                            <Link
+                              key={step.id}
+                              to={stepPath}
+                              aria-current={isActiveStep ? 'page' : undefined}
+                              className={subNavLinkClass({ isActive: isActiveStep })}
+                              onClick={onCloseNow}
+                              onMouseEnter={() => {
+                                prefetchRoute(modPath);
+                                if (step.id === 'code') prefetchCodeComparison();
+                              }}
+                              onFocus={() => {
+                                prefetchRoute(modPath);
+                                if (step.id === 'code') prefetchCodeComparison();
+                              }}
+                            >
+                              <span className="truncate">{step.numberedLabel}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
                     )}
-                  </NavLink>
+                  </div>
                 );
               })}
             </div>

@@ -59,14 +59,13 @@ describe('Vite optimizations: pre-highlighting, SEO metadata, prerendering, and 
     expect(meta.title).toContain('Serverless');
     expect(html).toContain('On-Demand Image &amp; Document Processing Pipeline');
     expect(html).toContain('Problematic vs. Refactored Examples');
-    expect(html).toContain('Build It On Your Own Time');
+    expect(html).toContain('Self-Paced Serverless Projects');
     expect(html).not.toContain('data-route-placeholder');
     expect(html).not.toContain('Loading code comparison');
   });
 
   it('supports deep links for module steps, compare tabs, simulator scenarios, and term drawer', async () => {
-    // 1. Module step deep link overrides saved All Sections mode and updates ?step= on tab clicks
-    writeUiState('module.microservices.viewMode', 'all');
+    // 1. Module step deep link opens the requested step and updates ?step= via sidebar step links
     const modRender = render(
       <MemoryRouter initialEntries={['/modules/microservices?step=code']}>
         <LocationProbe />
@@ -74,19 +73,18 @@ describe('Vite optimizations: pre-highlighting, SEO metadata, prerendering, and 
       </MemoryRouter>
     );
     expect(await screen.findByText(/Problematic vs\. Refactored Examples/i)).toBeInTheDocument();
-    expect(screen.getByText(/Step 3 of 6/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /step 3 of 6/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /all sections/i })).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('tab', { name: /4\. dos & don'ts/i }));
+    fireEvent.click(screen.getByRole('button', { name: /open navigation sidebar/i }));
+    expect(screen.getByRole('link', { name: /3\. code/i })).toHaveAttribute('aria-current', 'page');
+    fireEvent.click(screen.getByRole('link', { name: /4\. dos & don'ts/i }));
     expect(screen.getByTestId('location-probe')).toHaveTextContent(
       '/modules/microservices?step=practices'
     );
-
-    fireEvent.click(screen.getByRole('button', { name: /all sections/i }));
-    expect(screen.getByTestId('location-probe')).toHaveTextContent('/modules/microservices');
     modRender.unmount();
 
-    // 2. Compare step deep link overrides saved All Sections mode
-    writeUiState('compare.viewMode', 'all');
+    // 2. Compare step deep link opens the requested tab without an All Sections toggle, and Next advances traffic tier before next step
     const compareRender = render(
       <MemoryRouter initialEntries={['/compare?step=sizing-adr']}>
         <LocationProbe />
@@ -98,8 +96,18 @@ describe('Vite optimizations: pre-highlighting, SEO metadata, prerendering, and 
         name: /5-minute back-of-the-envelope sizing estimator/i,
       })
     ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /all sections/i })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: /3\. cost intuition/i }));
     expect(screen.getByTestId('location-probe')).toHaveTextContent('/compare?step=cost');
+    // Cost step: Next advances 10k -> 10M before moving to Step 4 (sizing-adr)
+    fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+    expect(screen.getByRole('button', { name: /10M req \/ mo/i })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(screen.getByTestId('location-probe')).toHaveTextContent('/compare?step=cost');
+    fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+    expect(screen.getByTestId('location-probe')).toHaveTextContent('/compare?step=sizing-adr');
     compareRender.unmount();
 
     // 3. Simulator scenario deep link (?scenario=sim-fintech-platform) updates on scenario switch

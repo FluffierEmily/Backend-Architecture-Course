@@ -1,6 +1,11 @@
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
-import { FoundationsPlayground } from '../components/FoundationsPlayground';
+import {
+  FOUNDATION_LAB_ORDER,
+  FoundationsPlayground,
+  isFoundationLabId,
+  type FoundationLabId,
+} from '../components/FoundationsPlayground';
 import { StackComparisonSection } from '../components/StackComparisonSection';
 import { ArchitectureIcon } from '../components/ArchitectureIcon';
 import { CourseText } from '../components/CourseText';
@@ -11,7 +16,12 @@ import {
   type FoundationSectionId,
 } from '../data/courseMeta';
 import { BEGINNER_GLOSSARY } from '../data/foundations';
+import { usePersistedState } from '../hooks/usePersistedState';
 import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
+import type { StackCategoryId } from '../types/course';
+
+const isStackCategory = (v: unknown): v is StackCategoryId =>
+  v === 'languages' || v === 'databases';
 
 interface FoundationsPageProps {
   isCompleted: boolean;
@@ -21,6 +31,16 @@ interface FoundationsPageProps {
 export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPageProps) {
   const { section } = useParams<{ section: string }>();
   const navigate = useNavigate();
+  const [activeLab, setActiveLab] = usePersistedState<FoundationLabId>(
+    'foundations.activeLab',
+    'spike',
+    isFoundationLabId
+  );
+  const [stackCategory, setStackCategory] = usePersistedState<StackCategoryId>(
+    'foundations.stackCategory',
+    'languages',
+    isStackCategory
+  );
 
   const activeSection: FoundationSectionId | null =
     section && section in FOUNDATION_SECTION_BY_ID ? (section as FoundationSectionId) : null;
@@ -33,6 +53,25 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
     const target = FOUNDATION_SECTIONS[next];
     if (!target) return;
     navigate(target.path);
+  };
+
+  const handleLabsNext = () => {
+    const activeLabIdx = FOUNDATION_LAB_ORDER.indexOf(activeLab);
+    if (activeLabIdx < FOUNDATION_LAB_ORDER.length - 1) {
+      setActiveLab(FOUNDATION_LAB_ORDER[activeLabIdx + 1]);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    goToStep(2);
+  };
+
+  const handleStackNext = () => {
+    if (stackCategory === 'languages') {
+      setStackCategory('databases');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    goToStep(3);
   };
 
   const stepSwipeHandlers = useSwipeNavigation({
@@ -77,10 +116,14 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
       )}
 
       {/* Section 2: Interactive Labs */}
-      {activeSection === 'labs' && <FoundationsPlayground section="lab" />}
+      {activeSection === 'labs' && (
+        <FoundationsPlayground section="lab" activeLab={activeLab} onSelectLab={setActiveLab} />
+      )}
 
       {/* Section 3: Languages & Databases */}
-      {activeSection === 'languages-databases' && <StackComparisonSection />}
+      {activeSection === 'languages-databases' && (
+        <StackComparisonSection category={stackCategory} onCategoryChange={setStackCategory} />
+      )}
 
       {/* Section 4: Beginner Glossary */}
       {activeSection === 'glossary' && (
@@ -122,10 +165,10 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
 
           <button
             type="button"
-            onClick={() => goToStep(2)}
+            onClick={handleLabsNext}
             className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
           >
-            Continue: 3. Languages &amp; Databases
+            Next
             <ArrowRight className="h-4 w-4" />
           </button>
         </footer>
@@ -144,10 +187,10 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
 
           <button
             type="button"
-            onClick={() => goToStep(3)}
+            onClick={handleStackNext}
             className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
           >
-            Continue: 4. Quick Glossary
+            Next
             <ArrowRight className="h-4 w-4" />
           </button>
         </footer>

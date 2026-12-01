@@ -59,22 +59,28 @@ const BLOCK_ICONS: Record<FoundationBlock['icon'], typeof Globe> = {
   'heart-pulse': HeartPulse,
 };
 
+export const FOUNDATION_LAB_ORDER = ['spike', 'breaker', 'reliability'] as const;
+export type FoundationLabId = (typeof FOUNDATION_LAB_ORDER)[number];
+
 interface FoundationsPlaygroundProps {
   section?: 'blocks' | 'lab' | 'both';
   onFinishBlocks?: () => void;
+  activeLab?: FoundationLabId;
+  onSelectLab?: (lab: FoundationLabId) => void;
 }
 
 const isBlockIndex = (v: unknown): v is number =>
   typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < FOUNDATION_BLOCKS.length;
 const isStringArray = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((item) => typeof item === 'string');
-const LAB_ORDER = ['spike', 'breaker', 'reliability'] as const;
-const isLabId = (v: unknown): v is (typeof LAB_ORDER)[number] =>
+export const isFoundationLabId = (v: unknown): v is FoundationLabId =>
   v === 'spike' || v === 'breaker' || v === 'reliability';
 
 export function FoundationsPlayground({
   section = 'both',
   onFinishBlocks,
+  activeLab: controlledActiveLab,
+  onSelectLab,
 }: FoundationsPlaygroundProps) {
   const [activeIndex, setActiveIndex] = usePersistedState<number>(
     'foundations.activeBlockIdx',
@@ -89,11 +95,19 @@ export function FoundationsPlayground({
   const [jumpOpen, setJumpOpen] = useState(false);
   const jumpRef = useRef<HTMLDivElement | null>(null);
   const [trafficSpike, setTrafficSpike] = useState(false);
-  const [activeLab, setActiveLab] = usePersistedState<'spike' | 'breaker' | 'reliability'>(
+  const [internalActiveLab, setInternalActiveLab] = usePersistedState<FoundationLabId>(
     'foundations.activeLab',
     'spike',
-    isLabId
+    isFoundationLabId
   );
+  const activeLab = controlledActiveLab ?? internalActiveLab;
+  const setActiveLab = (next: FoundationLabId) => {
+    if (onSelectLab) {
+      onSelectLab(next);
+    } else {
+      setInternalActiveLab(next);
+    }
+  };
 
   const activeBlock = FOUNDATION_BLOCKS[activeIndex] ?? FOUNDATION_BLOCKS[0];
   const ActiveIcon = BLOCK_ICONS[activeBlock.icon];
@@ -125,7 +139,7 @@ export function FoundationsPlayground({
     };
   }, [jumpOpen]);
 
-  const activeLabIdx = LAB_ORDER.indexOf(activeLab);
+  const activeLabIdx = FOUNDATION_LAB_ORDER.indexOf(activeLab);
 
   const blocksSwipeHandlers = useSwipeNavigation({
     enabled: section === 'blocks' || section === 'both',
@@ -139,10 +153,11 @@ export function FoundationsPlayground({
   const labSwipeHandlers = useSwipeNavigation({
     enabled: section === 'lab' || section === 'both',
     onSwipeLeft:
-      activeLabIdx < LAB_ORDER.length - 1
-        ? () => setActiveLab(LAB_ORDER[activeLabIdx + 1])
+      activeLabIdx < FOUNDATION_LAB_ORDER.length - 1
+        ? () => setActiveLab(FOUNDATION_LAB_ORDER[activeLabIdx + 1])
         : undefined,
-    onSwipeRight: activeLabIdx > 0 ? () => setActiveLab(LAB_ORDER[activeLabIdx - 1]) : undefined,
+    onSwipeRight:
+      activeLabIdx > 0 ? () => setActiveLab(FOUNDATION_LAB_ORDER[activeLabIdx - 1]) : undefined,
   });
 
   return (
@@ -332,7 +347,7 @@ export function FoundationsPlayground({
                 onClick={onFinishBlocks}
                 className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
               >
-                Continue to Interactive Labs
+                <span>Next</span>
                 <ChevronRight className="h-4 w-4 shrink-0" />
               </button>
             ) : null}
@@ -347,7 +362,7 @@ export function FoundationsPlayground({
           {...labSwipeHandlers}
         >
           <div
-            className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:pb-0"
+            className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-x-visible sm:pb-0"
             role="tablist"
             aria-label="Interactive labs"
           >

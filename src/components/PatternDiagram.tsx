@@ -45,7 +45,7 @@ export function PatternDiagram({ conceptId }: PatternDiagramProps) {
       {conceptId === 'mm-bounded-contexts' && (
         <svg
           viewBox="0 0 720 195"
-          className="h-auto w-full min-w-[500px]"
+          className="h-auto w-full min-w-[500px] md:min-w-0"
           role="img"
           aria-label={meta.ariaLabel}
         >
@@ -96,7 +96,7 @@ export function PatternDiagram({ conceptId }: PatternDiagramProps) {
       {conceptId === 'ms-sagas' && (
         <svg
           viewBox="0 0 720 190"
-          className="h-auto w-full min-w-[520px]"
+          className="h-auto w-full min-w-[520px] md:min-w-0"
           role="img"
           aria-label={meta.ariaLabel}
         >
@@ -139,7 +139,7 @@ export function PatternDiagram({ conceptId }: PatternDiagramProps) {
       {conceptId === 'ms-cross-queries' && (
         <svg
           viewBox="0 0 720 195"
-          className="h-auto w-full min-w-[520px]"
+          className="h-auto w-full min-w-[520px] md:min-w-0"
           role="img"
           aria-label={meta.ariaLabel}
         >
@@ -187,7 +187,7 @@ export function PatternDiagram({ conceptId }: PatternDiagramProps) {
       {conceptId === 'sl-edge-vs-regional' && (
         <svg
           viewBox="0 0 720 205"
-          className="h-auto w-full min-w-[520px]"
+          className="h-auto w-full min-w-[520px] md:min-w-0"
           role="img"
           aria-label={meta.ariaLabel}
         >
@@ -244,7 +244,7 @@ export function PatternDiagram({ conceptId }: PatternDiagramProps) {
       {conceptId === 'eda-queue-vs-log' && (
         <svg
           viewBox="0 0 720 225"
-          className="h-auto w-full min-w-[520px]"
+          className="h-auto w-full min-w-[520px] md:min-w-0"
           role="img"
           aria-label={meta.ariaLabel}
         >
@@ -298,7 +298,7 @@ export function PatternDiagram({ conceptId }: PatternDiagramProps) {
       {conceptId === 'eda-choreography-vs-orchestration' && (
         <svg
           viewBox="0 0 720 190"
-          className="h-auto w-full min-w-[520px]"
+          className="h-auto w-full min-w-[520px] md:min-w-0"
           role="img"
           aria-label={meta.ariaLabel}
         >

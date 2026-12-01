@@ -130,7 +130,7 @@ export function TermDrawer() {
           activeTermMeta ? `${activeTermMeta.term} — ${activeTermMeta.fullName}` : 'Term guide'
         }
         aria-hidden={!isOpen}
-        className={`fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] w-full flex-col rounded-t-lg border-t border-stone-200 bg-white shadow-2xl transition-[transform,opacity,visibility] duration-200 ease-out sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:max-w-md sm:rounded-none sm:border-t-0 sm:border-l dark:border-slate-800 dark:bg-[#0c1322] ${
+        className={`fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] w-full flex-col rounded-t-lg border-t border-stone-200 bg-white shadow-2xl transition-[transform,opacity,visibility] duration-200 ease-out sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:max-w-lg sm:rounded-none sm:border-t-0 sm:border-l dark:border-slate-800 dark:bg-[#0c1322] ${
           isOpen
             ? 'visible translate-y-0 opacity-100 sm:translate-x-0'
             : 'invisible pointer-events-none translate-y-full opacity-0 sm:translate-y-0 sm:translate-x-full'
@@ -257,7 +257,7 @@ export function TermDrawer() {
                         )}
                       </button>
                     </div>
-                    <pre className="overflow-x-auto p-3.5 font-mono text-xs leading-6 text-slate-200">
+                    <pre className="overflow-x-auto p-3.5 font-mono text-xs leading-6 text-slate-200 lg:overflow-x-visible lg:whitespace-pre-wrap lg:break-words">
                       <code>{drawer.example.snippet.trimEnd()}</code>
                     </pre>
                   </div>

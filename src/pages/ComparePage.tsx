@@ -1,4 +1,4 @@
-import { memo, startTransition, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, Compass, Copy } from 'lucide-react';
 import { ARCHITECTURE_MODULES } from '../data/architectures';
@@ -161,7 +161,9 @@ const ADR_TEMPLATE_MD = `# ADR-001: Choose Initial Backend Architecture
 4. **Event-Driven.** Unneeded broker overhead for core synchronous flows.
 
 ## 3. Decision
-Adopt a Modular Monolith using Postgres with per-module schemas and ESLint boundaries, paired with a persistent job queue or Serverless worker for bursty async PDF exports.
+Adopt a Modular Monolith using Postgres with per-module schemas and ESLint
+boundaries, paired with a persistent job queue or Serverless worker for bursty
+async PDF exports.
 
 ## 4. Consequences & Revisit Triggers
 - **Positive:** Single deploy pipeline, fast in-process integration tests, predictable cost.
@@ -271,7 +273,6 @@ const COST_TIERS: Record<
   },
 };
 
-const isCompareViewMode = (v: unknown): v is 'guided' | 'all' => v === 'guided' || v === 'all';
 const isCompareStepIdx = (v: unknown): v is number =>
   typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < COMPARE_STEPS.length;
 const isPriorityId = (v: unknown): v is string =>
@@ -512,7 +513,7 @@ const AdrTemplateCard = memo(function AdrTemplateCard() {
         </button>
       </div>
 
-      <pre className="mt-5 overflow-x-auto rounded-md border border-slate-800 bg-[#0b1120] p-3.5 font-mono text-[11px] leading-6 text-slate-200 sm:p-4 sm:text-xs">
+      <pre className="mt-5 overflow-x-auto whitespace-pre-wrap break-words rounded-md border border-slate-800 bg-[#0b1120] p-3.5 font-mono text-[11px] leading-6 text-slate-200 sm:p-4 sm:text-xs lg:overflow-x-visible">
         {ADR_TEMPLATE_MD}
       </pre>
     </SurfaceCard>
@@ -525,11 +526,6 @@ interface ComparePageProps {
 
 export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [viewMode, setViewMode] = usePersistedState<'guided' | 'all'>(
-    'compare.viewMode',
-    'guided',
-    isCompareViewMode
-  );
   const [stepIdx, setStepIdx] = usePersistedState<number>(
     'compare.stepIdx',
     0,
@@ -544,20 +540,15 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
   useEffect(() => {
     if (requestedStepIdx >= 0) {
       setStepIdx(requestedStepIdx);
-      setViewMode('guided');
     }
-  }, [requestedStepIdx, setStepIdx, setViewMode]);
+  }, [requestedStepIdx, setStepIdx]);
 
-  const syncStepParam = (nextStepId: CompareStepId | null) => {
+  const syncStepParam = (nextStepId: CompareStepId) => {
     if (!searchParams.has('step')) return;
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
-        if (nextStepId) {
-          next.set('step', nextStepId);
-        } else {
-          next.delete('step');
-        }
+        next.set('step', nextStepId);
         return next;
       },
       { replace: true }
@@ -584,11 +575,7 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
 
   const currentFilter =
     PRIORITY_FILTERS.find((p) => p.id === activePriority) ?? PRIORITY_FILTERS[0];
-  const effectiveViewMode: 'guided' | 'all' = isPrerender
-    ? 'all'
-    : requestedStepIdx >= 0
-      ? 'guided'
-      : viewMode;
+  const effectiveViewMode: 'guided' | 'all' = isPrerender ? 'all' : 'guided';
   const effectiveStepIdx = requestedStepIdx >= 0 ? requestedStepIdx : stepIdx;
   const activeStep: CompareStepId = COMPARE_STEPS[effectiveStepIdx].id;
   const isVisible = (id: CompareStepId) => effectiveViewMode === 'all' || activeStep === id;
@@ -600,7 +587,7 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
   };
 
   const stepSwipeHandlers = useSwipeNavigation({
-    enabled: viewMode === 'guided',
+    enabled: effectiveViewMode === 'guided',
     onSwipeLeft:
       stepIdx < COMPARE_STEPS.length - 1 ? () => goToStep(stepIdx + 1) : undefined,
     onSwipeRight: stepIdx > 0 ? () => goToStep(stepIdx - 1) : undefined,
@@ -622,15 +609,15 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
           </p>
         </div>
 
-        {/* Quiet Underline Tab Bar + Subtle View Toggle */}
-        <div className="flex flex-col gap-2 border-b border-stone-200 sm:flex-row sm:items-center sm:justify-between sm:gap-4 dark:border-slate-700/80">
-          {effectiveViewMode === 'guided' ? (
+        {/* Quiet Underline Tab Bar */}
+        {effectiveViewMode === 'guided' && (
+          <div className="border-b border-stone-200 dark:border-slate-700/80">
             <div
-              className="no-scrollbar -mb-px flex w-full flex-nowrap gap-5 overflow-x-auto sm:w-auto sm:flex-wrap sm:gap-6"
+              className="no-scrollbar -mb-px flex w-full flex-nowrap gap-5 overflow-x-auto sm:w-auto sm:flex-wrap sm:gap-6 sm:overflow-x-visible"
               role="tablist"
             >
               {COMPARE_STEPS.map((step, i) => {
-                const isActive = i === stepIdx;
+                const isActive = i === effectiveStepIdx;
                 return (
                   <button
                     key={step.id}
@@ -648,26 +635,8 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
                 );
               })}
             </div>
-          ) : (
-            <span className="pb-2 text-xs font-medium text-slate-500 sm:pb-3 dark:text-slate-400">
-              Showing all {COMPARE_STEPS.length} sections on one page
-            </span>
-          )}
-
-          <button
-            type="button"
-            onClick={() =>
-              startTransition(() => {
-                const next = effectiveViewMode === 'guided' ? 'all' : 'guided';
-                setViewMode(next);
-                if (next === 'all') syncStepParam(null);
-              })
-            }
-            className="self-start pb-2.5 text-xs font-medium text-slate-500 underline decoration-slate-400/50 underline-offset-4 transition hover:text-indigo-600 sm:self-auto sm:pb-3 dark:text-slate-400 dark:hover:text-indigo-300"
-          >
-            {effectiveViewMode === 'guided' ? 'All Sections' : 'Back to Guided Tabs'}
-          </button>
-        </div>
+          </div>
+        )}
       </header>
 
       {/* STEP 1: Side-by-Side Matrix */}
@@ -703,11 +672,11 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
             <p className="px-1 text-[11px] font-medium text-slate-500 md:hidden dark:text-slate-400">
               Swipe horizontally to compare all 4 architectures.
             </p>
-            <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white shadow-xs dark:border-slate-700/80 dark:bg-[#162033]">
-              <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+            <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white shadow-xs md:overflow-x-visible dark:border-slate-700/80 dark:bg-[#162033]">
+              <table className="w-full min-w-[680px] border-collapse text-left text-sm md:min-w-0 md:table-fixed">
                 <thead>
                   <tr className="border-b border-stone-200 dark:border-slate-700/80">
-                    <th className="sticky left-0 z-10 w-28 bg-white p-3 text-xs font-bold uppercase tracking-wider text-slate-500 shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] sm:w-44 sm:p-4 dark:bg-[#162033] dark:text-slate-400 dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.45)]">
+                    <th className="sticky left-0 z-10 w-28 bg-white p-3 text-xs font-bold uppercase tracking-wider text-slate-500 shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] sm:w-36 md:shadow-none dark:bg-[#162033] dark:text-slate-400 dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.45)] md:dark:shadow-none">
                       Dimension
                     </th>
                     {ARCHITECTURE_MODULES.map((mod) => {
@@ -717,7 +686,7 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
                       return (
                         <th
                           key={mod.id}
-                          className={`p-3 transition sm:p-4 ${isHighlighted
+                          className={`p-3 align-top transition ${isHighlighted
                             ? 'bg-indigo-500/10'
                             : isDimmed
                               ? 'opacity-40'
@@ -744,7 +713,7 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
                 <tbody className="divide-y divide-stone-200 dark:divide-slate-700/70">
                   {COMPARISON_ROWS.map((row) => (
                     <tr key={row.label}>
-                      <td className="sticky left-0 z-10 bg-white p-3 text-xs font-semibold text-slate-500 shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] sm:p-4 dark:bg-[#162033] dark:text-slate-400 dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.45)]">
+                      <td className="sticky left-0 z-10 bg-white p-3 text-xs font-semibold text-slate-500 shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] md:shadow-none dark:bg-[#162033] dark:text-slate-400 dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.45)] md:dark:shadow-none">
                         {row.label}
                       </td>
                       {ARCHITECTURE_MODULES.map((mod) => {
@@ -754,7 +723,7 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
                         return (
                           <td
                             key={mod.id}
-                            className={`p-3 align-top text-[13px] leading-6 text-slate-700 transition sm:p-4 dark:text-slate-200 ${isHighlighted
+                            className={`p-3 align-top text-[13px] leading-6 text-slate-700 transition dark:text-slate-200 ${isHighlighted
                               ? 'bg-indigo-500/[0.06] font-medium'
                               : isDimmed
                                 ? 'opacity-40'
@@ -853,7 +822,7 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
                 Routing HTTP URLs is the easy half of Strangler Fig. Extracting a module's tables
                 without downtime takes four steps:
               </p>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {DB_SPLIT_STEPS.map((item) => (
                   <div
                     key={item.step}
@@ -973,10 +942,17 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
 
           <button
             type="button"
-            onClick={() => goToStep(stepIdx + 1)}
+            onClick={() => {
+              if (activeStep === 'cost' && trafficTier === '10k') {
+                setTrafficTier('10m');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+              }
+              goToStep(stepIdx + 1);
+            }}
             className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
           >
-            Continue: {COMPARE_STEPS[stepIdx + 1].label}
+            Next
             <ArrowRight className="h-4 w-4" />
           </button>
         </footer>

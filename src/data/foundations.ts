@@ -337,7 +337,8 @@ export function requestIdMiddleware(req, res, next) {
   res.setHeader('x-request-id', requestId);
 
   res.on('finish', () => {
-    console.log(JSON.stringify({ requestId, path: req.path, status: res.statusCode, ms: Math.round(performance.now() - start) }));
+    const ms = Math.round(performance.now() - start);
+    console.log(JSON.stringify({ requestId, path: req.path, status: res.statusCode, ms }));
   });
   next();
 }`,

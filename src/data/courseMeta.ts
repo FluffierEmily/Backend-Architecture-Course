@@ -126,6 +126,47 @@ export const FOUNDATION_SECTION_BY_ID: Record<
   glossary: FOUNDATION_SECTIONS[3],
 };
 
+export const MODULE_STEPS = [
+  {
+    id: 'story',
+    label: 'Story',
+    numberedLabel: '1. Story',
+    fullLabel: 'Overview & Real-World Story',
+  },
+  {
+    id: 'diagram',
+    label: 'Visual Flow',
+    numberedLabel: '2. Visual Flow',
+    fullLabel: 'Interactive Flow & Mental Models',
+  },
+  {
+    id: 'code',
+    label: 'Code',
+    numberedLabel: '3. Code',
+    fullLabel: 'Problematic vs. Refactored Examples',
+  },
+  {
+    id: 'practices',
+    label: "Dos & Don'ts",
+    numberedLabel: "4. Dos & Don'ts",
+    fullLabel: 'Best Practices & Pitfalls',
+  },
+  {
+    id: 'checks',
+    label: 'Quick Check',
+    numberedLabel: '5. Quick Check',
+    fullLabel: 'Test Your Intuition',
+  },
+  {
+    id: 'projects',
+    label: 'Projects',
+    numberedLabel: '6. Projects',
+    fullLabel: 'Self-Paced Practice Projects',
+  },
+] as const;
+
+export type ModuleStepId = (typeof MODULE_STEPS)[number]['id'];
+
 export const COURSE_COUNTS = {
   foundationBlocks: 18,
   beginnerGlossary: 34,

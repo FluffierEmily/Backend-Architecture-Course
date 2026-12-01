@@ -57,7 +57,7 @@ export function FoundationDiagram({ blockId }: FoundationDiagramProps) {
       {blockId === 'sync-vs-async' && (
         <svg
           viewBox="0 0 720 220"
-          className="h-auto w-full min-w-[500px]"
+          className="h-auto w-full min-w-[500px] md:min-w-0"
           role="img"
           aria-label={meta.ariaLabel}
         >
@@ -121,7 +121,7 @@ export function FoundationDiagram({ blockId }: FoundationDiagramProps) {
       {blockId === 'caching' && (
         <svg
           viewBox="0 0 720 205"
-          className="h-auto w-full min-w-[500px]"
+          className="h-auto w-full min-w-[500px] md:min-w-0"
           role="img"
           aria-label={meta.ariaLabel}
         >
@@ -163,7 +163,7 @@ export function FoundationDiagram({ blockId }: FoundationDiagramProps) {
       {blockId === 'rate-limiting-backpressure' && (
         <svg
           viewBox="0 0 720 190"
-          className="h-auto w-full min-w-[500px]"
+          className="h-auto w-full min-w-[500px] md:min-w-0"
           role="img"
           aria-label={meta.ariaLabel}
         >
@@ -205,7 +205,7 @@ export function FoundationDiagram({ blockId }: FoundationDiagramProps) {
       {blockId === 'zero-downtime-migrations' && (
         <svg
           viewBox="0 0 720 175"
-          className="h-auto w-full min-w-[520px]"
+          className="h-auto w-full min-w-[520px] md:min-w-0"
           role="img"
           aria-label={meta.ariaLabel}
         >
@@ -241,7 +241,7 @@ export function FoundationDiagram({ blockId }: FoundationDiagramProps) {
       {blockId === 'concurrency-locking' && (
         <svg
           viewBox="0 0 720 215"
-          className="h-auto w-full min-w-[520px]"
+          className="h-auto w-full min-w-[520px] md:min-w-0"
           role="img"
           aria-label={meta.ariaLabel}
         >
@@ -294,7 +294,7 @@ export function FoundationDiagram({ blockId }: FoundationDiagramProps) {
       {blockId === 'realtime-push' && (
         <svg
           viewBox="0 0 720 225"
-          className="h-auto w-full min-w-[520px]"
+          className="h-auto w-full min-w-[520px] md:min-w-0"
           role="img"
           aria-label={meta.ariaLabel}
         >
@@ -357,7 +357,7 @@ export function FoundationDiagram({ blockId }: FoundationDiagramProps) {
       {blockId === 'db-choice-scaling' && (
         <svg
           viewBox="0 0 720 195"
-          className="h-auto w-full min-w-[500px]"
+          className="h-auto w-full min-w-[500px] md:min-w-0"
           role="img"
           aria-label={meta.ariaLabel}
         >
@@ -396,7 +396,7 @@ export function FoundationDiagram({ blockId }: FoundationDiagramProps) {
       {blockId === 'safe-deployments' && (
         <svg
           viewBox="0 0 720 190"
-          className="h-auto w-full min-w-[500px]"
+          className="h-auto w-full min-w-[500px] md:min-w-0"
           role="img"
           aria-label={meta.ariaLabel}
         >
@@ -439,7 +439,7 @@ export function FoundationDiagram({ blockId }: FoundationDiagramProps) {
       {blockId === 'multi-tenancy' && (
         <svg
           viewBox="0 0 720 185"
-          className="h-auto w-full min-w-[520px]"
+          className="h-auto w-full min-w-[520px] md:min-w-0"
           role="img"
           aria-label={meta.ariaLabel}
         >

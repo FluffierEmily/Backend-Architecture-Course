@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { Fragment, memo, useCallback, useMemo, useRef, useState } from 'react';
 import {
   HIGHLIGHT_PALETTE,
   HIGHLIGHT_PLAIN_COLOR,
@@ -8,57 +8,68 @@ import {
 import {
   AlertTriangle,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Eye,
-  HelpCircle,
 } from 'lucide-react';
 import type { CodeAnnotation, CodeComparisonItem } from '../types/course';
 import { usePersistedState } from '../hooks/usePersistedState';
 import { ImplementationDrawer } from './ImplementationDrawer';
 import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
-import { SegmentedControl } from './SegmentedControl';
-import { SubPanel, SurfaceCard } from './SurfaceCard';
 
 interface CodeComparisonProps {
   item: CodeComparisonItem;
   onInspect?: (id: string) => void;
 }
 
-type ViewTab = 'split' | 'problem' | 'refactored';
 type CodeSide = 'problem' | 'refactored';
 type LineVisualState = 'active' | 'other' | 'quiz' | 'normal';
 
 function buildLineAnnotationMap(
   annotations: CodeAnnotation[],
   side: CodeSide
-): Map<number, CodeAnnotation> {
-  const map = new Map<number, CodeAnnotation>();
+): Map<number, CodeAnnotation[]> {
+  const map = new Map<number, CodeAnnotation[]>();
   for (const annotation of annotations) {
     const [start, end] = side === 'problem' ? annotation.problemLines : annotation.refactoredLines;
     for (let line = start; line <= end; line++) {
-      if (!map.has(line)) {
-        map.set(line, annotation);
+      const existing = map.get(line);
+      if (existing) {
+        existing.push(annotation);
+      } else {
+        map.set(line, [annotation]);
       }
     }
   }
   return map;
 }
 
-const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean';
+function getNextLineAnnotation(
+  matchedAnnotations: readonly CodeAnnotation[] | undefined,
+  activeAnnotationId: string | undefined
+): CodeAnnotation | undefined {
+  if (!matchedAnnotations || matchedAnnotations.length === 0) return undefined;
+  const activeIdx = matchedAnnotations.findIndex((ann) => ann.id === activeAnnotationId);
+  if (activeIdx === -1) return matchedAnnotations[0];
+  if (activeIdx + 1 < matchedAnnotations.length) {
+    return matchedAnnotations[activeIdx + 1];
+  }
+  return undefined;
+}
 
 interface CodeLineProps {
   line: CompactCodeLine;
   lineNumber: number;
   side: CodeSide;
   isProblem: boolean;
+  isQuizLine: boolean;
   visualState: LineVisualState;
-  matchedAnnotation: CodeAnnotation | undefined;
+  matchedAnnotations: readonly CodeAnnotation[] | undefined;
+  nextAnnotation: CodeAnnotation | undefined;
+  activeAnnotation: CodeAnnotation | undefined;
+  isExpanded: boolean;
   onLineClick: (
     side: CodeSide,
     lineNumber: number,
-    matchedAnnotation: CodeAnnotation | undefined
+    matchedAnnotations: readonly CodeAnnotation[] | undefined
   ) => void;
 }
 
@@ -68,11 +79,15 @@ const CodeLine = memo(
     lineNumber,
     side,
     isProblem,
+    isQuizLine,
     visualState,
-    matchedAnnotation,
+    matchedAnnotations,
+    nextAnnotation,
+    activeAnnotation,
+    isExpanded,
     onLineClick,
   }: CodeLineProps) {
-    const isQuizProblem = visualState === 'quiz' || (visualState === 'active' && isProblem && !matchedAnnotation);
+    const isInteractive = isQuizLine || Boolean(matchedAnnotations?.length);
 
     let highlightClasses =
       visualState === 'quiz'
@@ -80,42 +95,51 @@ const CodeLine = memo(
         : 'border-l-2 border-transparent hover:bg-white/[0.03]';
     if (visualState === 'active') {
       highlightClasses = isProblem
-        ? 'border-l-4 border-rose-400 bg-rose-500/15'
-        : 'border-l-4 border-emerald-400 bg-emerald-500/15';
+        ? 'border-l-4 border-rose-400 bg-rose-500/15 hover:bg-rose-500/20 cursor-pointer'
+        : 'border-l-4 border-emerald-400 bg-emerald-500/15 hover:bg-emerald-500/20 cursor-pointer';
     } else if (visualState === 'other') {
       highlightClasses = isProblem
-        ? 'border-l-2 border-rose-500/35 bg-rose-500/[0.04] hover:bg-rose-500/10 cursor-pointer'
-        : 'border-l-2 border-emerald-500/35 bg-emerald-500/[0.04] hover:bg-emerald-500/10 cursor-pointer';
+        ? 'border-l-2 border-rose-400/55 bg-rose-500/[0.08] hover:bg-rose-500/15 cursor-pointer'
+        : 'border-l-2 border-emerald-400/55 bg-emerald-500/[0.08] hover:bg-emerald-500/15 cursor-pointer';
     }
 
-    const isInteractive = visualState === 'quiz' || Boolean(matchedAnnotation);
+    const lineTitle = isQuizLine
+      ? `Check line ${lineNumber}`
+      : nextAnnotation
+      ? `Show comment: ${nextAnnotation.label}`
+      : isExpanded && activeAnnotation
+      ? `Hide comment: ${activeAnnotation.label}`
+      : undefined;
 
     return (
       <div
-        onClick={() => onLineClick(side, lineNumber, matchedAnnotation)}
+        onClick={
+          isInteractive ? () => onLineClick(side, lineNumber, matchedAnnotations) : undefined
+        }
         role={isInteractive ? 'button' : undefined}
         tabIndex={isInteractive ? 0 : undefined}
-        onKeyDown={(e) => {
-          if (isInteractive && (e.key === 'Enter' || e.key === ' ')) {
-            e.preventDefault();
-            onLineClick(side, lineNumber, matchedAnnotation);
-          }
-        }}
-        title={
-          visualState === 'quiz' || isQuizProblem
-            ? `Check line ${lineNumber}`
-            : matchedAnnotation
-            ? `Inspect: ${matchedAnnotation.label}`
+        aria-expanded={!isQuizLine && isInteractive ? isExpanded : undefined}
+        onKeyDown={
+          isInteractive
+            ? (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onLineClick(side, lineNumber, matchedAnnotations);
+                }
+              }
             : undefined
         }
+        title={lineTitle}
         className={`flex px-2.5 transition-colors sm:px-3.5 ${
-          isInteractive ? 'py-1 sm:py-0.5' : 'py-0.5'
+          isInteractive
+            ? 'py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-indigo-400 sm:py-0.5'
+            : 'py-0.5'
         } ${highlightClasses}`}
       >
         <span className="mr-2.5 inline-block w-5 shrink-0 select-none text-right text-[11px] text-slate-500 sm:mr-4 sm:w-6 sm:text-xs">
           {lineNumber}
         </span>
-        <span className="flex-1 whitespace-pre">
+        <span className="min-w-0 flex-1 whitespace-pre lg:whitespace-pre-wrap lg:break-words">
           {line.length === 0 ? (
             '\n'
           ) : (
@@ -138,10 +162,74 @@ const CodeLine = memo(
     prev.lineNumber === next.lineNumber &&
     prev.side === next.side &&
     prev.isProblem === next.isProblem &&
+    prev.isQuizLine === next.isQuizLine &&
     prev.visualState === next.visualState &&
-    prev.matchedAnnotation === next.matchedAnnotation &&
+    prev.matchedAnnotations === next.matchedAnnotations &&
+    prev.nextAnnotation === next.nextAnnotation &&
+    prev.activeAnnotation === next.activeAnnotation &&
+    prev.isExpanded === next.isExpanded &&
     prev.onLineClick === next.onLineClick
 );
+
+interface CodeAnnotationCommentProps {
+  annotation: CodeAnnotation;
+  side: CodeSide;
+}
+
+const CodeAnnotationComment = memo(function CodeAnnotationComment({
+  annotation,
+  side,
+}: CodeAnnotationCommentProps) {
+  const isProblem = side === 'problem';
+  const [start, end] = isProblem ? annotation.problemLines : annotation.refactoredLines;
+  const lineRange = start === end ? `L${start}` : `L${start}–${end}`;
+  const heading = `${isProblem ? 'Why this breaks' : 'Why the refactor works'} · ${annotation.label}`;
+  const explanation = isProblem ? annotation.problemExplanation : annotation.refactoredExplanation;
+
+  return (
+    <div
+      role="note"
+      data-annotation-comment={annotation.id}
+      className={`relative w-full rounded-md border px-3.5 py-2.5 shadow-lg shadow-black/40 sm:px-4 sm:py-3 ${
+        isProblem
+          ? 'border-rose-400/35 bg-[#1b1424] text-rose-100'
+          : 'border-emerald-400/35 bg-[#0f2222] text-emerald-100'
+      }`}
+    >
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute -top-[6px] left-9 h-2.5 w-2.5 rotate-45 border-l border-t sm:left-11 ${
+          isProblem
+            ? 'border-rose-400/35 bg-[#1b1424]'
+            : 'border-emerald-400/35 bg-[#0f2222]'
+        }`}
+      />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span
+            aria-hidden="true"
+            className={`font-mono text-xs font-semibold ${
+              isProblem ? 'text-rose-400/80' : 'text-emerald-400/80'
+            }`}
+          >
+            //
+          </span>
+          <span
+            className={`text-xs font-bold uppercase tracking-wider ${
+              isProblem ? 'text-rose-300' : 'text-emerald-300'
+            }`}
+          >
+            {heading}
+          </span>
+        </div>
+        <span className="shrink-0 font-mono text-[11px] text-slate-400">{lineRange}</span>
+      </div>
+      <p className="mt-1.5 text-[13px] leading-6 text-slate-200 sm:text-sm sm:leading-6">
+        <CourseText text={explanation} />
+      </p>
+    </div>
+  );
+});
 
 interface CodePaneProps {
   itemId: string;
@@ -149,15 +237,14 @@ interface CodePaneProps {
   code: string;
   title: string;
   file: string;
-  lineMap: Map<number, CodeAnnotation>;
-  quizMode: boolean;
-  showAllExplainers: boolean;
+  lineMap: Map<number, CodeAnnotation[]>;
+  isSpotting: boolean;
   activeAnnotation: CodeAnnotation | undefined;
   spottedSet: ReadonlySet<string>;
   onLineClick: (
     side: CodeSide,
     lineNumber: number,
-    matchedAnnotation: CodeAnnotation | undefined
+    matchedAnnotations: readonly CodeAnnotation[] | undefined
   ) => void;
 }
 
@@ -168,14 +255,13 @@ const CodePane = memo(function CodePane({
   title,
   file,
   lineMap,
-  quizMode,
-  showAllExplainers,
+  isSpotting,
   activeAnnotation,
   spottedSet,
   onLineClick,
 }: CodePaneProps) {
   const isProblem = side === 'problem';
-  const isQuizProblem = quizMode && isProblem;
+  const isQuizProblem = isSpotting && isProblem;
   const highlightedLines = useMemo<CompactCodeLine[]>(() => {
     const precomputed = HIGHLIGHTED_CODE_BY_ID[itemId]?.[side];
     if (precomputed) return precomputed;
@@ -184,6 +270,12 @@ const CodePane = memo(function CodePane({
       .split('\n')
       .map((line) => (line ? [line] : []));
   }, [itemId, side, code]);
+
+  const commentAnchorLine = useMemo(() => {
+    if (!activeAnnotation || highlightedLines.length === 0) return null;
+    const [, end] = isProblem ? activeAnnotation.problemLines : activeAnnotation.refactoredLines;
+    return Math.min(Math.max(1, end), highlightedLines.length);
+  }, [activeAnnotation, highlightedLines.length, isProblem]);
 
   return (
     <div
@@ -226,77 +318,71 @@ const CodePane = memo(function CodePane({
       </div>
 
       {/* Highlighted Code with Comfortable Line Spacing */}
-      <div className="overflow-x-auto py-3 text-xs leading-6 sm:py-4 sm:text-[13.5px] sm:leading-7">
+      <div className="overflow-x-auto py-3 text-xs leading-6 sm:py-4 sm:text-[13px] sm:leading-6 lg:overflow-x-visible">
         <pre
           className="m-0 bg-transparent font-mono"
           style={{ color: HIGHLIGHT_PLAIN_COLOR }}
         >
           {highlightedLines.map((line, idx) => {
             const lineNumber = idx + 1;
-            const matchedAnnotation = lineMap.get(lineNumber);
-            const isSpotted = matchedAnnotation ? spottedSet.has(matchedAnnotation.id) : false;
+            const matchedAnnotations = lineMap.get(lineNumber);
+            const hasUnspotted = matchedAnnotations
+              ? matchedAnnotations.some((ann) => !spottedSet.has(ann.id))
+              : false;
+            const isSpotted = matchedAnnotations
+              ? matchedAnnotations.some((ann) => spottedSet.has(ann.id))
+              : false;
+            const matchesActive = matchedAnnotations
+              ? matchedAnnotations.some((ann) => ann.id === activeAnnotation?.id)
+              : false;
+
+            const isQuizLine = isQuizProblem && (!matchedAnnotations || hasUnspotted);
 
             let visualState: LineVisualState = 'normal';
             if (isQuizProblem) {
-              visualState = isSpotted ? 'active' : 'quiz';
-            } else if (matchedAnnotation) {
-              visualState =
-                showAllExplainers || matchedAnnotation.id === activeAnnotation?.id
-                  ? 'active'
-                  : 'other';
+              if (matchesActive) {
+                visualState = 'active';
+              } else if (isSpotted) {
+                visualState = 'other';
+              } else {
+                visualState = 'quiz';
+              }
+            } else if (matchedAnnotations && matchedAnnotations.length > 0) {
+              visualState = matchesActive ? 'active' : 'other';
             }
 
+            const nextAnnotation = isQuizLine
+              ? undefined
+              : getNextLineAnnotation(matchedAnnotations, activeAnnotation?.id);
+
+            const showCommentAfterLine =
+              activeAnnotation !== undefined && commentAnchorLine === lineNumber;
+
             return (
-              <CodeLine
-                key={lineNumber}
-                line={line}
-                lineNumber={lineNumber}
-                side={side}
-                isProblem={isProblem}
-                visualState={visualState}
-                matchedAnnotation={matchedAnnotation}
-                onLineClick={onLineClick}
-              />
+              <Fragment key={lineNumber}>
+                <CodeLine
+                  line={line}
+                  lineNumber={lineNumber}
+                  side={side}
+                  isProblem={isProblem}
+                  isQuizLine={isQuizLine}
+                  visualState={visualState}
+                  matchedAnnotations={matchedAnnotations}
+                  nextAnnotation={nextAnnotation}
+                  activeAnnotation={matchesActive ? activeAnnotation : undefined}
+                  isExpanded={matchesActive}
+                  onLineClick={onLineClick}
+                />
+                {showCommentAfterLine && (
+                  <div className="dark w-full whitespace-normal px-2.5 pb-2.5 pt-2 font-sans sm:px-3.5">
+                    <CodeAnnotationComment annotation={activeAnnotation} side={side} />
+                  </div>
+                )}
+              </Fragment>
             );
           })}
         </pre>
       </div>
-
-      {/* Synced Single Explainer Footer */}
-      {!quizMode && !showAllExplainers && activeAnnotation && (
-        <div
-          className={`mt-auto border-t px-4 py-3.5 text-sm sm:px-5 sm:py-4 ${
-            isProblem
-              ? 'border-rose-500/20 bg-rose-950/25 text-rose-100'
-              : 'border-emerald-500/20 bg-emerald-950/25 text-emerald-100'
-          }`}
-        >
-          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-            <span
-              className={`text-xs font-bold uppercase tracking-wider ${
-                isProblem ? 'text-rose-300' : 'text-emerald-300'
-              }`}
-            >
-              {isProblem ? 'Why this breaks' : 'Why the refactor works'} · {activeAnnotation.label}
-            </span>
-            <span className="font-mono text-[11px] text-slate-400">
-              L
-              {isProblem
-                ? `${activeAnnotation.problemLines[0]}–${activeAnnotation.problemLines[1]}`
-                : `${activeAnnotation.refactoredLines[0]}–${activeAnnotation.refactoredLines[1]}`}
-            </span>
-          </div>
-          <p className="leading-7 text-slate-200">
-            <CourseText
-              text={
-                isProblem
-                  ? activeAnnotation.problemExplanation
-                  : activeAnnotation.refactoredExplanation
-              }
-            />
-          </p>
-        </div>
-      )}
     </div>
   );
 });
@@ -305,19 +391,19 @@ export const CodeComparison = memo(function CodeComparison({
   item,
   onInspect,
 }: CodeComparisonProps) {
-  const [selectedId, setSelectedId] = usePersistedState<string>(
+  const [selectedId, setSelectedId] = usePersistedState<string | null>(
     `code.${item.id}.selectedAnnotationId`,
-    item.annotations[0]?.id ?? '',
-    (v): v is string => typeof v === 'string' && item.annotations.some((a) => a.id === v)
+    null,
+    (v): v is string | null =>
+      v === null || (typeof v === 'string' && item.annotations.some((a) => a.id === v))
   );
-  const [showAllExplainers, setShowAllExplainers] = usePersistedState<boolean>(
-    `code.${item.id}.showAllExplainers`,
-    false,
-    isBoolean
+  const [spottedIds, setSpottedIds] = usePersistedState<string[]>(
+    `code.${item.id}.spottedIds`,
+    [],
+    (v): v is string[] =>
+      Array.isArray(v) &&
+      v.every((id) => typeof id === 'string' && item.annotations.some((a) => a.id === id))
   );
-  const [mobileTab, setMobileTab] = useState<ViewTab>('split');
-  const [quizMode, setQuizMode] = useState(false);
-  const [spottedIds, setSpottedIds] = useState<string[]>([]);
   const [quizHint, setQuizHint] = useState<string | null>(null);
 
   const problemLineMap = useMemo(
@@ -330,45 +416,45 @@ export const CodeComparison = memo(function CodeComparison({
   );
   const spottedSet = useMemo(() => new Set(spottedIds), [spottedIds]);
 
-  const activeIndex = Math.max(
-    0,
-    item.annotations.findIndex((a) => a.id === selectedId)
-  );
-  const activeAnnotation = item.annotations[activeIndex] ?? item.annotations[0];
-  const allSpotted = spottedIds.length === item.annotations.length;
+  const allSpotted = spottedSet.size === item.annotations.length;
+  const isSpotting = !allSpotted;
+
+  const activeAnnotation =
+    selectedId && (allSpotted || spottedSet.has(selectedId))
+      ? item.annotations.find((a) => a.id === selectedId)
+      : undefined;
 
   const handleSelect = useCallback(
-    (annotationId: string) => {
+    (annotationId: string | null) => {
       setSelectedId(annotationId);
       onInspect?.(item.id);
     },
     [item.id, onInspect, setSelectedId]
   );
 
-  const toggleQuizMode = () => {
-    setQuizMode((prev) => {
-      const next = !prev;
-      if (next) {
-        setShowAllExplainers(false);
-        setSpottedIds([]);
-        setQuizHint(null);
-      }
-      return next;
-    });
-  };
-
   const lineClickHandlerRef = useRef<
-    (side: CodeSide, lineNumber: number, matchedAnnotation: CodeAnnotation | undefined) => void
+    (
+      side: CodeSide,
+      lineNumber: number,
+      matchedAnnotations: readonly CodeAnnotation[] | undefined
+    ) => void
   >(() => {});
 
-  lineClickHandlerRef.current = (side, lineNumber, matchedAnnotation) => {
-    if (quizMode && side === 'problem') {
-      if (matchedAnnotation) {
-        setSpottedIds((prev) =>
-          prev.includes(matchedAnnotation.id) ? prev : [...prev, matchedAnnotation.id]
-        );
+  lineClickHandlerRef.current = (side, lineNumber, matchedAnnotations) => {
+    if (isSpotting && side === 'problem') {
+      if (matchedAnnotations && matchedAnnotations.length > 0) {
+        const unspottedAnnotation = matchedAnnotations.find((ann) => !spottedSet.has(ann.id));
+        if (unspottedAnnotation) {
+          setSpottedIds((prev) =>
+            prev.includes(unspottedAnnotation.id) ? prev : [...prev, unspottedAnnotation.id]
+          );
+          setQuizHint(null);
+          handleSelect(unspottedAnnotation.id);
+          return;
+        }
         setQuizHint(null);
-        handleSelect(matchedAnnotation.id);
+        const nextAnnotation = getNextLineAnnotation(matchedAnnotations, activeAnnotation?.id);
+        handleSelect(nextAnnotation?.id ?? null);
       } else {
         setQuizHint(
           `Line ${lineNumber} looks safe. Click where coupling, timeouts, retries, or side effects happen.`
@@ -377,327 +463,121 @@ export const CodeComparison = memo(function CodeComparison({
       return;
     }
 
-    if (matchedAnnotation) {
-      handleSelect(matchedAnnotation.id);
+    if (matchedAnnotations && matchedAnnotations.length > 0) {
+      const nextAnnotation = getNextLineAnnotation(matchedAnnotations, activeAnnotation?.id);
+      handleSelect(nextAnnotation?.id ?? null);
     }
   };
 
   const handleLineClick = useCallback(
-    (side: CodeSide, lineNumber: number, matchedAnnotation: CodeAnnotation | undefined) => {
-      lineClickHandlerRef.current(side, lineNumber, matchedAnnotation);
+    (
+      side: CodeSide,
+      lineNumber: number,
+      matchedAnnotations: readonly CodeAnnotation[] | undefined
+    ) => {
+      lineClickHandlerRef.current(side, lineNumber, matchedAnnotations);
     },
     []
   );
 
-  const stepAnnotation = (delta: number) => {
-    const nextIdx =
-      (activeIndex + delta + item.annotations.length) % item.annotations.length;
-    setShowAllExplainers(false);
-    handleSelect(item.annotations[nextIdx].id);
-  };
-
   return (
-    <SurfaceCard padding="md">
+    <div className="space-y-4 sm:space-y-5">
       {/* Header */}
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h3 className="text-base font-extrabold text-slate-900 sm:text-lg dark:text-white">
-            <CourseText text={item.title} />
-          </h3>
-          <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">
-            <CourseText text={item.subtitle} />
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-4 self-start">
-          <button
-            type="button"
-            onClick={toggleQuizMode}
-            className={`inline-flex items-center gap-1.5 py-1 text-xs font-semibold transition sm:py-0 ${
-              quizMode
-                ? 'text-indigo-600 underline decoration-indigo-500/50 underline-offset-4 dark:text-indigo-300'
-                : 'text-slate-500 underline decoration-slate-400/50 underline-offset-4 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-300'
-            }`}
-          >
-            <HelpCircle className="h-3.5 w-3.5" />
-            {quizMode ? 'Exit Quiz Mode' : 'Quiz Me First'}
-          </button>
-
-          {!quizMode && (
-            <button
-              type="button"
-              onClick={() => {
-                setShowAllExplainers((prev) => !prev);
-                onInspect?.(item.id);
-              }}
-              className="py-1 text-xs font-medium text-slate-500 underline decoration-slate-400/50 underline-offset-4 transition hover:text-indigo-600 sm:py-0 dark:text-slate-400 dark:hover:text-indigo-300"
-            >
-              {showAllExplainers ? 'Focus One Highlight' : 'View All Explainers'}
-            </button>
-          )}
-        </div>
+      <div>
+        <h3 className="text-base font-extrabold text-slate-900 sm:text-lg dark:text-white">
+          <CourseText text={item.title} />
+        </h3>
+        <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-400">
+          <CourseText text={item.subtitle} />
+        </p>
       </div>
 
       {/* Scenario Context */}
-      <CalloutBox type="neutral" title="Scenario:" inlineTitle className="mb-4 sm:mb-5">
+      <CalloutBox type="neutral" title="Scenario:" inlineTitle>
         <CourseText text={item.context} />
       </CalloutBox>
 
-      {/* Quiet Highlight Selector Bar (Hidden during Quiz Mode so pitfalls aren't spoiled) */}
-      {!quizMode && (
-        <div className="mb-4 space-y-3 border-b border-stone-200 pb-3 sm:mb-5 dark:border-slate-700/80">
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <div
-              className="flex flex-wrap items-center gap-2"
-              role="tablist"
-              aria-label="Code highlights"
-            >
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Focus:
-              </span>
-              {item.annotations.map((ann) => {
-                const isSelected = !showAllExplainers && ann.id === activeAnnotation?.id;
-                return (
-                  <button
-                    key={ann.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => {
-                      setShowAllExplainers(false);
-                      handleSelect(ann.id);
-                    }}
-                    className={`rounded-sm px-3 py-2 text-xs font-semibold transition sm:py-1.5 ${
-                      isSelected
-                        ? 'bg-indigo-600 text-white shadow-xs'
-                        : 'bg-stone-100 text-slate-600 hover:bg-stone-200 dark:bg-[#0f172a] dark:text-slate-300 dark:hover:bg-slate-800'
-                    }`}
-                  >
-                    {ann.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {item.annotations.length > 1 && !showAllExplainers && (
-              <div className="inline-flex items-center gap-1">
-                <button
-                  type="button"
-                  aria-label="Previous highlight"
-                  onClick={() => stepAnnotation(-1)}
-                  className="rounded-sm p-2 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 sm:p-1.5 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Next highlight"
-                  onClick={() => stepAnnotation(1)}
-                  className="rounded-sm p-2 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 sm:p-1.5 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Mobile & Tablet pane switcher */}
-          <SegmentedControl
-            value={mobileTab}
-            onChange={setMobileTab}
-            className="grid w-full grid-cols-3 sm:inline-grid sm:w-auto lg:hidden"
-            buttonClassName="py-1.5"
-            options={[
-              {
-                value: 'split',
-                label: 'Both',
-                activeClassName: 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white',
-              },
-              {
-                value: 'problem',
-                label: 'Problematic',
-                activeClassName: 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white',
-              },
-              {
-                value: 'refactored',
-                label: 'Refactored',
-                activeClassName: 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white',
-              },
-            ]}
-          />
+      {/* Active Recall Progress Header */}
+      <div className="border-t border-stone-200 pt-4 dark:border-slate-800">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <span className="text-indigo-600 dark:text-indigo-400">
+            Spot the Pitfall · Active Recall
+          </span>
+          <span className="text-slate-400 dark:text-slate-600">·</span>
+          <span className="font-mono text-slate-600 dark:text-slate-300">
+            Spotted {spottedSet.size} of {item.annotations.length}
+          </span>
         </div>
-      )}
 
-      {/* Code Panes (Or Problem + Spot-the-Pitfall Panel in Quiz Mode) */}
-      <div
-        className={`grid gap-5 ${
-          quizMode || mobileTab === 'split' ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'
-        }`}
-      >
-        {(quizMode || mobileTab === 'split' || mobileTab === 'problem') && (
+        <h4 className="mt-1.5 text-base font-extrabold text-slate-900 dark:text-white">
+          {allSpotted
+            ? 'You spotted every pitfall!'
+            : 'Tap the risky lines in the Problematic code'}
+        </h4>
+        <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
+          {allSpotted
+            ? 'Compare the Refactored code below and click highlighted lines to toggle comments.'
+            : 'Tap the risky lines in the Problematic code to reveal each pitfall and unlock the refactored solution.'}
+        </p>
+
+        {/* Progress Track */}
+        <div className="mt-4 flex gap-1.5" aria-hidden="true">
+          {item.annotations.map((ann) => (
+            <div
+              key={ann.id}
+              className={`h-1.5 flex-1 rounded-xs transition-colors ${
+                spottedSet.has(ann.id)
+                  ? 'bg-emerald-500'
+                  : 'bg-stone-200 dark:bg-slate-700/80'
+              }`}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Full-Width Code Panes (Refactored reveals underneath once all pitfalls are spotted) */}
+      <div className="space-y-5">
+        <CodePane
+          itemId={item.id}
+          side="problem"
+          code={item.problemCode}
+          title={item.problemTitle}
+          file={item.problemFile}
+          lineMap={problemLineMap}
+          isSpotting={isSpotting}
+          activeAnnotation={activeAnnotation}
+          spottedSet={spottedSet}
+          onLineClick={handleLineClick}
+        />
+
+        {isSpotting && quizHint && (
+          <CalloutBox type="warning" compact>
+            <p className="text-xs leading-5">{quizHint}</p>
+          </CalloutBox>
+        )}
+
+        {allSpotted && (
           <CodePane
             itemId={item.id}
-            side="problem"
-            code={item.problemCode}
-            title={item.problemTitle}
-            file={item.problemFile}
-            lineMap={problemLineMap}
-            quizMode={quizMode}
-            showAllExplainers={showAllExplainers}
+            side="refactored"
+            code={item.refactoredCode}
+            title={item.refactoredTitle}
+            file={item.refactoredFile}
+            lineMap={refactoredLineMap}
+            isSpotting={false}
             activeAnnotation={activeAnnotation}
             spottedSet={spottedSet}
             onLineClick={handleLineClick}
           />
         )}
-
-        {quizMode ? (
-          <SubPanel padding="md" className="flex flex-col justify-between">
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
-                <span className="text-indigo-600 dark:text-indigo-400">
-                  Spot the Pitfall · Active Recall
-                </span>
-                <span className="font-mono text-slate-600 dark:text-slate-300">
-                  Spotted {spottedIds.length} of {item.annotations.length}
-                </span>
-              </div>
-
-              <h4 className="mt-2 text-base font-extrabold text-slate-900 dark:text-white">
-                {allSpotted
-                  ? 'You spotted every pitfall!'
-                  : 'Tap the risky lines in the Problematic code'}
-              </h4>
-              <p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                {allSpotted
-                  ? 'Reveal the Refactored code to compare how each issue is fixed.'
-                  : 'Tap any line in the Problematic code that looks risky before viewing the refactored solution.'}
-              </p>
-
-              {/* Progress Track */}
-              <div className="mt-4 flex gap-1.5" aria-hidden="true">
-                {item.annotations.map((ann) => (
-                  <div
-                    key={ann.id}
-                    className={`h-1.5 flex-1 rounded-xs transition-colors ${
-                      spottedSet.has(ann.id)
-                        ? 'bg-emerald-500'
-                        : 'bg-stone-200 dark:bg-slate-700/80'
-                    }`}
-                  />
-                ))}
-              </div>
-
-              {quizHint && (
-                <CalloutBox type="warning" compact className="mt-4">
-                  <p className="text-xs leading-5">{quizHint}</p>
-                </CalloutBox>
-              )}
-
-              {/* Revealed Explanations for Spotted Pitfalls */}
-              {spottedIds.length > 0 && (
-                <div className="mt-4 space-y-3">
-                  {item.annotations
-                    .filter((a) => spottedSet.has(a.id))
-                    .map((ann) => (
-                      <CalloutBox
-                        key={ann.id}
-                        type="success"
-                        compact
-                        title={`Spotted: ${ann.label}`}
-                        icon={<CheckCircle2 className="h-3.5 w-3.5" />}
-                        titleRight={
-                          <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                            L{ann.problemLines[0]}–{ann.problemLines[1]}
-                          </span>
-                        }
-                      >
-                        <p className="text-xs leading-6 text-slate-700 dark:text-slate-200">
-                          <CourseText text={ann.problemExplanation} />
-                        </p>
-                      </CalloutBox>
-                    ))}
-                </div>
-              )}
-            </div>
-
-            <div className="mt-6 border-t border-stone-200 pt-4 dark:border-slate-700/80">
-              <button
-                type="button"
-                onClick={() => {
-                  setQuizMode(false);
-                  onInspect?.(item.id);
-                }}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
-              >
-                <Eye className="h-4 w-4" />
-                Reveal Refactored Code
-              </button>
-            </div>
-          </SubPanel>
-        ) : (
-          (mobileTab === 'split' || mobileTab === 'refactored') && (
-            <CodePane
-              itemId={item.id}
-              side="refactored"
-              code={item.refactoredCode}
-              title={item.refactoredTitle}
-              file={item.refactoredFile}
-              lineMap={refactoredLineMap}
-              quizMode={quizMode}
-              showAllExplainers={showAllExplainers}
-              activeAnnotation={activeAnnotation}
-              spottedSet={spottedSet}
-              onLineClick={handleLineClick}
-            />
-          )
-        )}
       </div>
 
-      {/* All Explainers Expanded Comparison */}
-      {!quizMode && showAllExplainers && (
-        <div className="mt-5 space-y-3.5">
-          {item.annotations.map((ann) => (
-            <SubPanel
-              key={ann.id}
-              className="grid gap-3.5 lg:grid-cols-2"
-            >
-              <CalloutBox
-                type="danger"
-                title={`Problematic · ${ann.label}`}
-                titleRight={
-                  <span className="font-mono text-xs font-bold text-rose-700 dark:text-rose-300">
-                    L{ann.problemLines[0]}–{ann.problemLines[1]}
-                  </span>
-                }
-              >
-                <p className="text-sm leading-6 text-slate-700 dark:text-slate-200">
-                  <CourseText text={ann.problemExplanation} />
-                </p>
-              </CalloutBox>
-              <CalloutBox
-                type="success"
-                title={`Refactored · ${ann.label}`}
-                titleRight={
-                  <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                    L{ann.refactoredLines[0]}–{ann.refactoredLines[1]}
-                  </span>
-                }
-              >
-                <p className="text-sm leading-6 text-slate-700 dark:text-slate-200">
-                  <CourseText text={ann.refactoredExplanation} />
-                </p>
-              </CalloutBox>
-            </SubPanel>
-          ))}
-        </div>
-      )}
-
-      {!quizMode && item.howToImplement && item.howToImplement.length > 0 && (
+      {allSpotted && item.howToImplement && item.howToImplement.length > 0 && (
         <ImplementationDrawer
           recipes={item.howToImplement}
           triggerLabel="Under the Hood & Production Edge Cases"
-          className="mt-5"
         />
       )}
-    </SurfaceCard>
+    </div>
   );
 });

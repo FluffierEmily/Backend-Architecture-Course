@@ -667,7 +667,11 @@ export const eventBus = {
     handlers.set(event, [...(handlers.get(event) ?? []), fn]),
   async emit(event: string, payload: unknown) {
     const res = await Promise.allSettled((handlers.get(event) ?? []).map((fn) => fn(payload)));
-    res.filter((r) => r.status === 'rejected').forEach((r) => console.error(JSON.stringify({ event, err: String(r.reason) })));
+    for (const r of res) {
+      if (r.status === 'rejected') {
+        console.error(JSON.stringify({ event, err: String(r.reason) }));
+      }
+    }
   },
 };`,
           },

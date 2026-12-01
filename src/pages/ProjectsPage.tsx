@@ -95,7 +95,7 @@ export function ProjectsPage({
         {/* Single Quiet Underline Tab Bar + Inline Level Filter */}
         <div className="flex flex-col gap-2 border-b border-stone-200 sm:flex-row sm:items-center sm:justify-between sm:gap-4 dark:border-slate-700/80">
           <div
-            className="no-scrollbar -mb-px flex w-full flex-nowrap gap-5 overflow-x-auto sm:w-auto sm:flex-wrap sm:gap-x-5 sm:gap-y-2"
+            className="no-scrollbar -mb-px flex w-full flex-nowrap gap-5 overflow-x-auto sm:w-auto sm:flex-wrap sm:gap-x-5 sm:gap-y-2 sm:overflow-x-visible"
             role="tablist"
           >
             <button
@@ -163,8 +163,8 @@ export function ProjectsPage({
         </div>
       </header>
 
-      {/* Project Grid */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      {/* Full-Width Project Stack */}
+      <div className="grid grid-cols-1 gap-6">
         {filtered.map((project) => (
           <PracticeProjectCard
             key={project.id}

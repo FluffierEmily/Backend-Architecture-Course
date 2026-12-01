@@ -41,7 +41,7 @@ const CALLOUT_STYLES: Record<CalloutType, CalloutStyle> = {
     body: 'text-rose-950 dark:text-rose-100',
   },
   neutral: {
-    container: 'border-stone-400 bg-stone-50 dark:border-slate-500 dark:bg-[#0f172a]/70',
+    container: 'border-stone-400 bg-stone-200/45 dark:border-slate-500 dark:bg-slate-800/50',
     headline: 'text-slate-700 dark:text-slate-200',
     icon: 'text-slate-500 dark:text-slate-400',
     body: 'text-slate-700 dark:text-slate-300',

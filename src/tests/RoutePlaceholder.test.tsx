@@ -128,9 +128,10 @@ describe('RoutePlaceholder', () => {
     expect(screen.queryByRole('status', { name: /loading decision simulator/i })).not.toBeInTheDocument();
   });
 
-  it('renders a dual-pane code skeleton for CodeComparisonPlaceholder', () => {
+  it('renders a cardless dual-pane code skeleton for CodeComparisonPlaceholder', () => {
     render(<CodeComparisonPlaceholder />);
     const status = screen.getByRole('status', { name: /loading code comparison/i });
     expect(status).toHaveAttribute('data-route-placeholder', 'code-comparison');
+    expect(status.className).not.toContain('rounded-lg');
   });
 });

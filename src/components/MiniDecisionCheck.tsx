@@ -7,7 +7,6 @@ import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
 import { ArchitectureIcon } from './ArchitectureIcon';
 import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
-import { SurfaceCard } from './SurfaceCard';
 
 interface MiniDecisionCheckProps {
   storageKey?: string;
@@ -15,6 +14,10 @@ interface MiniDecisionCheckProps {
   architectureName: string;
   checks: MiniDecisionCheckItem[];
   onCompleteCheck?: (checkId: string) => void;
+  activeIndex?: number;
+  onActiveIndexChange?: (nextIndex: number) => void;
+  showAll?: boolean;
+  onShowAllChange?: (nextShowAll: boolean) => void;
 }
 
 const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean';
@@ -30,17 +33,40 @@ export function MiniDecisionCheck({
   architectureName,
   checks,
   onCompleteCheck,
+  activeIndex: controlledActiveIndex,
+  onActiveIndexChange,
+  showAll: controlledShowAll,
+  onShowAllChange,
 }: MiniDecisionCheckProps) {
-  const [activeIndex, setActiveIndex] = usePersistedState<number>(
+  const [internalActiveIndex, setInternalActiveIndex] = usePersistedState<number>(
     `minicheck.${storageKey}.activeIndex`,
     0,
     (v): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < checks.length
   );
-  const [showAll, setShowAll] = usePersistedState<boolean>(
+  const [internalShowAll, setInternalShowAll] = usePersistedState<boolean>(
     `minicheck.${storageKey}.showAll`,
     false,
     isBoolean
   );
+  const activeIndex = controlledActiveIndex ?? internalActiveIndex;
+  const showAll = controlledShowAll ?? internalShowAll;
+
+  const setActiveIndex = (updater: number | ((prev: number) => number)) => {
+    const next = typeof updater === 'function' ? updater(activeIndex) : updater;
+    if (onActiveIndexChange) {
+      onActiveIndexChange(next);
+    } else {
+      setInternalActiveIndex(next);
+    }
+  };
+
+  const setShowAll = (next: boolean) => {
+    if (onShowAllChange) {
+      onShowAllChange(next);
+    } else {
+      setInternalShowAll(next);
+    }
+  };
   const [answers, setAnswers] = usePersistedState<Record<string, boolean>>(
     `minicheck.${storageKey}.answers`,
     {},
@@ -71,14 +97,7 @@ export function MiniDecisionCheck({
       : undefined;
 
     return (
-      <div
-        key={check.id}
-        className={
-          isSingle
-            ? ''
-            : 'rounded-lg border border-stone-200 bg-white p-5 shadow-xs sm:p-6 dark:border-slate-700/80 dark:bg-[#162033]'
-        }
-      >
+      <div key={check.id} className={isSingle ? '' : 'py-6 first:pt-0 last:pb-0'}>
         {!isSingle && (
           <p className="mb-2 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
             Check {index + 1} of {checks.length}
@@ -96,7 +115,7 @@ export function MiniDecisionCheck({
             className={`inline-flex w-full items-center justify-center gap-1.5 rounded-md border px-4 py-3 text-xs font-bold transition sm:w-auto sm:py-2.5 ${
               hasAnswered && userChoice === true
                 ? 'border-indigo-500 bg-indigo-600 text-white shadow-xs'
-                : 'border-stone-200 bg-stone-50 text-slate-700 hover:bg-stone-100 dark:border-slate-700 dark:bg-[#0f172a] dark:text-slate-200 dark:hover:bg-slate-800'
+                : 'border-stone-300 bg-white text-slate-700 hover:bg-stone-100 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800'
             }`}
           >
             {architectureId && (
@@ -114,7 +133,7 @@ export function MiniDecisionCheck({
             className={`w-full rounded-md border px-4 py-3 text-xs font-bold transition sm:w-auto sm:py-2.5 ${
               hasAnswered && userChoice === false
                 ? 'border-indigo-500 bg-indigo-600 text-white shadow-xs'
-                : 'border-stone-200 bg-stone-50 text-slate-700 hover:bg-stone-100 dark:border-slate-700 dark:bg-[#0f172a] dark:text-slate-200 dark:hover:bg-slate-800'
+                : 'border-stone-300 bg-white text-slate-700 hover:bg-stone-100 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800'
             }`}
           >
             Pick a different architecture
@@ -179,7 +198,9 @@ export function MiniDecisionCheck({
             Focus One at a Time
           </button>
         </div>
-        {checks.map((check, i) => renderCheckContent(check, i, false))}
+        <div className="divide-y divide-stone-200 dark:divide-slate-800">
+          {checks.map((check, i) => renderCheckContent(check, i, false))}
+        </div>
       </div>
     );
   }
@@ -188,15 +209,15 @@ export function MiniDecisionCheck({
   if (!activeCheck) return null;
 
   return (
-    <SurfaceCard {...checkSwipeHandlers}>
+    <div {...checkSwipeHandlers}>
       {/* Slim Progress Header matching Foundations */}
-      <div className="mb-5 space-y-3 sm:mb-6">
+      <div className="mb-5 space-y-2.5 sm:mb-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
             Check {activeIndex + 1} of {checks.length}
           </span>
 
-          <div className="flex items-center gap-3">
+          <div className="-mr-2 flex items-center gap-3">
             {checks.length > 1 && (
               <button
                 type="button"
@@ -256,6 +277,6 @@ export function MiniDecisionCheck({
       </div>
 
       {renderCheckContent(activeCheck, activeIndex, true)}
-    </SurfaceCard>
+    </div>
   );
 }
