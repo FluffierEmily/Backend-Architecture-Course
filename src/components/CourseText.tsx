@@ -1,15 +1,15 @@
 import { Fragment, memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  ABBREVIATION_BY_TOKEN,
+  TERM_INDEX_BY_TOKEN,
   ABBREVIATION_REGEX,
-  type AbbreviationEntry,
-} from '../data/abbreviations';
-import { useTermDrawer } from '../context/TermDrawerContext';
+  type TermIndexEntry,
+} from 'virtual:abbreviation-index';
+import { prefetchTermDetails, useTermDrawer } from '../context/TermDrawerContext';
 
 interface AbbreviationTokenProps {
   matchedText: string;
-  entry: AbbreviationEntry;
+  entry: TermIndexEntry;
   interactive: boolean;
 }
 
@@ -34,10 +34,13 @@ const AbbreviationToken = memo(function AbbreviationToken({
   const lastTouchTsRef = useRef(0);
   const tooltipId = useId();
 
-  const canOpenDrawer = interactive && Boolean(entry.drawer);
+  const canOpenDrawer = interactive && entry.hasDrawer;
   const hovered = coords !== null;
 
   const showTooltip = useCallback(() => {
+    if (canOpenDrawer) {
+      prefetchTermDetails();
+    }
     const el = triggerRef.current;
     const vw = typeof window !== 'undefined' ? window.innerWidth : 1024;
     const vh = typeof window !== 'undefined' ? window.innerHeight : 768;
@@ -60,7 +63,7 @@ const AbbreviationToken = memo(function AbbreviationToken({
     } else {
       setCoords({ left: clampedLeft, width, bottom: vh - rect.top + 8 });
     }
-  }, []);
+  }, [canOpenDrawer]);
 
   const hideTooltip = useCallback(() => {
     setCoords(null);
@@ -184,7 +187,7 @@ const AbbreviationToken = memo(function AbbreviationToken({
 
 type InlineSegment =
   | { kind: 'text'; value: string }
-  | { kind: 'abbr'; value: string; entry: AbbreviationEntry };
+  | { kind: 'abbr'; value: string; entry: TermIndexEntry };
 
 type Segment =
   | InlineSegment
@@ -199,7 +202,7 @@ function parseInlineAbbreviations(input: string): InlineSegment[] {
 
   while ((match = ABBREVIATION_REGEX.exec(input)) !== null) {
     const token = match[1];
-    const entry = ABBREVIATION_BY_TOKEN[token];
+    const entry = TERM_INDEX_BY_TOKEN[token];
     if (!entry) continue;
 
     if (match.index > lastIdx) {

@@ -1,5 +1,10 @@
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
-import { Highlight, themes, type LineInputProps, type LineOutputProps, type Token, type TokenInputProps, type TokenOutputProps } from 'prism-react-renderer';
+import {
+  HIGHLIGHT_PALETTE,
+  HIGHLIGHT_PLAIN_COLOR,
+  HIGHLIGHTED_CODE_BY_ID,
+  type CompactCodeLine,
+} from 'virtual:highlighted-code';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -44,14 +49,12 @@ function buildLineAnnotationMap(
 const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean';
 
 interface CodeLineProps {
-  line: Token[];
+  line: CompactCodeLine;
   lineNumber: number;
   side: CodeSide;
   isProblem: boolean;
   visualState: LineVisualState;
   matchedAnnotation: CodeAnnotation | undefined;
-  getLineProps: (input: LineInputProps) => LineOutputProps;
-  getTokenProps: (input: TokenInputProps) => TokenOutputProps;
   onLineClick: (
     side: CodeSide,
     lineNumber: number,
@@ -67,11 +70,8 @@ const CodeLine = memo(
     isProblem,
     visualState,
     matchedAnnotation,
-    getLineProps,
-    getTokenProps,
     onLineClick,
   }: CodeLineProps) {
-    const lineProps = getLineProps({ line });
     const isQuizProblem = visualState === 'quiz' || (visualState === 'active' && isProblem && !matchedAnnotation);
 
     let highlightClasses =
@@ -92,7 +92,6 @@ const CodeLine = memo(
 
     return (
       <div
-        {...lineProps}
         onClick={() => onLineClick(side, lineNumber, matchedAnnotation)}
         role={isInteractive ? 'button' : undefined}
         tabIndex={isInteractive ? 0 : undefined}
@@ -117,9 +116,19 @@ const CodeLine = memo(
           {lineNumber}
         </span>
         <span className="flex-1 whitespace-pre">
-          {line.map((token, key) => (
-            <span key={key} {...getTokenProps({ token })} />
-          ))}
+          {line.length === 0 ? (
+            '\n'
+          ) : (
+            line.map((token, key) =>
+              typeof token === 'string' ? (
+                <span key={key}>{token}</span>
+              ) : (
+                <span key={key} style={HIGHLIGHT_PALETTE[token[1]]}>
+                  {token[0]}
+                </span>
+              )
+            )
+          )}
         </span>
       </div>
     );
@@ -135,6 +144,7 @@ const CodeLine = memo(
 );
 
 interface CodePaneProps {
+  itemId: string;
   side: CodeSide;
   code: string;
   title: string;
@@ -152,6 +162,7 @@ interface CodePaneProps {
 }
 
 const CodePane = memo(function CodePane({
+  itemId,
   side,
   code,
   title,
@@ -165,7 +176,14 @@ const CodePane = memo(function CodePane({
 }: CodePaneProps) {
   const isProblem = side === 'problem';
   const isQuizProblem = quizMode && isProblem;
-  const trimmedCode = useMemo(() => code.trimEnd(), [code]);
+  const highlightedLines = useMemo<CompactCodeLine[]>(() => {
+    const precomputed = HIGHLIGHTED_CODE_BY_ID[itemId]?.[side];
+    if (precomputed) return precomputed;
+    return code
+      .trimEnd()
+      .split('\n')
+      .map((line) => (line ? [line] : []));
+  }, [itemId, side, code]);
 
   return (
     <div
@@ -209,42 +227,39 @@ const CodePane = memo(function CodePane({
 
       {/* Highlighted Code with Comfortable Line Spacing */}
       <div className="overflow-x-auto py-3 text-xs leading-6 sm:py-4 sm:text-[13.5px] sm:leading-7">
-        <Highlight theme={themes.nightOwl} code={trimmedCode} language="typescript">
-          {({ tokens, getLineProps, getTokenProps }) => (
-            <pre className="m-0 bg-transparent font-mono">
-              {tokens.map((line, idx) => {
-                const lineNumber = idx + 1;
-                const matchedAnnotation = lineMap.get(lineNumber);
-                const isSpotted = matchedAnnotation ? spottedSet.has(matchedAnnotation.id) : false;
+        <pre
+          className="m-0 bg-transparent font-mono"
+          style={{ color: HIGHLIGHT_PLAIN_COLOR }}
+        >
+          {highlightedLines.map((line, idx) => {
+            const lineNumber = idx + 1;
+            const matchedAnnotation = lineMap.get(lineNumber);
+            const isSpotted = matchedAnnotation ? spottedSet.has(matchedAnnotation.id) : false;
 
-                let visualState: LineVisualState = 'normal';
-                if (isQuizProblem) {
-                  visualState = isSpotted ? 'active' : 'quiz';
-                } else if (matchedAnnotation) {
-                  visualState =
-                    showAllExplainers || matchedAnnotation.id === activeAnnotation?.id
-                      ? 'active'
-                      : 'other';
-                }
+            let visualState: LineVisualState = 'normal';
+            if (isQuizProblem) {
+              visualState = isSpotted ? 'active' : 'quiz';
+            } else if (matchedAnnotation) {
+              visualState =
+                showAllExplainers || matchedAnnotation.id === activeAnnotation?.id
+                  ? 'active'
+                  : 'other';
+            }
 
-                return (
-                  <CodeLine
-                    key={lineNumber}
-                    line={line}
-                    lineNumber={lineNumber}
-                    side={side}
-                    isProblem={isProblem}
-                    visualState={visualState}
-                    matchedAnnotation={matchedAnnotation}
-                    getLineProps={getLineProps}
-                    getTokenProps={getTokenProps}
-                    onLineClick={onLineClick}
-                  />
-                );
-              })}
-            </pre>
-          )}
-        </Highlight>
+            return (
+              <CodeLine
+                key={lineNumber}
+                line={line}
+                lineNumber={lineNumber}
+                side={side}
+                isProblem={isProblem}
+                visualState={visualState}
+                matchedAnnotation={matchedAnnotation}
+                onLineClick={onLineClick}
+              />
+            );
+          })}
+        </pre>
       </div>
 
       {/* Synced Single Explainer Footer */}
@@ -520,6 +535,7 @@ export const CodeComparison = memo(function CodeComparison({
       >
         {(quizMode || mobileTab === 'split' || mobileTab === 'problem') && (
           <CodePane
+            itemId={item.id}
             side="problem"
             code={item.problemCode}
             title={item.problemTitle}
@@ -620,6 +636,7 @@ export const CodeComparison = memo(function CodeComparison({
         ) : (
           (mobileTab === 'split' || mobileTab === 'refactored') && (
             <CodePane
+              itemId={item.id}
               side="refactored"
               code={item.refactoredCode}
               title={item.refactoredTitle}

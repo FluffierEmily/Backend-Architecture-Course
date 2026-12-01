@@ -11,15 +11,19 @@
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Interactive Backend Architectures Course</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
+    <!--app-head-->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('backend-arch-course-theme');
+          if (t === 'light') document.documentElement.classList.remove('dark');
+          else document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="bg-[#faf9f6] text-slate-900 antialiased dark:bg-[#0f172a] dark:text-slate-100">
-    <div id="root"></div>
+    <div id="root"><!--app-html--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

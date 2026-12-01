@@ -1,9 +1,18 @@
-import { lazy, Suspense, useCallback, useEffect, useRef } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { lazy, Suspense, useCallback, useEffect, useRef, type ComponentType } from 'react';
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { TermDrawer } from './components/TermDrawer';
-import { TermDrawerProvider } from './context/TermDrawerContext';
-import { useCourseProgress } from './hooks/useCourseProgress';
+import { TermDrawerProvider, useTermDrawer } from './context/TermDrawerContext';
+import { TERM_INDEX_BY_ID } from 'virtual:abbreviation-index';
+import { useCourseProgress, type CourseProgressState } from './hooks/useCourseProgress';
 import { useTheme } from './hooks/useTheme';
 import { useReadingPrefs } from './hooks/useReadingPrefs';
 import { clearPersistedUiState, readUiState, writeUiState } from './hooks/usePersistedState';
@@ -20,18 +29,20 @@ import {
   loadProjectsPage,
   loadSimulatorPage,
 } from './routes/prefetch';
-import type { ArchitectureId } from './types/course';
+import { getRouteSeoMeta } from './routes/seoMeta';
+import type { ArchitectureId, CodeComparisonItem } from './types/course';
 
-const HomePage = lazy(() => loadHomePage().then((m) => ({ default: m.HomePage })));
-const FoundationsPage = lazy(() =>
+const LazyHomePage = lazy(() => loadHomePage().then((m) => ({ default: m.HomePage })));
+const LazyFoundationsPage = lazy(() =>
   loadFoundationsPage().then((m) => ({ default: m.FoundationsPage }))
 );
-const ModulePage = lazy(() => loadModulePage().then((m) => ({ default: m.ModulePage })));
-const ComparePage = lazy(() => loadComparePage().then((m) => ({ default: m.ComparePage })));
-const SimulatorPage = lazy(() => loadSimulatorPage().then((m) => ({ default: m.SimulatorPage })));
-const ProjectsPage = lazy(() => loadProjectsPage().then((m) => ({ default: m.ProjectsPage })));
+const LazyModulePage = lazy(() => loadModulePage().then((m) => ({ default: m.ModulePage })));
+const LazyComparePage = lazy(() => loadComparePage().then((m) => ({ default: m.ComparePage })));
+const LazySimulatorPage = lazy(() =>
+  loadSimulatorPage().then((m) => ({ default: m.SimulatorPage }))
+);
+const LazyProjectsPage = lazy(() => loadProjectsPage().then((m) => ({ default: m.ProjectsPage })));
 
-const BASE_TITLE = 'Interactive Backend Architectures Course';
 const VALID_STATIC_PATHS = new Set(['/', '/foundations', '/compare', '/simulator', '/projects']);
 
 function isValidCoursePath(value: unknown): value is string {
@@ -39,32 +50,13 @@ function isValidCoursePath(value: unknown): value is string {
   if (VALID_STATIC_PATHS.has(value)) return true;
   if (value.startsWith('/foundations/')) {
     const slug = value.replace('/foundations/', '') as FoundationSectionId;
-    return Boolean(FOUNDATION_SECTION_BY_ID[slug]);
+    return Object.hasOwn(FOUNDATION_SECTION_BY_ID, slug);
   }
   if (value.startsWith('/modules/')) {
     const slug = value.replace('/modules/', '') as ArchitectureId;
-    return Boolean(ARCHITECTURE_META_BY_ID[slug]);
+    return Object.hasOwn(ARCHITECTURE_META_BY_ID, slug);
   }
   return false;
-}
-
-function getTitleForPath(pathname: string): string {
-  if (pathname === '/foundations') return `Foundations · ${BASE_TITLE}`;
-  if (pathname.startsWith('/foundations/')) {
-    const slug = pathname.replace('/foundations/', '') as FoundationSectionId;
-    const section = FOUNDATION_SECTION_BY_ID[slug];
-    if (section) return `${section.label} · Foundations · ${BASE_TITLE}`;
-    return `Foundations · ${BASE_TITLE}`;
-  }
-  if (pathname === '/compare') return `Compare All 4 · ${BASE_TITLE}`;
-  if (pathname === '/simulator') return `Decision Simulator · ${BASE_TITLE}`;
-  if (pathname === '/projects') return `Practice Projects · ${BASE_TITLE}`;
-  if (pathname.startsWith('/modules/')) {
-    const slug = pathname.replace('/modules/', '') as ArchitectureId;
-    const mod = ARCHITECTURE_META_BY_ID[slug];
-    if (mod) return `${mod.shortName} · ${BASE_TITLE}`;
-  }
-  return BASE_TITLE;
 }
 
 function RouteFallback() {
@@ -83,14 +75,15 @@ function RouteFallback() {
 }
 
 function RouteMetadata() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const checkedInitialRestoreRef = useRef(false);
+  const initialSearchRef = useRef(search);
 
   useEffect(() => {
     if (!checkedInitialRestoreRef.current) {
       checkedInitialRestoreRef.current = true;
-      if (pathname === '/') {
+      if (pathname === '/' && !initialSearchRef.current) {
         const savedPath = readUiState<string>('lastRoute', '/', isValidCoursePath);
         if (savedPath !== '/') {
           navigate(savedPath, { replace: true });
@@ -103,13 +96,103 @@ function RouteMetadata() {
       writeUiState('lastRoute', pathname);
     }
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-    document.title = getTitleForPath(pathname);
+
+    const meta = getRouteSeoMeta(pathname);
+    document.title = meta.title;
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) {
+      descEl.setAttribute('content', meta.description);
+    }
   }, [pathname, navigate]);
 
   return null;
 }
 
-export function AppRoutes() {
+function TermDrawerUrlSync() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { activeTermMeta, openTerm, closeTerm } = useTermDrawer();
+
+  const rawUrlTerm = searchParams.get('term');
+  const urlTerm =
+    rawUrlTerm && Object.hasOwn(TERM_INDEX_BY_ID, rawUrlTerm) && TERM_INDEX_BY_ID[rawUrlTerm].hasDrawer
+      ? rawUrlTerm
+      : null;
+  const activeId = activeTermMeta?.id ?? null;
+
+  const prevUrlTermRef = useRef<string | null | undefined>(undefined);
+  const prevActiveIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const urlChanged = prevUrlTermRef.current !== urlTerm;
+    const activeChanged = prevActiveIdRef.current !== activeId;
+    prevUrlTermRef.current = urlTerm;
+    prevActiveIdRef.current = activeId;
+
+    if (urlChanged) {
+      if (urlTerm && urlTerm !== activeId) {
+        openTerm(urlTerm);
+      } else if (!urlTerm && activeId) {
+        closeTerm();
+      }
+      return;
+    }
+
+    if (activeChanged && activeId !== urlTerm) {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (activeId) {
+            next.set('term', activeId);
+          } else {
+            next.delete('term');
+          }
+          return next;
+        },
+        { replace: true }
+      );
+    }
+  }, [urlTerm, activeId, openTerm, closeTerm, setSearchParams]);
+
+  return null;
+}
+
+export interface PrerenderPages {
+  HomePage: ComponentType<{ progress: CourseProgressState; overallPercent: number }>;
+  FoundationsPage: ComponentType<{ isCompleted: boolean; onMarkComplete: () => void }>;
+  ModulePage: ComponentType<{
+    progress: CourseProgressState;
+    onMarkSectionComplete: (sectionId: string) => void;
+    onInspectComparison: (comparisonId: string) => void;
+    onCompleteMiniCheck: (checkId: string) => void;
+    onToggleMilestone: (milestoneId: string) => void;
+    isPrerender?: boolean;
+    codeComparisonComponent?: ComponentType<{
+      item: CodeComparisonItem;
+      onInspect?: (id: string) => void;
+    }>;
+  }>;
+  ComparePage: ComponentType<{ isPrerender?: boolean }>;
+  SimulatorPage: ComponentType<{
+    completedChoices: Record<string, ArchitectureId>;
+    bestFitCount: number;
+    onRecordChoice: (scenarioId: string, chosen: ArchitectureId) => void;
+  }>;
+  ProjectsPage: ComponentType<{
+    completedMilestones: string[];
+    onToggleMilestone: (milestoneId: string) => void;
+  }>;
+  CodeComparison: ComponentType<{
+    item: CodeComparisonItem;
+    onInspect?: (id: string) => void;
+  }>;
+}
+
+interface AppRoutesProps {
+  isPrerender?: boolean;
+  prerenderPages?: PrerenderPages;
+}
+
+export function AppRoutes({ isPrerender = false, prerenderPages }: AppRoutesProps = {}) {
   const {
     progress,
     overallPercent,
@@ -134,6 +217,67 @@ export function AppRoutes() {
     markSectionComplete('foundations');
   }, [markSectionComplete]);
 
+  const HomeComp = prerenderPages?.HomePage ?? LazyHomePage;
+  const FoundationsComp = prerenderPages?.FoundationsPage ?? LazyFoundationsPage;
+  const ModuleComp = prerenderPages?.ModulePage ?? LazyModulePage;
+  const CompareComp = prerenderPages?.ComparePage ?? LazyComparePage;
+  const SimulatorComp = prerenderPages?.SimulatorPage ?? LazySimulatorPage;
+  const ProjectsComp = prerenderPages?.ProjectsPage ?? LazyProjectsPage;
+
+  const routesTree = (
+    <Routes>
+      <Route
+        path="/"
+        element={<HomeComp progress={progress} overallPercent={overallPercent} />}
+      />
+      <Route path="/foundations" element={<Navigate to="/foundations/blocks" replace />} />
+      <Route
+        path="/foundations/:section"
+        element={
+          <FoundationsComp
+            isCompleted={progress.completedSections.includes('foundations')}
+            onMarkComplete={handleMarkFoundationsComplete}
+          />
+        }
+      />
+      <Route
+        path="/modules/:slug"
+        element={
+          <ModuleComp
+            progress={progress}
+            onMarkSectionComplete={markSectionComplete}
+            onInspectComparison={markComparisonInspected}
+            onCompleteMiniCheck={markMiniCheckComplete}
+            onToggleMilestone={toggleProjectMilestone}
+            isPrerender={isPrerender}
+            codeComparisonComponent={prerenderPages?.CodeComparison}
+          />
+        }
+      />
+      <Route path="/compare" element={<CompareComp isPrerender={isPrerender} />} />
+      <Route
+        path="/simulator"
+        element={
+          <SimulatorComp
+            completedChoices={progress.simulatorChoices}
+            bestFitCount={bestFitSimCount}
+            onRecordChoice={recordSimulatorAttempt}
+          />
+        }
+      />
+      <Route
+        path="/projects"
+        element={
+          <ProjectsComp
+            completedMilestones={progress.completedMilestones}
+            onToggleMilestone={toggleProjectMilestone}
+          />
+        }
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+
   return (
     <TermDrawerProvider>
       <Layout
@@ -145,58 +289,13 @@ export function AppRoutes() {
         onToggleCalmMotion={toggleCalmMotion}
         onResetProgress={handleResetProgress}
       >
-      <RouteMetadata />
-      <Suspense fallback={<RouteFallback />}>
-        <Routes>
-          <Route
-            path="/"
-            element={<HomePage progress={progress} overallPercent={overallPercent} />}
-          />
-          <Route path="/foundations" element={<Navigate to="/foundations/blocks" replace />} />
-          <Route
-            path="/foundations/:section"
-            element={
-              <FoundationsPage
-                isCompleted={progress.completedSections.includes('foundations')}
-                onMarkComplete={handleMarkFoundationsComplete}
-              />
-            }
-          />
-          <Route
-            path="/modules/:slug"
-            element={
-              <ModulePage
-                progress={progress}
-                onMarkSectionComplete={markSectionComplete}
-                onInspectComparison={markComparisonInspected}
-                onCompleteMiniCheck={markMiniCheckComplete}
-                onToggleMilestone={toggleProjectMilestone}
-              />
-            }
-          />
-          <Route path="/compare" element={<ComparePage />} />
-          <Route
-            path="/simulator"
-            element={
-              <SimulatorPage
-                completedChoices={progress.simulatorChoices}
-                bestFitCount={bestFitSimCount}
-                onRecordChoice={recordSimulatorAttempt}
-              />
-            }
-          />
-          <Route
-            path="/projects"
-            element={
-              <ProjectsPage
-                completedMilestones={progress.completedMilestones}
-                onToggleMilestone={toggleProjectMilestone}
-              />
-            }
-          />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
+        {!isPrerender && <RouteMetadata />}
+        {!isPrerender && <TermDrawerUrlSync />}
+        {prerenderPages ? (
+          routesTree
+        ) : (
+          <Suspense fallback={<RouteFallback />}>{routesTree}</Suspense>
+        )}
       </Layout>
       <TermDrawer />
     </TermDrawerProvider>
