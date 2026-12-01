@@ -148,7 +148,10 @@ describe('AppRoutes integration — foundations and diagrams', () => {
     // 2. Microservices Step 2 shows Saga forward + compensating actions diagram
     const ms = renderAt('/modules/microservices');
     expect(await screen.findByRole('heading', { level: 1, name: 'Microservices' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', { name: /2\. visual flow/i }));
+    fireEvent.click(screen.getByRole('button', { name: /step 1 of 6/i }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /2\. interactive flow & mental models/i })
+    );
     expect(
       screen.getByRole('img', { name: /saga workflow diagram showing reserve stock/i })
     ).toBeInTheDocument();

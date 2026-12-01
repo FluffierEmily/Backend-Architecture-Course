@@ -80,7 +80,7 @@ export function ModulePlaceholder({
       data-route-placeholder="module"
     >
       {/* Cardless Module Header */}
-      <div className="space-y-4 border-b border-stone-200 pb-5 dark:border-slate-700/80" aria-hidden="true">
+      <div className="border-b border-stone-200 pb-5 dark:border-slate-700/80" aria-hidden="true">
         <div className="flex items-start gap-3 sm:gap-4">
           {architectureId && (
             <ArchitectureIconBadge architectureId={architectureId} size="lg" className="mt-0.5" />
@@ -91,17 +91,34 @@ export function ModulePlaceholder({
             <div className={`h-4 w-full max-w-2xl ${BAR_SOFT}`} />
           </div>
         </div>
-        <div className="flex gap-5 overflow-hidden pt-1">
-          {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className={`h-4 w-20 shrink-0 ${i === 0 ? BAR : BAR_SOFT}`} />
-          ))}
+      </div>
+
+      {/* Foundations-style Step Progress Track & Active Heading */}
+      <div className="space-y-5" aria-hidden="true">
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className={`h-4 w-24 ${BAR_SOFT}`} />
+            <div className="flex gap-1.5">
+              <div className={`h-6 w-6 rounded-sm ${BAR_SOFT}`} />
+              <div className={`h-6 w-6 rounded-sm ${BAR_SOFT}`} />
+            </div>
+          </div>
+          <div className="flex gap-1.5">
+            {Array.from({ length: 6 }, (_, i) => (
+              <div key={i} className={`h-1.5 flex-1 rounded-xs ${i === 0 ? BAR : BAR_SOFT}`} />
+            ))}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className={`h-10 w-10 shrink-0 rounded-md ${BAR}`} />
+          <div className={`h-6 w-72 max-w-full rounded-md ${BAR}`} />
         </div>
       </div>
 
       {/* Cardless Body Blocks */}
       <div className="space-y-6" aria-hidden="true">
         <div className="space-y-2.5">
-          <div className={`h-6 w-72 max-w-full rounded-md ${BAR}`} />
           <div className={`h-4 w-full ${BAR_SOFT}`} />
           <div className={`h-4 w-11/12 ${BAR_SOFT}`} />
           <div className={`h-4 w-3/4 ${BAR_SOFT}`} />

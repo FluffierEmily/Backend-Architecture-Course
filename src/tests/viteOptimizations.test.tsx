@@ -59,13 +59,13 @@ describe('Vite optimizations: pre-highlighting, SEO metadata, prerendering, and 
     expect(meta.title).toContain('Serverless');
     expect(html).toContain('On-Demand Image &amp; Document Processing Pipeline');
     expect(html).toContain('Problematic vs. Refactored Examples');
-    expect(html).toContain('Build It On Your Own Time');
+    expect(html).toContain('Self-Paced Serverless Projects');
     expect(html).not.toContain('data-route-placeholder');
     expect(html).not.toContain('Loading code comparison');
   });
 
   it('supports deep links for module steps, compare tabs, simulator scenarios, and term drawer', async () => {
-    // 1. Module step deep link overrides saved All Sections mode and updates ?step= on tab clicks
+    // 1. Module step deep link overrides saved All Sections mode and updates ?step= on step selection
     writeUiState('module.microservices.viewMode', 'all');
     const modRender = render(
       <MemoryRouter initialEntries={['/modules/microservices?step=code']}>
@@ -74,9 +74,10 @@ describe('Vite optimizations: pre-highlighting, SEO metadata, prerendering, and 
       </MemoryRouter>
     );
     expect(await screen.findByText(/Problematic vs\. Refactored Examples/i)).toBeInTheDocument();
-    expect(screen.getByText(/Step 3 of 6/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /step 3 of 6/i })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('tab', { name: /4\. dos & don'ts/i }));
+    fireEvent.click(screen.getByRole('button', { name: /step 3 of 6/i }));
+    fireEvent.click(screen.getByRole('button', { name: /4\. best practices & pitfalls/i }));
     expect(screen.getByTestId('location-probe')).toHaveTextContent(
       '/modules/microservices?step=practices'
     );

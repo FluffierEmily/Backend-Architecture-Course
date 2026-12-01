@@ -28,8 +28,15 @@ describe('AppRoutes integration — architecture modules and persistence', () =>
     for (const { slug, heading } of slugs) {
       const { container, unmount } = renderAt(`/modules/${slug}`);
       expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
-      // Guided Steps starts cleanly on Step 1 (Story)
-      expect(screen.getByText(/Step 1 of 6/i)).toBeInTheDocument();
+      // Guided Steps starts cleanly on Step 1 with Foundations-style stepper and active heading only
+      expect(screen.getByRole('button', { name: /step 1 of 6/i })).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { level: 2, name: /overview & real-world story/i })
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('tab', { name: /1\. story/i })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('heading', { level: 2, name: /problematic vs\. refactored examples/i })
+      ).not.toBeInTheDocument();
       expect(container.querySelector('main .rounded-lg.border')).toBeNull();
 
       // Switching to All Sections reveals diagram and code comparisons together, cardless
@@ -42,10 +49,13 @@ describe('AppRoutes integration — architecture modules and persistence', () =>
   });
 
   it('persists the active page and selected elements across a simulated page refresh', async () => {
-    // 1. Open Serverless module, go to Step 3 (Code), switch to Example 2 & Annotation 2
+    // 1. Open Serverless module, go to Step 3 (Code) via step dropdown, switch to Example 2 & Annotation 2
     const firstVisit = renderAt('/modules/serverless');
     expect(await screen.findByRole('heading', { level: 1, name: 'Serverless' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', { name: /3\. code/i }));
+    fireEvent.click(screen.getByRole('button', { name: /step 1 of 6/i }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /3\. problematic vs\. refactored examples/i })
+    );
     fireEvent.click(await screen.findByRole('button', { name: /next code example/i }));
     expect(screen.getByText(/Example 2 of 3/i)).toBeInTheDocument();
 
