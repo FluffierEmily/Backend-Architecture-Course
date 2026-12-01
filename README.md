@@ -1,94 +1,94 @@
-# Interactive Backend Architectures Course
+# Interactive backend architectures course
 
-A browser-based interactive course for understanding, comparing, and choosing between four core backend architectures — no local Docker setup or blank-editor exams required.
+This browser-based course teaches and compares four backend architectures. You run it in the browser without Docker or blank-editor exams.
 
-Live URL: https://backend-architecture-course.web.app/
+The live site is at [backend-architecture-course.web.app](https://backend-architecture-course.web.app/).
 
-## What’s Inside
+## What's inside
 
-- **Backend Foundations (Module 0):** 18 core concepts (APIs, databases, caching, queues, reliability, auth, deployments, and more), a 28-term glossary, and 3 interactive mini-labs.
-- **4 Architecture Modules:** Real-world scenarios covering **Modular Monolith** (*PulseBoard*), **Microservices** (*StreamFlix*), **Serverless** (*SnapResize*), and **Event-Driven Architecture** (*SwiftRide*).
-- **Code Breakdowns:** Side-by-side TypeScript/Node.js "Problematic vs. Refactored" comparisons with clickable highlights and a **Quiz Me First** mode.
-- **Interactive Diagrams:** Clickable architecture diagrams with **Normal Flow** and **Simulate Failure / Spike** views.
-- **Compare & Decision Tools:** Comparison matrix, Strangler Fig migration guide, QPS/egress calculator, 1-page ADR template, and a **13-scenario Decision Simulator**.
-- **Practice Projects:** 9 self-paced TypeScript blueprints (Starter + Stretch per architecture, plus a Strangler Fig capstone) with saved milestones and Markdown export.
+- **Backend foundations.** Module 0 covers 18 building blocks such as APIs, databases, caching, queues, reliability, authentication, and deployments. It also includes 3 interactive mini-labs, a languages and databases comparison, and a 34-term glossary.
+- **Four architecture modules.** PulseBoard uses a modular monolith, StreamFlix uses microservices, SnapResize uses serverless functions, and SwiftRide uses an event-driven architecture.
+- **Code breakdowns.** Side-by-side TypeScript and Node.js examples compare problematic and refactored implementations. Click highlighted lines for explanations, or turn on Quiz Me First mode.
+- **Interactive diagrams.** Click any component to inspect its role, or switch between normal flow and simulated failure views.
+- **Comparison and decision tools.** Use the comparison matrix, Strangler Fig migration guide, queries-per-second and egress calculator, one-page architecture decision record template, and 13-scenario decision simulator.
+- **Practice projects.** Work through 9 self-paced TypeScript blueprints, with a starter and a stretch build for each architecture plus a Strangler Fig capstone. The app saves your milestones and copies each project brief as Markdown.
 
-## Getting Started
+## Getting started
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Open the local URL printed by Vite in your browser. Progress and theme preference are saved automatically in `localStorage`.
+Open the local URL that Vite prints in your browser. The app saves your progress and theme preference in `localStorage`.
 
-## Available Scripts
+## Available scripts
 
 | Command | Description |
 | --- | --- |
-| `pnpm dev` | Start the Vite development server |
-| `pnpm build` | Type-check and build the production bundle |
-| `pnpm preview` | Preview the production build locally |
-| `pnpm typecheck` | Run strict TypeScript checks (`tsc --noEmit`) |
-| `pnpm test --run` | Run automated unit, component, and content-integrity tests |
-| `pnpm run deploy` | Build the production bundle and deploy live to Firebase Hosting |
-| `pnpm deploy:preview` | Build and deploy to a temporary Firebase Hosting preview channel |
-| `pnpm firebase:emulate` | Build and test locally with the Firebase Hosting emulator (`http://localhost:5000`) |
+| `pnpm dev` | Start the Vite development server. |
+| `pnpm build` | Type-check and create the production bundle. |
+| `pnpm preview` | Serve the production bundle locally. |
+| `pnpm typecheck` | Run TypeScript checks with `tsc --noEmit`. |
+| `pnpm test --run` | Run the unit, component, and content-integrity tests. |
+| `pnpm run deploy` | Build and deploy the production bundle to Firebase Hosting. |
+| `pnpm deploy:preview` | Build and deploy the production bundle to a temporary Firebase Hosting preview channel. |
+| `pnpm firebase:emulate` | Build and serve the production bundle at `http://localhost:5000` with the Firebase Hosting emulator. |
 
 ## Deploying to Firebase Hosting
 
-This project is preconfigured for [Firebase Hosting](https://firebase.google.com/docs/hosting) via `firebase.json` (serves Vite's `dist/` output with SPA rewrites to `/index.html` and immutable caching for `/assets/**`) and `.firebaserc` (targets the `backend-architecture-course` project).
+[Firebase Hosting](https://firebase.google.com/docs/hosting) reads its configuration from `firebase.json` and `.firebaserc`. The `firebase.json` file sets the public directory to Vite's `dist/` output, rewrites all routes to `/index.html`, and sets immutable cache headers on `/assets/**`. The `.firebaserc` file sets the default project to `backend-architecture-course`.
 
-1. **Install and sign in to the Firebase CLI** (one-time setup):
+1. Install and sign in to the Firebase CLI once on your machine.
 
    ```bash
    pnpm add -g firebase-tools
    firebase login
    ```
 
-2. **Configure local Firebase environment variables:**
-
-   Copy `.env.example` to `.env.local` (ignored by Git) and fill in your web app config from the Firebase Console:
+2. Copy `.env.example` to `.env.local` and add your web app configuration from the Firebase Console. Git ignores `.env.local`.
 
    ```bash
    cp .env.example .env.local
    ```
 
-   Required keys:
+   Set these environment variables:
+
    - `VITE_FIREBASE_API_KEY`
    - `VITE_FIREBASE_AUTH_DOMAIN`
    - `VITE_FIREBASE_PROJECT_ID`
    - `VITE_FIREBASE_STORAGE_BUCKET`
    - `VITE_FIREBASE_MESSAGING_SENDER_ID`
    - `VITE_FIREBASE_APP_ID`
-   - `VITE_FIREBASE_MEASUREMENT_ID` *(optional, for Analytics)*
 
-3. **Test locally with the Firebase Hosting emulator (optional):**
+   Set `VITE_FIREBASE_MEASUREMENT_ID` as well if you want Firebase Analytics.
+
+3. Run the Firebase Hosting emulator to test the production bundle locally before deploying. Skip this step if you do not need a local check.
 
    ```bash
    pnpm firebase:emulate
    ```
 
-   Serves the production build at `http://localhost:5000` with `firebase.json` rewrites and headers applied.
+   This command serves the production bundle at `http://localhost:5000` with the rewrites and cache headers from `firebase.json`.
 
-4. **Deploy to a preview channel or production:**
+4. Deploy to a preview channel or production.
 
    ```bash
-   # Temporary preview URL (expires in 7 days by default)
+   # Deploy to a temporary preview URL that expires after 7 days by default
    pnpm deploy:preview
 
-   # Live production site (backend-architecture-course.web.app)
+   # Deploy to production at backend-architecture-course.web.app
    pnpm run deploy
    ```
 
-## Project Structure
+## Project structure
 
 ```text
 src/
 ├── components/        # CodeComparison, ArchitectureDiagram, DecisionSimulator, PracticeProjectCard, Layout
-├── data/              # Foundations, 4 architecture modules, 8 simulator scenarios
-├── hooks/             # useCourseProgress (localStorage), useTheme
+├── data/              # Foundations, 4 architecture modules, 13 simulator scenarios
+├── hooks/             # useCourseProgress, usePersistedState, useReadingPrefs, useSwipeNavigation, useTheme
 ├── pages/             # Home, Foundations, Module, Compare, Simulator, Projects
 ├── tests/             # Content integrity, component, and hook tests
-└── types/             # Strongly typed course & simulator schemas
+└── types/             # Course and simulator TypeScript types
 ```
