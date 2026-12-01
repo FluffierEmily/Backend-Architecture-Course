@@ -37,6 +37,7 @@ import { ImplementationDrawer } from '../components/ImplementationDrawer';
 import { CalloutBox } from '../components/CalloutBox';
 import { CourseText } from '../components/CourseText';
 import { PracticeProjectCard } from '../components/PracticeProjectCard';
+import { CodeComparisonPlaceholder, ModuleRoutePlaceholder } from '../components/RoutePlaceholder';
 import { SurfaceCard } from '../components/SurfaceCard';
 import type { CourseProgressState } from '../hooks/useCourseProgress';
 import { usePersistedState } from '../hooks/usePersistedState';
@@ -46,16 +47,6 @@ import { loadCodeComparison, prefetchCodeComparison } from '../routes/prefetch';
 const CodeComparison = lazy(() =>
   loadCodeComparison().then((m) => ({ default: m.CodeComparison }))
 );
-
-function CodeComparisonFallback() {
-  return (
-    <div
-      className="h-80 animate-pulse rounded-lg border border-stone-200 bg-white p-6 dark:border-slate-700/80 dark:bg-[#162033]"
-      role="status"
-      aria-label="Loading code comparison"
-    />
-  );
-}
 
 interface ModulePageProps {
   progress: CourseProgressState;
@@ -85,21 +76,6 @@ const isViewMode = (v: unknown): v is 'guided' | 'all' => v === 'guided' || v ==
 const isPracticeTab = (v: unknown): v is 'do' | 'avoid' => v === 'do' || v === 'avoid';
 const isNumberArray = (v: unknown): v is number[] =>
   Array.isArray(v) && v.every((item) => typeof item === 'number' && Number.isInteger(item));
-
-function ModuleLoadingSkeleton({ name }: { name: string }) {
-  return (
-    <div
-      className="space-y-6 py-4"
-      role="status"
-      aria-live="polite"
-      aria-label={`Loading ${name} module`}
-    >
-      <div className="h-8 w-64 animate-pulse rounded-md bg-stone-200 dark:bg-slate-800" />
-      <div className="h-4 w-96 max-w-full animate-pulse rounded-sm bg-stone-200/80 dark:bg-slate-800/80" />
-      <div className="h-56 w-full animate-pulse rounded-lg border border-stone-200 bg-white dark:border-slate-700/80 dark:bg-[#162033]" />
-    </div>
-  );
-}
 
 export function ModulePage(props: ModulePageProps) {
   const { slug } = useParams<{ slug: string }>();
@@ -151,7 +127,7 @@ export function ModulePage(props: ModulePageProps) {
     );
   }
   if (!activeMod) {
-    return <ModuleLoadingSkeleton name={meta.name} />;
+    return <ModuleRoutePlaceholder slug={archId} />;
   }
 
   return <ModulePageContent key={activeMod.id} mod={activeMod} {...props} />;
@@ -800,7 +776,7 @@ function ModulePageContent({
             return codeComparisonComponent ? (
               content
             ) : (
-              <Suspense fallback={<CodeComparisonFallback />}>{content}</Suspense>
+              <Suspense fallback={<CodeComparisonPlaceholder />}>{content}</Suspense>
             );
           })()}
         </section>

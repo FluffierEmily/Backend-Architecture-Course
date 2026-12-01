@@ -60,7 +60,7 @@ describe('Vite optimizations: pre-highlighting, SEO metadata, prerendering, and 
     expect(html).toContain('On-Demand Image &amp; Document Processing Pipeline');
     expect(html).toContain('Problematic vs. Refactored Examples');
     expect(html).toContain('Build It On Your Own Time');
-    expect(html).not.toContain('Loading section');
+    expect(html).not.toContain('data-route-placeholder');
     expect(html).not.toContain('Loading code comparison');
   });
 
