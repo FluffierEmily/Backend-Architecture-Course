@@ -20,13 +20,17 @@ describe('CodeComparison', () => {
     window.localStorage.clear();
   });
 
-  it('renders both Problematic and Refactored code panels with comments hidden until highlighted code is clicked', () => {
+  it('starts in quiz mode by default with zero active tooltips, hidden Refactored code, and no mode/focus buttons', () => {
     render(<CodeComparison item={sampleItem} />);
 
     expect(screen.getByText(byRenderedText(sampleItem.title))).toBeInTheDocument();
     expect(screen.getByText(sampleItem.problemTitle)).toBeInTheDocument();
-    expect(screen.getByText(sampleItem.refactoredTitle)).toBeInTheDocument();
+    expect(screen.queryByText(sampleItem.refactoredTitle)).not.toBeInTheDocument();
+    expect(screen.getByText(/Spotted 0 of 2/i)).toBeInTheDocument();
 
+    expect(screen.queryByRole('button', { name: /quiz me first/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /exit quiz mode/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /reveal refactored code/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('tablist', { name: /code highlights/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /previous highlight/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /next highlight/i })).not.toBeInTheDocument();
@@ -42,42 +46,48 @@ describe('CodeComparison', () => {
     }
   });
 
-  it('shows, switches, and toggles off inline tooltip comments by clicking highlighted code lines', () => {
+  it('reveals Refactored code once all problematic lines are spotted and toggles inline tooltips on click', () => {
     const onInspect = vi.fn();
     render(<CodeComparison item={sampleItem} onInspect={onInspect} />);
 
-    const firstHighlightLines = screen.getAllByTitle(
-      `Show comment: ${sampleItem.annotations[0].label}`
-    );
-    expect(firstHighlightLines.length).toBeGreaterThan(0);
-    fireEvent.click(firstHighlightLines[0]);
+    // Clicking a safe line shows a hint without opening a tooltip or revealing Refactored
+    fireEvent.click(screen.getByTitle('Check line 1'));
+    expect(screen.getByText(/Line 1 looks safe/i)).toBeInTheDocument();
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    expect(screen.queryByText(sampleItem.refactoredTitle)).not.toBeInTheDocument();
 
+    // Spot the first pitfall -> opens inline comment, Refactored stays hidden
+    const firstRiskyLine = sampleItem.annotations[0].problemLines[0];
+    fireEvent.click(screen.getByTitle(`Check line ${firstRiskyLine}`));
     expect(onInspect).toHaveBeenCalledWith(sampleItem.id);
-    const problemNote = screen.getByText(
+    expect(screen.getByText(/Spotted 1 of 2/i)).toBeInTheDocument();
+    expect(screen.queryByText(sampleItem.refactoredTitle)).not.toBeInTheDocument();
+    const firstProblemNote = screen.getByText(
       byRenderedText(sampleItem.annotations[0].problemExplanation)
     );
-    const refactoredNote = screen.getByText(
-      byRenderedText(sampleItem.annotations[0].refactoredExplanation)
-    );
-    expect(problemNote.closest('[role="note"]')?.closest('pre')).not.toBeNull();
-    expect(refactoredNote.closest('[role="note"]')?.closest('pre')).not.toBeNull();
+    expect(firstProblemNote.closest('[role="note"]')?.closest('pre')).not.toBeNull();
 
-    // Clicking the second highlighted block switches the inline comment to it
-    const secondHighlightLines = screen.getAllByTitle(
-      `Show comment: ${sampleItem.annotations[1].label}`
-    );
-    fireEvent.click(secondHighlightLines[0]);
-    expect(
-      screen.queryByText(byRenderedText(sampleItem.annotations[0].problemExplanation))
-    ).not.toBeInTheDocument();
-    expect(
-      screen.getByText(byRenderedText(sampleItem.annotations[1].problemExplanation))
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(byRenderedText(sampleItem.annotations[1].refactoredExplanation))
-    ).toBeInTheDocument();
+    // Clicking the spotted line again toggles its tooltip off
+    fireEvent.click(screen.getAllByTitle(`Hide comment: ${sampleItem.annotations[0].label}`)[0]);
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
 
-    // Clicking the active highlighted block again toggles the comment off
+    // Spot the second pitfall -> automatically reveals Refactored underneath with synced tooltips
+    const secondRiskyLine = sampleItem.annotations[1].problemLines[0];
+    fireEvent.click(screen.getByTitle(`Check line ${secondRiskyLine}`));
+    expect(screen.getByText(/Spotted 2 of 2/i)).toBeInTheDocument();
+    expect(screen.getByText(sampleItem.refactoredTitle)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /reveal refactored code/i })).not.toBeInTheDocument();
+
+    const secondProblemNote = screen.getByText(
+      byRenderedText(sampleItem.annotations[1].problemExplanation)
+    );
+    const secondRefactoredNote = screen.getByText(
+      byRenderedText(sampleItem.annotations[1].refactoredExplanation)
+    );
+    expect(secondProblemNote.closest('[role="note"]')?.closest('pre')).not.toBeNull();
+    expect(secondRefactoredNote.closest('[role="note"]')?.closest('pre')).not.toBeNull();
+
+    // Clicking the active highlighted line in Refactored toggles both tooltips off
     const hideSecondLines = screen.getAllByTitle(
       `Hide comment: ${sampleItem.annotations[1].label}`
     );
@@ -85,24 +95,28 @@ describe('CodeComparison', () => {
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 
-  it('cycles overlapping highlighted lines through each annotation and then toggles off', () => {
+  it('spots overlapping risky lines sequentially, unlocks Refactored, and toggles off cleanly', () => {
     const overlappingItem = ARCHITECTURE_BY_ID['event-driven'].codeComparisons[0];
     render(<CodeComparison item={overlappingItem} />);
 
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    expect(screen.queryByText(overlappingItem.refactoredTitle)).not.toBeInTheDocument();
 
-    // Line 12 in event-driven #1 Problem pane belongs to both annotations[0] (10-15) and annotations[1] (12-15)
-    const firstHighlightLines = screen.getAllByTitle(
-      `Show comment: ${overlappingItem.annotations[0].label}`
-    );
-    const overlappingProblemLine = firstHighlightLines[2];
+    // Line 12 in event-driven #1 belongs to both annotations[0] (10-15) and annotations[1] (12-15)
+    const overlappingLine = screen.getByTitle('Check line 12');
 
-    fireEvent.click(overlappingProblemLine);
+    // Click 1: spots annotation 1
+    fireEvent.click(overlappingLine);
+    expect(screen.getByText(/Spotted 1 of 2/i)).toBeInTheDocument();
     expect(
       screen.getByText(byRenderedText(overlappingItem.annotations[0].problemExplanation))
     ).toBeInTheDocument();
+    expect(screen.queryByText(overlappingItem.refactoredTitle)).not.toBeInTheDocument();
 
-    fireEvent.click(overlappingProblemLine);
+    // Click 2: spots annotation 2 and unlocks Refactored underneath
+    fireEvent.click(overlappingLine);
+    expect(screen.getByText(/Spotted 2 of 2/i)).toBeInTheDocument();
+    expect(screen.getByText(overlappingItem.refactoredTitle)).toBeInTheDocument();
     expect(
       screen.getByText(byRenderedText(overlappingItem.annotations[1].problemExplanation))
     ).toBeInTheDocument();
@@ -110,27 +124,8 @@ describe('CodeComparison', () => {
       screen.getByText(byRenderedText(overlappingItem.annotations[1].refactoredExplanation))
     ).toBeInTheDocument();
 
-    fireEvent.click(overlappingProblemLine);
+    // Click 3: toggles tooltips off
+    fireEvent.click(overlappingLine);
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
-  });
-
-  it('supports Quiz Me First mode to spot risky lines before revealing refactored code', () => {
-    render(<CodeComparison item={sampleItem} />);
-
-    fireEvent.click(screen.getByRole('button', { name: /quiz me first/i }));
-    expect(screen.queryByText(sampleItem.refactoredTitle)).not.toBeInTheDocument();
-    expect(screen.getByText(/Spotted 0 of 2/i)).toBeInTheDocument();
-
-    // Click a risky line from the first annotation
-    const riskyLineNum = sampleItem.annotations[0].problemLines[0];
-    fireEvent.click(screen.getByTitle(`Check line ${riskyLineNum}`));
-    expect(screen.getByText(/Spotted 1 of 2/i)).toBeInTheDocument();
-    expect(
-      screen.getByText(byRenderedText(sampleItem.annotations[0].problemExplanation))
-    ).toBeInTheDocument();
-
-    // Reveal refactored code
-    fireEvent.click(screen.getByRole('button', { name: /reveal refactored code/i }));
-    expect(screen.getByText(sampleItem.refactoredTitle)).toBeInTheDocument();
   });
 });

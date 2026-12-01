@@ -63,11 +63,9 @@ describe('AppRoutes integration — architecture modules and persistence', () =>
     fireEvent.click(await screen.findByRole('button', { name: /next code example/i }));
     expect(screen.getByText(/Example 2 of 3/i)).toBeInTheDocument();
 
-    const secondHighlightLines = await screen.findAllByTitle(
-      /show comment: 2\. clear async contract/i
-    );
-    fireEvent.click(secondHighlightLines[0]);
-    expect(secondHighlightLines[0]).toHaveAttribute('aria-expanded', 'true');
+    const secondHighlightLine = await screen.findByTitle('Check line 13');
+    fireEvent.click(secondHighlightLine);
+    expect(secondHighlightLine).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText(/Why this breaks · 2\. Clear async contract/i)).toBeInTheDocument();
 
     firstVisit.unmount();
