@@ -64,168 +64,64 @@ function HomePlaceholder() {
   );
 }
 
-function FoundationsPlaceholder({ section }: { section: FoundationSectionId }) {
-  const sectionMeta = FOUNDATION_SECTION_BY_ID[section];
-
+export function ModulePlaceholder({
+  label,
+  architectureId,
+}: {
+  label: string;
+  architectureId?: ArchitectureId;
+}) {
   return (
     <div
-      className="space-y-6 sm:space-y-7"
+      className="space-y-7 sm:space-y-8"
       role="status"
       aria-live="polite"
-      aria-label={`Loading ${sectionMeta.label}`}
-      data-route-placeholder={`foundations-${section}`}
-    >
-      {/* Foundations Header */}
-      <div className="border-b border-stone-200 pb-5 dark:border-slate-700/80" aria-hidden="true">
-        <div className={`h-3.5 w-56 max-w-full ${BAR_SOFT}`} />
-        <div className={`mt-2.5 h-8 w-80 max-w-full rounded-md ${BAR}`} />
-        <div className={`mt-3 h-4 w-full max-w-2xl ${BAR_SOFT}`} />
-      </div>
-
-      {/* Section-Specific Body */}
-      {section === 'blocks' && (
-        <div className={`${CARD} space-y-5 p-4 sm:p-6 lg:p-7`} aria-hidden="true">
-          <div className="flex items-center justify-between gap-3">
-            <div className={`h-5 w-44 ${BAR}`} />
-            <div className="flex gap-2">
-              <div className={`h-8 w-8 rounded-sm ${BAR_SOFT}`} />
-              <div className={`h-8 w-8 rounded-sm ${BAR_SOFT}`} />
-            </div>
-          </div>
-          <div className="flex gap-1">
-            {Array.from({ length: 9 }, (_, i) => (
-              <div key={i} className={`h-1.5 flex-1 rounded-xs ${BAR_SOFT}`} />
-            ))}
-          </div>
-          <div className={`h-7 w-72 max-w-full rounded-md ${BAR}`} />
-          <div className="space-y-2">
-            <div className={`h-4 w-full ${BAR_SOFT}`} />
-            <div className={`h-4 w-11/12 ${BAR_SOFT}`} />
-          </div>
-          <div className={`h-48 w-full rounded-md ${BAR_SOFT}`} />
-        </div>
-      )}
-
-      {section === 'labs' && (
-        <div className="space-y-5" aria-hidden="true">
-          <div className="flex flex-wrap gap-2">
-            {Array.from({ length: 3 }, (_, i) => (
-              <div key={i} className={`h-9 w-36 rounded-md ${BAR}`} />
-            ))}
-          </div>
-          <div className={`${CARD} grid gap-5 p-4 sm:p-6 lg:grid-cols-3`}>
-            <div className="space-y-3 lg:col-span-1">
-              <div className={`h-5 w-36 ${BAR}`} />
-              <div className={`h-10 w-full rounded-md ${BAR_SOFT}`} />
-              <div className={`h-10 w-full rounded-md ${BAR_SOFT}`} />
-              <div className={`h-10 w-full rounded-md ${BAR_SOFT}`} />
-            </div>
-            <div className={`h-60 rounded-md lg:col-span-2 ${BAR_SOFT}`} />
-          </div>
-        </div>
-      )}
-
-      {section === 'languages-databases' && (
-        <div className="space-y-5" aria-hidden="true">
-          <div className="flex gap-2">
-            <div className={`h-9 w-40 rounded-md ${BAR}`} />
-            <div className={`h-9 w-44 rounded-md ${BAR_SOFT}`} />
-          </div>
-          <div className={`${CARD} overflow-hidden p-4 sm:p-6`}>
-            <div className="space-y-3.5">
-              <div className={`h-8 w-full ${BAR}`} />
-              {Array.from({ length: 6 }, (_, i) => (
-                <div key={i} className={`h-10 w-full ${BAR_SOFT}`} />
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {section === 'glossary' && (
-        <div className="space-y-4" aria-hidden="true">
-          <div className="space-y-2">
-            <div className={`h-6 w-80 max-w-full rounded-md ${BAR}`} />
-            <div className={`h-4 w-64 max-w-full ${BAR_SOFT}`} />
-          </div>
-          <div className="grid gap-3.5 sm:grid-cols-2 sm:gap-4">
-            {Array.from({ length: 6 }, (_, i) => (
-              <div key={i} className={`${CARD} space-y-2.5 p-4`}>
-                <div className={`h-4 w-32 ${BAR}`} />
-                <div className={`h-3.5 w-full ${BAR_SOFT}`} />
-                <div className={`h-3.5 w-4/5 ${BAR_SOFT}`} />
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-export function ModuleRoutePlaceholder({ slug }: { slug: ArchitectureId }) {
-  const meta = ARCHITECTURE_META_BY_ID[slug];
-
-  return (
-    <div
-      className="space-y-6 sm:space-y-8"
-      role="status"
-      aria-live="polite"
-      aria-label={`Loading ${meta.name} module`}
+      aria-label={label}
       data-route-placeholder="module"
     >
-      {/* Header matching ModulePage */}
-      <div className="space-y-4 sm:space-y-5" aria-hidden="true">
+      {/* Cardless Module Header */}
+      <div className="space-y-4 border-b border-stone-200 pb-5 dark:border-slate-700/80" aria-hidden="true">
         <div className="flex items-start gap-3 sm:gap-4">
-          <ArchitectureIconBadge architectureId={meta.id} size="lg" className="mt-0.5" />
-          <div className="min-w-0 flex-1 space-y-2">
-            <div className={`h-3.5 w-44 ${BAR_SOFT}`} />
-            <div className={`h-8 w-72 max-w-full rounded-md ${BAR}`} />
+          {architectureId && (
+            <ArchitectureIconBadge architectureId={architectureId} size="lg" className="mt-0.5" />
+          )}
+          <div className="min-w-0 flex-1 space-y-2.5">
+            <div className={`h-3.5 w-48 max-w-full ${BAR_SOFT}`} />
+            <div className={`h-8 w-80 max-w-full rounded-md ${BAR}`} />
             <div className={`h-4 w-full max-w-2xl ${BAR_SOFT}`} />
           </div>
         </div>
-
-        {/* 6-step Underline Tab Strip */}
-        <div className="flex items-center justify-between gap-4 border-b border-stone-200 pb-3 dark:border-slate-700/80">
-          <div className="flex gap-5 overflow-hidden">
-            {Array.from({ length: 6 }, (_, i) => (
-              <div key={i} className={`h-4 w-20 shrink-0 ${i === 0 ? BAR : BAR_SOFT}`} />
-            ))}
-          </div>
-          <div className={`hidden h-4 w-20 shrink-0 sm:block ${BAR_SOFT}`} />
+        <div className="flex gap-5 overflow-hidden pt-1">
+          {Array.from({ length: 5 }, (_, i) => (
+            <div key={i} className={`h-4 w-20 shrink-0 ${i === 0 ? BAR : BAR_SOFT}`} />
+          ))}
         </div>
       </div>
 
-      {/* Scenario Card */}
-      <div className={`${CARD} space-y-5 p-4 sm:p-6 lg:p-8`} aria-hidden="true">
-        <div className="border-l-4 border-sky-500/40 bg-sky-500/[0.05] px-4 py-4">
-          <div className={`h-3.5 w-32 ${BAR}`} />
-          <div className="mt-2.5 space-y-2">
-            <div className={`h-4 w-full ${BAR_SOFT}`} />
-            <div className={`h-4 w-5/6 ${BAR_SOFT}`} />
-          </div>
-        </div>
+      {/* Cardless Body Blocks */}
+      <div className="space-y-6" aria-hidden="true">
         <div className="space-y-2.5">
-          <div className={`h-3.5 w-44 ${BAR_SOFT}`} />
-          <div className={`h-6 w-80 max-w-full rounded-md ${BAR}`} />
+          <div className={`h-6 w-72 max-w-full rounded-md ${BAR}`} />
           <div className={`h-4 w-full ${BAR_SOFT}`} />
           <div className={`h-4 w-11/12 ${BAR_SOFT}`} />
+          <div className={`h-4 w-3/4 ${BAR_SOFT}`} />
         </div>
-      </div>
 
-      {/* Use When / Avoid When 2-Column Strip */}
-      <div className="grid gap-4 md:grid-cols-2 md:gap-5" aria-hidden="true">
-        <div className="space-y-3 rounded-md border-l-4 border-emerald-500/40 bg-emerald-500/[0.05] p-4 sm:p-6">
-          <div className={`h-4 w-36 ${BAR}`} />
-          <div className={`h-3.5 w-full ${BAR_SOFT}`} />
-          <div className={`h-3.5 w-5/6 ${BAR_SOFT}`} />
-          <div className={`h-3.5 w-4/5 ${BAR_SOFT}`} />
-        </div>
-        <div className="space-y-3 rounded-md border-l-4 border-rose-500/40 bg-rose-500/[0.05] p-4 sm:p-6">
-          <div className={`h-4 w-32 ${BAR}`} />
-          <div className={`h-3.5 w-full ${BAR_SOFT}`} />
-          <div className={`h-3.5 w-5/6 ${BAR_SOFT}`} />
-          <div className={`h-3.5 w-4/5 ${BAR_SOFT}`} />
+        <div className={`h-48 w-full rounded-md ${BAR_SOFT}`} />
+
+        <div className="grid gap-5 md:grid-cols-2">
+          <div className="space-y-2.5">
+            <div className={`h-4 w-36 ${BAR}`} />
+            <div className={`h-3.5 w-full ${BAR_SOFT}`} />
+            <div className={`h-3.5 w-5/6 ${BAR_SOFT}`} />
+            <div className={`h-3.5 w-4/5 ${BAR_SOFT}`} />
+          </div>
+          <div className="space-y-2.5">
+            <div className={`h-4 w-32 ${BAR}`} />
+            <div className={`h-3.5 w-full ${BAR_SOFT}`} />
+            <div className={`h-3.5 w-5/6 ${BAR_SOFT}`} />
+            <div className={`h-3.5 w-4/5 ${BAR_SOFT}`} />
+          </div>
         </div>
       </div>
     </div>
@@ -441,7 +337,7 @@ export function RoutePlaceholder() {
   const pathname = rawPath.length > 1 && rawPath.endsWith('/') ? rawPath.slice(0, -1) : rawPath;
 
   if (pathname === '/foundations') {
-    return <FoundationsPlaceholder section="blocks" />;
+    return <ModulePlaceholder label={`Loading ${FOUNDATION_SECTION_BY_ID.blocks.label}`} />;
   }
 
   if (pathname.startsWith('/foundations/')) {
@@ -449,13 +345,18 @@ export function RoutePlaceholder() {
     const section: FoundationSectionId = Object.hasOwn(FOUNDATION_SECTION_BY_ID, slug)
       ? slug
       : 'blocks';
-    return <FoundationsPlaceholder section={section} />;
+    return <ModulePlaceholder label={`Loading ${FOUNDATION_SECTION_BY_ID[section].label}`} />;
   }
 
   if (pathname.startsWith('/modules/')) {
     const slug = pathname.replace('/modules/', '') as ArchitectureId;
     if (Object.hasOwn(ARCHITECTURE_META_BY_ID, slug)) {
-      return <ModuleRoutePlaceholder slug={slug} />;
+      return (
+        <ModulePlaceholder
+          label={`Loading ${ARCHITECTURE_META_BY_ID[slug].name} module`}
+          architectureId={slug}
+        />
+      );
     }
   }
 

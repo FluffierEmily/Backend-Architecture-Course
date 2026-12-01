@@ -37,7 +37,7 @@ import { ImplementationDrawer } from '../components/ImplementationDrawer';
 import { CalloutBox } from '../components/CalloutBox';
 import { CourseText } from '../components/CourseText';
 import { PracticeProjectCard } from '../components/PracticeProjectCard';
-import { CodeComparisonPlaceholder, ModuleRoutePlaceholder } from '../components/RoutePlaceholder';
+import { CodeComparisonPlaceholder, ModulePlaceholder } from '../components/RoutePlaceholder';
 import { SurfaceCard } from '../components/SurfaceCard';
 import type { CourseProgressState } from '../hooks/useCourseProgress';
 import { usePersistedState } from '../hooks/usePersistedState';
@@ -127,7 +127,7 @@ export function ModulePage(props: ModulePageProps) {
     );
   }
   if (!activeMod) {
-    return <ModuleRoutePlaceholder slug={archId} />;
+    return <ModulePlaceholder label={`Loading ${meta.name} module`} architectureId={archId} />;
   }
 
   return <ModulePageContent key={activeMod.id} mod={activeMod} {...props} />;

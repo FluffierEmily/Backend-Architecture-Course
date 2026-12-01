@@ -13,60 +13,68 @@ function renderPlaceholderAt(path: string) {
 }
 
 describe('RoutePlaceholder', () => {
-  it('renders a tailored placeholder for every course route', () => {
-    const cases: { path: string; variant: string; label: RegExp; icon?: string }[] = [
+  it('renders a tailored placeholder for every course route and shares the cardless module skeleton', () => {
+    const cases: { path: string; variant: string; label: RegExp; icon?: string; cardless?: boolean }[] = [
       { path: '/', variant: 'home', label: /loading home/i },
-      { path: '/foundations', variant: 'foundations-blocks', label: /loading building blocks/i },
+      { path: '/foundations', variant: 'module', label: /loading building blocks/i, cardless: true },
       {
         path: '/foundations/blocks',
-        variant: 'foundations-blocks',
+        variant: 'module',
         label: /loading building blocks/i,
+        cardless: true,
       },
       {
         path: '/foundations/labs',
-        variant: 'foundations-labs',
+        variant: 'module',
         label: /loading interactive labs/i,
+        cardless: true,
       },
       {
         path: '/foundations/languages-databases',
-        variant: 'foundations-languages-databases',
+        variant: 'module',
         label: /loading languages & databases/i,
+        cardless: true,
       },
       {
         path: '/foundations/glossary',
-        variant: 'foundations-glossary',
+        variant: 'module',
         label: /loading quick glossary/i,
+        cardless: true,
       },
       {
         path: '/modules/modular-monolith',
         variant: 'module',
         label: /loading modular monolith module/i,
         icon: 'modular-monolith',
+        cardless: true,
       },
       {
         path: '/modules/microservices',
         variant: 'module',
         label: /loading microservices module/i,
         icon: 'microservices',
+        cardless: true,
       },
       {
         path: '/modules/serverless',
         variant: 'module',
         label: /loading serverless module/i,
         icon: 'serverless',
+        cardless: true,
       },
       {
         path: '/modules/event-driven',
         variant: 'module',
         label: /loading event-driven architecture \(eda\) module/i,
         icon: 'event-driven',
+        cardless: true,
       },
       { path: '/compare', variant: 'compare', label: /loading compare all 4/i },
       { path: '/simulator', variant: 'simulator', label: /loading decision simulator/i },
       { path: '/projects', variant: 'projects', label: /loading practice projects/i },
       { path: '/compare/', variant: 'compare', label: /loading compare all 4/i },
       { path: '/modules/toString', variant: 'home', label: /loading home/i },
-      { path: '/foundations/toString', variant: 'foundations-blocks', label: /loading building blocks/i },
+      { path: '/foundations/toString', variant: 'module', label: /loading building blocks/i, cardless: true },
       { path: '/unknown-route', variant: 'home', label: /loading home/i },
     ];
 
@@ -80,6 +88,10 @@ describe('RoutePlaceholder', () => {
         expect(
           container.querySelector(`svg[data-architecture-icon="${c.icon}"]`)
         ).toBeInTheDocument();
+      }
+
+      if (c.cardless) {
+        expect(status.querySelector('.rounded-lg.border')).toBeNull();
       }
 
       unmount();
