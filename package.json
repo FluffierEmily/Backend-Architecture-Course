@@ -3,15 +3,16 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "packageManager": "pnpm@11.15.0",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest",
     "typecheck": "tsc --noEmit",
-    "deploy": "npm run build && firebase deploy --only hosting",
-    "deploy:preview": "npm run build && firebase hosting:channel:deploy preview",
-    "firebase:emulate": "npm run build && firebase emulators:start --only hosting"
+    "deploy": "pnpm run build && firebase deploy --only hosting",
+    "deploy:preview": "pnpm run build && firebase hosting:channel:deploy preview",
+    "firebase:emulate": "pnpm run build && firebase emulators:start --only hosting"
   },
   "dependencies": {
     "firebase": "^13.4.0",

@@ -16,8 +16,8 @@ Live URL: https://backend-architecture-course.web.app/
 ## Getting Started
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 Open the local URL printed by Vite in your browser. Progress and theme preference are saved automatically in `localStorage`.
@@ -26,14 +26,14 @@ Open the local URL printed by Vite in your browser. Progress and theme preferenc
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Start the Vite development server |
-| `npm run build` | Type-check and build the production bundle |
-| `npm run preview` | Preview the production build locally |
-| `npm run typecheck` | Run strict TypeScript checks (`tsc --noEmit`) |
-| `npm test -- --run` | Run automated unit, component, and content-integrity tests |
-| `npm run deploy` | Build the production bundle and deploy live to Firebase Hosting |
-| `npm run deploy:preview` | Build and deploy to a temporary Firebase Hosting preview channel |
-| `npm run firebase:emulate` | Build and test locally with the Firebase Hosting emulator (`http://localhost:5000`) |
+| `pnpm dev` | Start the Vite development server |
+| `pnpm build` | Type-check and build the production bundle |
+| `pnpm preview` | Preview the production build locally |
+| `pnpm typecheck` | Run strict TypeScript checks (`tsc --noEmit`) |
+| `pnpm test --run` | Run automated unit, component, and content-integrity tests |
+| `pnpm run deploy` | Build the production bundle and deploy live to Firebase Hosting |
+| `pnpm deploy:preview` | Build and deploy to a temporary Firebase Hosting preview channel |
+| `pnpm firebase:emulate` | Build and test locally with the Firebase Hosting emulator (`http://localhost:5000`) |
 
 ## Deploying to Firebase Hosting
 
@@ -42,7 +42,7 @@ This project is preconfigured for [Firebase Hosting](https://firebase.google.com
 1. **Install and sign in to the Firebase CLI** (one-time setup):
 
    ```bash
-   npm install -g firebase-tools
+   pnpm add -g firebase-tools
    firebase login
    ```
 
@@ -66,7 +66,7 @@ This project is preconfigured for [Firebase Hosting](https://firebase.google.com
 3. **Test locally with the Firebase Hosting emulator (optional):**
 
    ```bash
-   npm run firebase:emulate
+   pnpm firebase:emulate
    ```
 
    Serves the production build at `http://localhost:5000` with `firebase.json` rewrites and headers applied.
@@ -75,10 +75,10 @@ This project is preconfigured for [Firebase Hosting](https://firebase.google.com
 
    ```bash
    # Temporary preview URL (expires in 7 days by default)
-   npm run deploy:preview
+   pnpm deploy:preview
 
    # Live production site (backend-architecture-course.web.app)
-   npm run deploy
+   pnpm run deploy
    ```
 
 ## Project Structure
