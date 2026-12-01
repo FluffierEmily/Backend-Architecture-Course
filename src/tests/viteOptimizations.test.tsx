@@ -65,8 +65,7 @@ describe('Vite optimizations: pre-highlighting, SEO metadata, prerendering, and 
   });
 
   it('supports deep links for module steps, compare tabs, simulator scenarios, and term drawer', async () => {
-    // 1. Module step deep link overrides saved All Sections mode and updates ?step= on step selection
-    writeUiState('module.microservices.viewMode', 'all');
+    // 1. Module step deep link opens the requested step and updates ?step= on step selection
     const modRender = render(
       <MemoryRouter initialEntries={['/modules/microservices?step=code']}>
         <LocationProbe />
@@ -75,19 +74,16 @@ describe('Vite optimizations: pre-highlighting, SEO metadata, prerendering, and 
     );
     expect(await screen.findByText(/Problematic vs\. Refactored Examples/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /step 3 of 6/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /all sections/i })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /step 3 of 6/i }));
     fireEvent.click(screen.getByRole('button', { name: /4\. best practices & pitfalls/i }));
     expect(screen.getByTestId('location-probe')).toHaveTextContent(
       '/modules/microservices?step=practices'
     );
-
-    fireEvent.click(screen.getByRole('button', { name: /all sections/i }));
-    expect(screen.getByTestId('location-probe')).toHaveTextContent('/modules/microservices');
     modRender.unmount();
 
-    // 2. Compare step deep link overrides saved All Sections mode
-    writeUiState('compare.viewMode', 'all');
+    // 2. Compare step deep link opens the requested tab without an All Sections toggle
     const compareRender = render(
       <MemoryRouter initialEntries={['/compare?step=sizing-adr']}>
         <LocationProbe />
@@ -99,6 +95,7 @@ describe('Vite optimizations: pre-highlighting, SEO metadata, prerendering, and 
         name: /5-minute back-of-the-envelope sizing estimator/i,
       })
     ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /all sections/i })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: /3\. cost intuition/i }));
     expect(screen.getByTestId('location-probe')).toHaveTextContent('/compare?step=cost');
     compareRender.unmount();

@@ -62,7 +62,7 @@ export const ImplementationDrawer = memo(function ImplementationDrawer({
 
   const renderTabs = (extraClassName = '') => (
     <div
-      className={`no-scrollbar flex flex-nowrap items-center gap-1 overflow-x-auto ${extraClassName}`.trim()}
+      className={`no-scrollbar flex flex-nowrap items-center gap-1 overflow-x-auto md:flex-wrap md:overflow-x-visible ${extraClassName}`.trim()}
       role="tablist"
       aria-label="Implementation guides"
     >
@@ -256,7 +256,7 @@ export const ImplementationDrawer = memo(function ImplementationDrawer({
                   )}
                 </button>
               </div>
-              <pre className="overflow-x-auto p-3 font-mono text-[11px] leading-6 text-slate-200 sm:p-3.5 sm:text-xs">
+              <pre className="overflow-x-auto p-3 font-mono text-[11px] leading-6 text-slate-200 sm:p-3.5 sm:text-xs lg:overflow-x-visible lg:whitespace-pre-wrap lg:break-words">
                 <code>{activeRecipe.code.snippet.trimEnd()}</code>
               </pre>
             </div>

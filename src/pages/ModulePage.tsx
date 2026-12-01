@@ -1,6 +1,5 @@
 import {
   lazy,
-  startTransition,
   Suspense,
   useEffect,
   useMemo,
@@ -167,7 +166,6 @@ function StepHeading({
   );
 }
 
-const isViewMode = (v: unknown): v is 'guided' | 'all' => v === 'guided' || v === 'all';
 const isPracticeTab = (v: unknown): v is 'do' | 'avoid' => v === 'do' || v === 'avoid';
 const isNumberArray = (v: unknown): v is number[] =>
   Array.isArray(v) && v.every((item) => typeof item === 'number' && Number.isInteger(item));
@@ -246,11 +244,6 @@ function ModulePageContent({
 }: ModulePageContentProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const keyPrefix = `module.${mod.id}`;
-  const [viewMode, setViewMode] = usePersistedState<'guided' | 'all'>(
-    `${keyPrefix}.viewMode`,
-    'guided',
-    isViewMode
-  );
   const [stepIdx, setStepIdx] = usePersistedState<number>(
     `${keyPrefix}.stepIdx`,
     0,
@@ -270,21 +263,16 @@ function ModulePageContent({
   useEffect(() => {
     if (requestedStepIdx >= 0) {
       setStepIdx(requestedStepIdx);
-      setViewMode('guided');
       setVisitedSteps((prev) => (prev.includes(requestedStepIdx) ? prev : [...prev, requestedStepIdx]));
     }
-  }, [requestedStepIdx, setStepIdx, setViewMode, setVisitedSteps]);
+  }, [requestedStepIdx, setStepIdx, setVisitedSteps]);
 
-  const syncStepParam = (nextStepId: ModuleStepId | null) => {
+  const syncStepParam = (nextStepId: ModuleStepId) => {
     if (!searchParams.has('step')) return;
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
-        if (nextStepId) {
-          next.set('step', nextStepId);
-        } else {
-          next.delete('step');
-        }
+        next.set('step', nextStepId);
         return next;
       },
       { replace: true }
@@ -335,11 +323,7 @@ function ModulePageContent({
       : null;
   const isCompleted = progress.completedSections.includes(mod.id);
 
-  const effectiveViewMode: 'guided' | 'all' = isPrerender
-    ? 'all'
-    : requestedStepIdx >= 0
-      ? 'guided'
-      : viewMode;
+  const effectiveViewMode: 'guided' | 'all' = isPrerender ? 'all' : 'guided';
   const effectiveStepIdx = requestedStepIdx >= 0 ? requestedStepIdx : stepIdx;
   const activeStep: ModuleStepId = MODULE_STEPS[effectiveStepIdx].id;
   const isVisible = (id: ModuleStepId) => effectiveViewMode === 'all' || activeStep === id;
@@ -358,13 +342,6 @@ function ModulePageContent({
     setCodeIdx(index);
     setVisitedCodes((prev) => (prev.includes(index) ? prev : [...prev, index]));
   };
-
-  const toggleViewMode = () =>
-    startTransition(() => {
-      const next = effectiveViewMode === 'guided' ? 'all' : 'guided';
-      setViewMode(next);
-      if (next === 'all') syncStepParam(null);
-    });
 
   const activeConcept = mod.deepDiveConcepts[conceptIdx] ?? mod.deepDiveConcepts[0];
   const activeCodeItem = mod.codeComparisons[codeIdx] ?? mod.codeComparisons[0];
@@ -406,14 +383,14 @@ function ModulePageContent({
   );
 
   const stepSwipeHandlers = useSwipeNavigation({
-    enabled: viewMode === 'guided',
+    enabled: effectiveViewMode === 'guided',
     onSwipeLeft:
       stepIdx < MODULE_STEPS.length - 1 ? () => goToStep(stepIdx + 1) : undefined,
     onSwipeRight: stepIdx > 0 ? () => goToStep(stepIdx - 1) : undefined,
   });
 
   const conceptSwipeHandlers = useSwipeNavigation({
-    enabled: viewMode === 'guided' && mod.deepDiveConcepts.length > 1,
+    enabled: effectiveViewMode === 'guided' && mod.deepDiveConcepts.length > 1,
     onSwipeLeft:
       conceptIdx < mod.deepDiveConcepts.length - 1
         ? () => selectConcept(conceptIdx + 1)
@@ -422,7 +399,7 @@ function ModulePageContent({
   });
 
   const codeSwipeHandlers = useSwipeNavigation({
-    enabled: viewMode === 'guided' && mod.codeComparisons.length > 1,
+    enabled: effectiveViewMode === 'guided' && mod.codeComparisons.length > 1,
     onSwipeLeft:
       codeIdx < mod.codeComparisons.length - 1
         ? () => selectCode(Math.min(mod.codeComparisons.length - 1, codeIdx + 1))
@@ -431,7 +408,7 @@ function ModulePageContent({
   });
 
   const practiceSwipeHandlers = useSwipeNavigation({
-    enabled: viewMode === 'guided',
+    enabled: effectiveViewMode === 'guided',
     onSwipeLeft: practiceTab === 'do' ? () => setPracticeTab('avoid') : undefined,
     onSwipeRight: practiceTab === 'avoid' ? () => setPracticeTab('do') : undefined,
   });
@@ -469,53 +446,27 @@ function ModulePageContent({
       </header>
 
       {/* Foundations-style Step Navigator + Active Item Heading */}
-      <div className="pt-4 sm:pt-5">
-        {effectiveViewMode === 'guided' ? (
-          <>
-            <StepProgressNav
-              items={stepNavItems}
-              activeIndex={effectiveStepIdx}
-              onSelect={selectStep}
-              onHoverItem={(idx) => {
-                if (MODULE_STEPS[idx]?.id === 'code') prefetchCodeComparison();
-              }}
-              noun="Step"
-              prevLabel="Previous step"
-              nextLabel="Next step"
-              rightSlot={
-                <button
-                  type="button"
-                  onMouseEnter={prefetchCodeComparison}
-                  onFocus={prefetchCodeComparison}
-                  onClick={toggleViewMode}
-                  className="py-1 text-xs font-medium text-slate-500 underline decoration-slate-400/50 underline-offset-4 transition hover:text-indigo-600 sm:py-0 dark:text-slate-400 dark:hover:text-indigo-300"
-                >
-                  All Sections
-                </button>
-              }
-            />
+      {effectiveViewMode === 'guided' && (
+        <div className="pt-4 sm:pt-5">
+          <StepProgressNav
+            items={stepNavItems}
+            activeIndex={effectiveStepIdx}
+            onSelect={selectStep}
+            onHoverItem={(idx) => {
+              if (MODULE_STEPS[idx]?.id === 'code') prefetchCodeComparison();
+            }}
+            noun="Step"
+            prevLabel="Previous step"
+            nextLabel="Next step"
+          />
 
-            <StepHeading
-              icon={activeStepHeader.icon}
-              title={activeStepHeader.title}
-              subtitle={activeStepHeader.subtitle}
-            />
-          </>
-        ) : (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Showing all {MODULE_STEPS.length} sections on one page
-            </span>
-            <button
-              type="button"
-              onClick={toggleViewMode}
-              className="py-1 text-xs font-medium text-slate-500 underline decoration-slate-400/50 underline-offset-4 transition hover:text-indigo-600 sm:py-0 dark:text-slate-400 dark:hover:text-indigo-300"
-            >
-              Back to Guided Steps
-            </button>
-          </div>
-        )}
-      </div>
+          <StepHeading
+            icon={activeStepHeader.icon}
+            title={activeStepHeader.title}
+            subtitle={activeStepHeader.subtitle}
+          />
+        </div>
+      )}
 
       <div className="mt-6 space-y-6 sm:space-y-7">
       {/* STEP 1: Story & Overview */}
@@ -957,13 +908,13 @@ function ModulePageContent({
             onClick={() => goToStep(effectiveStepIdx + 1)}
             className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
           >
-            Continue: {MODULE_STEPS[effectiveStepIdx + 1].shortLabel}
+            Next
             <ArrowRight className="h-4 w-4" />
           </button>
         </footer>
       )}
 
-      {/* Final Completion Footer (Cardless, Last Guided Step or All Sections) */}
+      {/* Final Completion Footer (Cardless, Last Guided Step or Prerender) */}
       {(effectiveViewMode === 'all' || effectiveStepIdx === MODULE_STEPS.length - 1) && (
         <footer className="flex flex-col gap-4 border-t border-stone-200 pt-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between dark:border-slate-700/80">
           <div>

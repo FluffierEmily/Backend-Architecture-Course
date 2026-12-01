@@ -88,16 +88,15 @@ export function ArchitectureDiagram({
         )}
       </CalloutBox>
 
-      {/* Diagram + Inspector Grid */}
-      <div className="grid gap-5 lg:grid-cols-3">
-        <div className="space-y-2 lg:col-span-2">
-          <p className="px-0.5 text-[11px] font-medium text-slate-500 sm:hidden dark:text-slate-400">
-            Swipe diagram or pick a component below.
-          </p>
-          <div className="overflow-x-auto rounded-md border border-stone-200/90 bg-[var(--diag-canvas)] p-2.5 sm:p-3 dark:border-slate-800">
+      {/* Full-Width Interactive Diagram */}
+      <div className="space-y-2">
+        <p className="px-0.5 text-[11px] font-medium text-slate-500 sm:hidden dark:text-slate-400">
+          Swipe diagram or pick a component below.
+        </p>
+        <div className="overflow-x-auto rounded-md border border-stone-200/90 bg-[var(--diag-canvas)] p-2.5 sm:p-4 md:overflow-x-visible dark:border-slate-800">
           <svg
             viewBox="0 0 800 340"
-            className="h-auto w-full min-w-[540px]"
+            className="h-auto w-full min-w-[540px] md:min-w-0"
             role="img"
             aria-label="Interactive architecture diagram"
           >
@@ -190,6 +189,8 @@ export function ArchitectureDiagram({
                 ? 'url(#arrow-async)'
                 : 'url(#arrow-normal)';
 
+              const labelWidth = Math.max(46, Math.round(edge.label.length * 5.8 + 14));
+
               return (
                 <g key={`${edge.from}-${edge.to}-${idx}`}>
                   <line
@@ -210,9 +211,9 @@ export function ArchitectureDiagram({
                     markerEnd={markerEnd}
                   />
                   <rect
-                    x={mx - 36}
+                    x={mx - labelWidth / 2}
                     y={my - 10}
-                    width="72"
+                    width={labelWidth}
                     height="17"
                     rx="4"
                     fill={D.canvas}
@@ -323,9 +324,9 @@ export function ArchitectureDiagram({
           </div>
           </div>
 
-          {/* Mobile & Tablet Quick Component Picker */}
+          {/* Mobile Quick Component Picker */}
           <div
-            className="no-scrollbar flex gap-2 overflow-x-auto pt-1 lg:hidden"
+            className="no-scrollbar flex gap-2 overflow-x-auto pt-1 md:hidden"
             aria-label="Inspect architecture component"
           >
             {data.nodes.map((node) => {
@@ -335,33 +336,36 @@ export function ArchitectureDiagram({
                   key={node.id}
                   type="button"
                   onClick={() => setSelectedNodeId(node.id)}
-                    className={`shrink-0 whitespace-nowrap rounded-sm border px-3 py-1.5 text-xs font-semibold transition ${
-                      isSelected
-                        ? 'border-indigo-500 bg-indigo-600 text-white shadow-xs'
-                        : 'border-stone-200 bg-white text-slate-700 hover:bg-stone-100 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:bg-slate-800'
-                    }`}
-                  >
-                    {node.label}
-                  </button>
-                );
-              })}
-            </div>
+                  className={`shrink-0 whitespace-nowrap rounded-sm border px-3 py-1.5 text-xs font-semibold transition ${
+                    isSelected
+                      ? 'border-indigo-500 bg-indigo-600 text-white shadow-xs'
+                      : 'border-stone-200 bg-white text-slate-700 hover:bg-stone-100 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  {node.label}
+                </button>
+              );
+            })}
           </div>
+      </div>
 
-          {/* Calm Component Inspector */}
-          {selectedNode && (
-            <div className="flex flex-col justify-between border-t border-stone-200 pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5 dark:border-slate-800">
-              <div>
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-indigo-600 dark:text-indigo-400">
-                    Selected Component
-                  </span>
-                  <span className="font-medium text-slate-500 dark:text-slate-400">
-                    {NODE_COLORS[selectedNode.kind].badge}
-                  </span>
-                </div>
+      {/* Full-Width Component Inspector */}
+      {selectedNode && (
+        <div className="border-t border-stone-200 pt-4 dark:border-slate-800">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                  Selected Component
+                </span>
+                <span className="text-slate-400 dark:text-slate-600">·</span>
+                <span className="font-medium text-slate-500 dark:text-slate-400">
+                  {NODE_COLORS[selectedNode.kind].badge}
+                </span>
+              </div>
 
-                <h3 className="mt-1.5 text-lg font-extrabold text-slate-900 dark:text-white">
+              <div className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
                   {selectedNode.label}
                 </h3>
                 {selectedNode.sublabel && (
@@ -369,35 +373,36 @@ export function ArchitectureDiagram({
                     {selectedNode.sublabel}
                   </p>
                 )}
-
-                <div className="mt-4 space-y-4 text-sm">
-                  <div className={failureMode ? 'opacity-65' : ''}>
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      Normal Operation
-                    </p>
-                    <p className="mt-1 leading-6 text-slate-700 dark:text-slate-200">
-                      <CourseText text={selectedNode.beginnerSummary} />
-                    </p>
-                  </div>
-
-                  <CalloutBox
-                    type={failureMode ? 'danger' : 'neutral'}
-                    title="Under Failure / Spike"
-                    compact
-                  >
-                    <p className="text-sm leading-6 text-slate-700 dark:text-slate-200">
-                      <CourseText text={selectedNode.failureNote} />
-                    </p>
-                  </CalloutBox>
-                </div>
               </div>
+            </div>
 
-              <p className="mt-4 text-[11px] text-slate-500 dark:text-slate-400">
-                Tap any other box on the diagram to inspect it.
+            <p className="hidden text-[11px] text-slate-500 sm:block dark:text-slate-400">
+              Click any box above to inspect it.
+            </p>
+          </div>
+
+          <div className="mt-4 grid gap-4 text-sm md:grid-cols-2 md:gap-6">
+            <div className={failureMode ? 'opacity-65' : ''}>
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Normal Operation
+              </p>
+              <p className="mt-1.5 leading-6 text-slate-700 dark:text-slate-200">
+                <CourseText text={selectedNode.beginnerSummary} />
               </p>
             </div>
-          )}
+
+            <CalloutBox
+              type={failureMode ? 'danger' : 'neutral'}
+              title="Under Failure / Spike"
+              compact
+            >
+              <p className="text-sm leading-6 text-slate-700 dark:text-slate-200">
+                <CourseText text={selectedNode.failureNote} />
+              </p>
+            </CalloutBox>
+          </div>
         </div>
-      </div>
-    );
+      )}
+    </div>
+  );
 }

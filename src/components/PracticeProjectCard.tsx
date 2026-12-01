@@ -334,7 +334,7 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
         </div>
 
         {openDrawer === 'folder' && (
-          <pre className="mt-3 overflow-x-auto rounded-md border border-slate-800 bg-[#0b1120] p-3 font-mono text-[11px] leading-6 text-slate-200 sm:p-3.5 sm:text-xs">
+          <pre className="mt-3 overflow-x-auto rounded-md border border-slate-800 bg-[#0b1120] p-3 font-mono text-[11px] leading-6 text-slate-200 sm:p-3.5 sm:text-xs lg:overflow-x-visible lg:whitespace-pre-wrap lg:break-words">
             {project.folderStructure}
           </pre>
         )}

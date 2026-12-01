@@ -112,7 +112,7 @@ export function CircuitBreakerLab() {
       <DiagramFrame>
           <svg
             viewBox="0 0 720 175"
-            className="h-auto w-full min-w-[500px]"
+            className="h-auto w-full min-w-[500px] md:min-w-0"
             role="img"
             aria-label="Live Circuit Breaker state machine diagram showing Closed, Open, and Half-Open transitions"
           >
@@ -399,7 +399,7 @@ export function AvailabilityAndOutboxLab() {
         <DiagramFrame className="mt-4">
           <svg
             viewBox="0 0 720 155"
-            className="h-auto w-full min-w-[500px]"
+            className="h-auto w-full min-w-[500px] md:min-w-0"
             role="img"
             aria-label="Visual comparison of Dual-Write losing an event on crash versus Transactional Outbox preserving it atomically"
           >

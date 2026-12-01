@@ -87,7 +87,7 @@ export function DiagramFrame({
           Swipe diagram
         </div>
       )}
-      <div className="overflow-x-auto">{children}</div>
+      <div className="overflow-x-auto md:overflow-x-visible">{children}</div>
       {caption && (
         <figcaption className="mt-2 px-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
           {caption}

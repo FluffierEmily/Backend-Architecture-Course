@@ -332,7 +332,7 @@ export function FoundationsPlayground({
                 onClick={onFinishBlocks}
                 className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
               >
-                Continue to Interactive Labs
+                <span>Next</span>
                 <ChevronRight className="h-4 w-4 shrink-0" />
               </button>
             ) : null}
@@ -347,7 +347,7 @@ export function FoundationsPlayground({
           {...labSwipeHandlers}
         >
           <div
-            className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:pb-0"
+            className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-x-visible sm:pb-0"
             role="tablist"
             aria-label="Interactive labs"
           >

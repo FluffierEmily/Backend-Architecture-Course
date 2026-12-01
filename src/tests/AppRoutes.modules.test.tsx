@@ -17,7 +17,7 @@ describe('AppRoutes integration — architecture modules and persistence', () =>
     window.scrollTo = (() => {}) as typeof window.scrollTo;
   });
 
-  it('renders all 4 architecture module pages with guided steps and All Sections mode', async () => {
+  it('renders all 4 architecture module pages with guided steps, Next buttons, and no All Sections toggle', async () => {
     const slugs = [
       { slug: 'modular-monolith', heading: 'Modular Monolith' },
       { slug: 'microservices', heading: 'Microservices' },
@@ -34,15 +34,19 @@ describe('AppRoutes integration — architecture modules and persistence', () =>
         screen.getByRole('heading', { level: 2, name: /overview & real-world story/i })
       ).toBeInTheDocument();
       expect(screen.queryByRole('tab', { name: /1\. story/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /all sections/i })).not.toBeInTheDocument();
       expect(
         screen.queryByRole('heading', { level: 2, name: /problematic vs\. refactored examples/i })
       ).not.toBeInTheDocument();
       expect(container.querySelector('main .rounded-lg.border')).toBeNull();
 
-      // Switching to All Sections reveals diagram and code comparisons together, cardless
-      fireEvent.click(screen.getByRole('button', { name: /all sections/i }));
-      expect(await screen.findByText(/Problematic vs\. Refactored Examples/i)).toBeInTheDocument();
+      // Stepping forward with "Next" reveals the full-width diagram and code comparison steps, cardless
+      fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
       expect(screen.getByRole('button', { name: /simulate failure \/ spike/i })).toBeInTheDocument();
+      expect(container.querySelector('main .rounded-lg.border')).toBeNull();
+
+      fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+      expect(await screen.findByText(/Problematic vs\. Refactored Examples/i)).toBeInTheDocument();
       expect(container.querySelector('main .rounded-lg.border')).toBeNull();
       unmount();
     }

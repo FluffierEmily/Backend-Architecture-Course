@@ -641,7 +641,10 @@ export async function getHomeFeed(userId: string) {
           ],
           code: {
             filename: 'checkout-orchestrator/src/httpRetry.ts',
-            snippet: `export async function postWithRetry(url: string, opts: { headers: Record<string, string>; body: unknown; timeoutMs: number }) {
+            snippet: `export async function postWithRetry(
+  url: string,
+  opts: { headers: Record<string, string>; body: unknown; timeoutMs: number }
+) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const resp = await fetch(url, {
       method: 'POST', headers: { 'content-type': 'application/json', ...opts.headers },
@@ -905,7 +908,10 @@ export async function getHomeFeed(userId: string) {
             filename: 'redirect-service/src/trackClick.ts',
             snippet: `let fails = 0, openUntil = 0;
 export async function trackClick(slug: string) {
-  if (Date.now() < openUntil) return console.log(JSON.stringify({ event: 'analytics_breaker_open', slug }));
+  if (Date.now() < openUntil) {
+    console.log(JSON.stringify({ event: 'analytics_breaker_open', slug }));
+    return;
+  }
   try {
     await fetch('http://localhost:3002/clicks', {
       method: 'POST', body: JSON.stringify({ slug }), signal: AbortSignal.timeout(150),

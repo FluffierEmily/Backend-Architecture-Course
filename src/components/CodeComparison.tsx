@@ -114,7 +114,7 @@ const CodeLine = memo(
         <span className="mr-2.5 inline-block w-5 shrink-0 select-none text-right text-[11px] text-slate-500 sm:mr-4 sm:w-6 sm:text-xs">
           {lineNumber}
         </span>
-        <span className="flex-1 whitespace-pre">
+        <span className="min-w-0 flex-1 whitespace-pre lg:whitespace-pre-wrap lg:break-words">
           {line.length === 0 ? (
             '\n'
           ) : (
@@ -225,7 +225,7 @@ const CodePane = memo(function CodePane({
       </div>
 
       {/* Highlighted Code with Comfortable Line Spacing */}
-      <div className="overflow-x-auto py-3 text-xs leading-6 sm:py-4 sm:text-[13.5px] sm:leading-7">
+      <div className="overflow-x-auto py-3 text-xs leading-6 sm:py-4 sm:text-[13px] sm:leading-6 lg:overflow-x-visible">
         <pre
           className="m-0 bg-transparent font-mono"
           style={{ color: HIGHLIGHT_PLAIN_COLOR }}
@@ -314,7 +314,7 @@ export const CodeComparison = memo(function CodeComparison({
     false,
     isBoolean
   );
-  const [mobileTab, setMobileTab] = useState<ViewTab>('split');
+  const [viewTab, setViewTab] = useState<ViewTab>('split');
   const [quizMode, setQuizMode] = useState(false);
   const [spottedIds, setSpottedIds] = useState<string[]>([]);
   const [quizHint, setQuizHint] = useState<string | null>(null);
@@ -499,40 +499,91 @@ export const CodeComparison = memo(function CodeComparison({
             )}
           </div>
 
-          {/* Mobile & Tablet pane switcher */}
-          <SegmentedControl
-            value={mobileTab}
-            onChange={setMobileTab}
-            className="grid w-full grid-cols-3 sm:inline-grid sm:w-auto lg:hidden"
-            buttonClassName="py-1.5"
-            options={[
-              {
-                value: 'split',
-                label: 'Both',
-                activeClassName: 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white',
-              },
-              {
-                value: 'problem',
-                label: 'Problematic',
-                activeClassName: 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white',
-              },
-              {
-                value: 'refactored',
-                label: 'Refactored',
-                activeClassName: 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white',
-              },
-            ]}
-          />
+          {/* Pane Filter (Both stacked full-width by default, or focus on one side) */}
+          <div className="flex items-center justify-between gap-3">
+            <SegmentedControl
+              value={viewTab}
+              onChange={setViewTab}
+              className="grid w-full grid-cols-3 sm:inline-grid sm:w-auto"
+              buttonClassName="px-3 py-1.5"
+              options={[
+                {
+                  value: 'split',
+                  label: 'Both',
+                  activeClassName: 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white',
+                },
+                {
+                  value: 'problem',
+                  label: 'Problematic',
+                  activeClassName: 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white',
+                },
+                {
+                  value: 'refactored',
+                  label: 'Refactored',
+                  activeClassName: 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white',
+                },
+              ]}
+            />
+          </div>
         </div>
       )}
 
-      {/* Code Panes (Or Problem + Spot-the-Pitfall Panel in Quiz Mode) */}
-      <div
-        className={`grid gap-5 ${
-          quizMode || mobileTab === 'split' ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'
-        }`}
-      >
-        {(quizMode || mobileTab === 'split' || mobileTab === 'problem') && (
+      {/* Full-Width Code Panes (Stacked vertically so code has full horizontal room) */}
+      {quizMode ? (
+        <div className="space-y-4">
+          <div className="border-t border-stone-200 pt-4 dark:border-slate-800">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                  <span className="text-indigo-600 dark:text-indigo-400">
+                    Spot the Pitfall · Active Recall
+                  </span>
+                  <span className="text-slate-400 dark:text-slate-600">·</span>
+                  <span className="font-mono text-slate-600 dark:text-slate-300">
+                    Spotted {spottedIds.length} of {item.annotations.length}
+                  </span>
+                </div>
+
+                <h4 className="mt-1.5 text-base font-extrabold text-slate-900 dark:text-white">
+                  {allSpotted
+                    ? 'You spotted every pitfall!'
+                    : 'Tap the risky lines in the Problematic code'}
+                </h4>
+                <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                  {allSpotted
+                    ? 'Reveal the Refactored code to compare how each issue is fixed.'
+                    : 'Tap any line in the Problematic code that looks risky before viewing the refactored solution.'}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setQuizMode(false);
+                  onInspect?.(item.id);
+                }}
+                className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-md bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
+              >
+                <Eye className="h-4 w-4" />
+                Reveal Refactored Code
+              </button>
+            </div>
+
+            {/* Progress Track */}
+            <div className="mt-4 flex gap-1.5" aria-hidden="true">
+              {item.annotations.map((ann) => (
+                <div
+                  key={ann.id}
+                  className={`h-1.5 flex-1 rounded-xs transition-colors ${
+                    spottedSet.has(ann.id)
+                      ? 'bg-emerald-500'
+                      : 'bg-stone-200 dark:bg-slate-700/80'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+
           <CodePane
             itemId={item.id}
             side="problem"
@@ -546,94 +597,58 @@ export const CodeComparison = memo(function CodeComparison({
             spottedSet={spottedSet}
             onLineClick={handleLineClick}
           />
-        )}
 
-        {quizMode ? (
-          <div className="flex flex-col justify-between border-t border-stone-200 pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6 dark:border-slate-800">
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
-                <span className="text-indigo-600 dark:text-indigo-400">
-                  Spot the Pitfall · Active Recall
-                </span>
-                <span className="font-mono text-slate-600 dark:text-slate-300">
-                  Spotted {spottedIds.length} of {item.annotations.length}
-                </span>
-              </div>
+          {quizHint && (
+            <CalloutBox type="warning" compact>
+              <p className="text-xs leading-5">{quizHint}</p>
+            </CalloutBox>
+          )}
 
-              <h4 className="mt-2 text-base font-extrabold text-slate-900 dark:text-white">
-                {allSpotted
-                  ? 'You spotted every pitfall!'
-                  : 'Tap the risky lines in the Problematic code'}
-              </h4>
-              <p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                {allSpotted
-                  ? 'Reveal the Refactored code to compare how each issue is fixed.'
-                  : 'Tap any line in the Problematic code that looks risky before viewing the refactored solution.'}
-              </p>
-
-              {/* Progress Track */}
-              <div className="mt-4 flex gap-1.5" aria-hidden="true">
-                {item.annotations.map((ann) => (
-                  <div
+          {/* Revealed Explanations for Spotted Pitfalls */}
+          {spottedIds.length > 0 && (
+            <div className="grid gap-3 md:grid-cols-2">
+              {item.annotations
+                .filter((a) => spottedSet.has(a.id))
+                .map((ann) => (
+                  <CalloutBox
                     key={ann.id}
-                    className={`h-1.5 flex-1 rounded-xs transition-colors ${
-                      spottedSet.has(ann.id)
-                        ? 'bg-emerald-500'
-                        : 'bg-stone-200 dark:bg-slate-700/80'
-                    }`}
-                  />
+                    type="success"
+                    compact
+                    title={`Spotted: ${ann.label}`}
+                    icon={<CheckCircle2 className="h-3.5 w-3.5" />}
+                    titleRight={
+                      <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                        L{ann.problemLines[0]}–{ann.problemLines[1]}
+                      </span>
+                    }
+                  >
+                    <p className="text-xs leading-6 text-slate-700 dark:text-slate-200">
+                      <CourseText text={ann.problemExplanation} />
+                    </p>
+                  </CalloutBox>
                 ))}
-              </div>
-
-              {quizHint && (
-                <CalloutBox type="warning" compact className="mt-4">
-                  <p className="text-xs leading-5">{quizHint}</p>
-                </CalloutBox>
-              )}
-
-              {/* Revealed Explanations for Spotted Pitfalls */}
-              {spottedIds.length > 0 && (
-                <div className="mt-4 space-y-3">
-                  {item.annotations
-                    .filter((a) => spottedSet.has(a.id))
-                    .map((ann) => (
-                      <CalloutBox
-                        key={ann.id}
-                        type="success"
-                        compact
-                        title={`Spotted: ${ann.label}`}
-                        icon={<CheckCircle2 className="h-3.5 w-3.5" />}
-                        titleRight={
-                          <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                            L{ann.problemLines[0]}–{ann.problemLines[1]}
-                          </span>
-                        }
-                      >
-                        <p className="text-xs leading-6 text-slate-700 dark:text-slate-200">
-                          <CourseText text={ann.problemExplanation} />
-                        </p>
-                      </CalloutBox>
-                    ))}
-                </div>
-              )}
             </div>
+          )}
+        </div>
+      ) : (
+        <div className="space-y-5">
+          {(viewTab === 'split' || viewTab === 'problem') && (
+            <CodePane
+              itemId={item.id}
+              side="problem"
+              code={item.problemCode}
+              title={item.problemTitle}
+              file={item.problemFile}
+              lineMap={problemLineMap}
+              quizMode={quizMode}
+              showAllExplainers={showAllExplainers}
+              activeAnnotation={activeAnnotation}
+              spottedSet={spottedSet}
+              onLineClick={handleLineClick}
+            />
+          )}
 
-            <div className="mt-6 pt-4">
-              <button
-                type="button"
-                onClick={() => {
-                  setQuizMode(false);
-                  onInspect?.(item.id);
-                }}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
-              >
-                <Eye className="h-4 w-4" />
-                Reveal Refactored Code
-              </button>
-            </div>
-          </div>
-        ) : (
-          (mobileTab === 'split' || mobileTab === 'refactored') && (
+          {(viewTab === 'split' || viewTab === 'refactored') && (
             <CodePane
               itemId={item.id}
               side="refactored"
@@ -647,9 +662,9 @@ export const CodeComparison = memo(function CodeComparison({
               spottedSet={spottedSet}
               onLineClick={handleLineClick}
             />
-          )
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
       {/* All Explainers Expanded Comparison */}
       {!quizMode && showAllExplainers && (

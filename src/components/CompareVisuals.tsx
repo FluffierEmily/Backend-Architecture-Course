@@ -24,7 +24,7 @@ export const ArchitectureDecisionFlowchart = memo(function ArchitectureDecisionF
       <DiagramFrame showSwipeHint={false} className="p-3 sm:p-4">
         <svg
           viewBox="0 0 760 250"
-          className="h-auto w-full min-w-[560px]"
+          className="h-auto w-full min-w-[560px] md:min-w-0"
           role="img"
           aria-label="Decision flowchart showing when to choose Microservices, Serverless, Event-Driven Architecture, or Modular Monolith"
         >
@@ -153,7 +153,7 @@ export const StranglerFigDiagram = memo(function StranglerFigDiagram() {
     >
       <svg
         viewBox="0 0 740 190"
-        className="h-auto w-full min-w-[540px]"
+        className="h-auto w-full min-w-[540px] md:min-w-0"
         role="img"
         aria-label="Three-stage Strangler Fig migration diagram showing gateway routing and incremental database extraction"
       >

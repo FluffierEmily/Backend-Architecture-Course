@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export interface StepProgressNavItem {
@@ -15,7 +15,6 @@ interface StepProgressNavProps {
   noun: string;
   prevLabel: string;
   nextLabel: string;
-  rightSlot?: ReactNode;
   menuWidthClass?: string;
   className?: string;
 }
@@ -28,7 +27,6 @@ export function StepProgressNav({
   noun,
   prevLabel,
   nextLabel,
-  rightSlot,
   menuWidthClass = 'w-[min(20rem,calc(100vw-3rem))]',
   className = 'mb-5 sm:mb-6',
 }: StepProgressNavProps) {
@@ -115,28 +113,25 @@ export function StepProgressNav({
           )}
         </div>
 
-        <div className="-mr-2 flex items-center gap-3">
-          {rightSlot}
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              disabled={clampedIndex === 0}
-              onClick={() => handleSelect(Math.max(0, clampedIndex - 1))}
-              aria-label={prevLabel}
-              className="rounded-sm p-2 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              disabled={clampedIndex === items.length - 1}
-              onClick={() => handleSelect(Math.min(items.length - 1, clampedIndex + 1))}
-              aria-label={nextLabel}
-              className="rounded-sm p-2 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
+        <div className="-mr-2 flex items-center gap-1">
+          <button
+            type="button"
+            disabled={clampedIndex === 0}
+            onClick={() => handleSelect(Math.max(0, clampedIndex - 1))}
+            aria-label={prevLabel}
+            className="rounded-sm p-2 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            disabled={clampedIndex === items.length - 1}
+            onClick={() => handleSelect(Math.min(items.length - 1, clampedIndex + 1))}
+            aria-label={nextLabel}
+            className="rounded-sm p-2 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
         </div>
       </div>
 

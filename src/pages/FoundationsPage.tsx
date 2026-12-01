@@ -125,7 +125,7 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
             onClick={() => goToStep(2)}
             className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
           >
-            Continue: 3. Languages &amp; Databases
+            Next
             <ArrowRight className="h-4 w-4" />
           </button>
         </footer>
@@ -147,7 +147,7 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
             onClick={() => goToStep(3)}
             className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
           >
-            Continue: 4. Quick Glossary
+            Next
             <ArrowRight className="h-4 w-4" />
           </button>
         </footer>

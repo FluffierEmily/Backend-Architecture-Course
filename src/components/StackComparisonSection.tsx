@@ -368,13 +368,13 @@ export function StackComparisonSection() {
           Swipe horizontally to compare all columns.
         </p>
 
-        <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white shadow-xs dark:border-slate-700/80 dark:bg-[#162033]">
-          <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+        <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white shadow-xs md:overflow-x-visible dark:border-slate-700/80 dark:bg-[#162033]">
+          <table className="w-full min-w-[680px] border-collapse text-left text-sm md:min-w-0">
             <thead>
               <tr className="border-b border-stone-200 dark:border-slate-700/80">
                 <th
                   scope="col"
-                  className="sticky left-0 z-10 w-48 bg-white px-3.5 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] sm:w-52 md:shadow-none dark:bg-[#162033] dark:text-slate-400 dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.45)] md:dark:shadow-none"
+                  className="sticky left-0 z-10 w-40 bg-white px-3 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-500 shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] sm:w-44 sm:px-3.5 md:shadow-none dark:bg-[#162033] dark:text-slate-400 dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.45)] md:dark:shadow-none"
                 >
                   {itemColumnHeader}
                 </th>
@@ -383,7 +383,7 @@ export function StackComparisonSection() {
                     key={dim.key}
                     scope="col"
                     title={dim.fullLabel !== dim.tableLabel ? dim.fullLabel : undefined}
-                    className="whitespace-nowrap px-2.5 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 sm:px-3 dark:text-slate-400"
+                    className="whitespace-nowrap px-2 py-3 text-[10px] font-bold uppercase tracking-wide text-slate-500 sm:px-2.5 sm:text-[11px] dark:text-slate-400"
                   >
                     {dim.tableLabel}
                   </th>
@@ -398,7 +398,7 @@ export function StackComparisonSection() {
                 >
                   <th
                     scope="row"
-                    className="sticky left-0 z-10 bg-white px-3.5 py-3 align-middle shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] md:shadow-none dark:bg-[#162033] dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.45)] md:dark:shadow-none"
+                    className="sticky left-0 z-10 bg-white px-3 py-3 align-middle shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] sm:px-3.5 md:shadow-none dark:bg-[#162033] dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.45)] md:dark:shadow-none"
                   >
                     <button
                       type="button"
@@ -416,7 +416,7 @@ export function StackComparisonSection() {
                     const cellOpenMode =
                       activeTooltip?.cellId === cellId ? activeTooltip.mode : 'closed';
                     return (
-                      <td key={dim.key} className="px-2.5 py-3 align-middle sm:px-3">
+                      <td key={dim.key} className="px-2 py-3 align-middle sm:px-2.5">
                         <MetricTooltipCell
                           cellId={cellId}
                           entryName={entry.name}
