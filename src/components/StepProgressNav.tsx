@@ -30,7 +30,7 @@ export function StepProgressNav({
   nextLabel,
   rightSlot,
   menuWidthClass = 'w-[min(20rem,calc(100vw-3rem))]',
-  className = '',
+  className = 'mb-5 sm:mb-6',
 }: StepProgressNavProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -63,7 +63,7 @@ export function StepProgressNav({
   };
 
   return (
-    <div className={`mb-5 space-y-2.5 sm:mb-6 ${className}`.trim()}>
+    <div className={`space-y-2.5 ${className}`.trim()}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div ref={menuRef} className="relative">
           <button

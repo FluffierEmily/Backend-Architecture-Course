@@ -9,7 +9,6 @@ import { SegmentedControl } from './SegmentedControl';
 interface ArchitectureDiagramProps {
   data: ArchitectureDiagramData;
   storageKey?: string;
-  hideHeading?: boolean;
 }
 
 const NODE_COLORS: Record<DiagramNode['kind'], { fill: string; stroke: string; badge: string }> = {
@@ -27,7 +26,6 @@ const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean';
 export function ArchitectureDiagram({
   data,
   storageKey = 'default',
-  hideHeading = false,
 }: ArchitectureDiagramProps) {
   const [failureMode, setFailureMode] = usePersistedState<boolean>(
     `diagram.${storageKey}.failureMode`,
@@ -47,20 +45,9 @@ export function ArchitectureDiagram({
     <div className="space-y-4 sm:space-y-5">
       {/* Top Controls */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        {hideHeading ? (
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Tap any box to inspect its role, or simulate a failure / traffic spike.
-          </p>
-        ) : (
-          <div>
-            <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
-              Interactive Architecture Flow
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              Tap any box to inspect its role, or toggle a failure / traffic spike.
-            </p>
-          </div>
-        )}
+        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          Tap any box to inspect its role, or simulate a failure / traffic spike.
+        </p>
 
         <SegmentedControl
           value={failureMode ? 'failure' : 'normal'}

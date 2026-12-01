@@ -611,7 +611,6 @@ function ModulePageContent({
               key={mod.id}
               storageKey={mod.id}
               data={mod.diagram}
-              hideHeading
             />
           </section>
 
@@ -761,7 +760,7 @@ function ModulePageContent({
               noun="Example"
               prevLabel="Previous code example"
               nextLabel="Next code example"
-              className="mb-0 sm:mb-0"
+              className=""
             />
           )}
 
