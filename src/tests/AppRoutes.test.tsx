@@ -76,9 +76,40 @@ describe('AppRoutes integration', () => {
     expect(screen.getByText(/Event Lost!/i)).toBeInTheDocument();
     expect(screen.getByText(/Zero Loss!/i)).toBeInTheDocument();
 
-    // Navigate to Step 3 (Quick Glossary) via sidebar sub-item
+    // Navigate to Step 3 (Languages & Databases) via sidebar sub-item
     fireEvent.click(screen.getByRole('button', { name: /open navigation sidebar/i }));
-    fireEvent.click(screen.getByRole('link', { name: /3\. quick glossary/i }));
+    fireEvent.click(screen.getByRole('link', { name: /3\. languages & databases/i }));
+    expect(document.title).toBe(
+      'Languages & Databases · Foundations · Interactive Backend Architectures Course'
+    );
+    const tableHeading = screen.getByRole('heading', { name: /backend languages comparison table/i });
+    const explainerHeading = screen.getByRole('heading', { name: /backend languages explainers/i });
+    expect(
+      tableHeading.compareDocumentPosition(explainerHeading) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+
+    // Accordion toggles cleanly for a language explainer
+    const goTrigger = screen.getByRole('button', { name: /go\s+net\/http/i });
+    expect(goTrigger).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(goTrigger);
+    expect(goTrigger).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText(/gofmt/i)).toBeInTheDocument();
+
+    // Switch to Database Services view and verify comparison table + accordion
+    fireEvent.click(screen.getByRole('button', { name: /databases \(7\)/i }));
+    expect(
+      screen.getByRole('heading', { name: /database services comparison table/i })
+    ).toBeInTheDocument();
+    const dynamoTrigger = screen.getByRole('button', {
+      name: /managed key-value nosql\s+amazon dynamodb/i,
+    });
+    expect(dynamoTrigger).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(dynamoTrigger);
+    expect(dynamoTrigger).toHaveAttribute('aria-expanded', 'true');
+
+    // Navigate to Step 4 (Quick Glossary) via sidebar sub-item
+    fireEvent.click(screen.getByRole('button', { name: /open navigation sidebar/i }));
+    fireEvent.click(screen.getByRole('link', { name: /4\. quick glossary/i }));
     expect(document.title).toBe(
       'Quick Glossary · Foundations · Interactive Backend Architectures Course'
     );

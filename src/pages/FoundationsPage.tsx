@@ -1,6 +1,7 @@
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { FoundationsPlayground } from '../components/FoundationsPlayground';
+import { StackComparisonSection } from '../components/StackComparisonSection';
 import { ArchitectureIcon } from '../components/ArchitectureIcon';
 import { CourseText } from '../components/CourseText';
 import { SurfaceCard } from '../components/SurfaceCard';
@@ -78,7 +79,10 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
       {/* Section 2: Interactive Labs */}
       {activeSection === 'labs' && <FoundationsPlayground section="lab" />}
 
-      {/* Section 3: Beginner Glossary */}
+      {/* Section 3: Languages & Databases */}
+      {activeSection === 'languages-databases' && <StackComparisonSection />}
+
+      {/* Section 4: Beginner Glossary */}
       {activeSection === 'glossary' && (
         <section className="space-y-4 pt-6 sm:pt-7">
           <div>
@@ -121,7 +125,29 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
             onClick={() => goToStep(2)}
             className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
           >
-            Continue: 3. Quick Glossary
+            Continue: 3. Languages &amp; Databases
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </footer>
+      )}
+
+      {activeSection === 'languages-databases' && (
+        <footer className="mt-6 flex flex-col-reverse gap-3 sm:mt-8 sm:flex-row sm:items-center sm:justify-between">
+          <button
+            type="button"
+            onClick={() => goToStep(1)}
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-stone-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-stone-50 sm:w-auto dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Interactive Labs
+          </button>
+
+          <button
+            type="button"
+            onClick={() => goToStep(3)}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
+          >
+            Continue: 4. Quick Glossary
             <ArrowRight className="h-4 w-4" />
           </button>
         </footer>

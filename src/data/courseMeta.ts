@@ -101,10 +101,16 @@ export const FOUNDATION_SECTIONS = [
     numberedLabel: '2. Interactive Labs',
   },
   {
+    id: 'languages-databases',
+    path: '/foundations/languages-databases',
+    label: 'Languages & Databases',
+    numberedLabel: '3. Languages & Databases',
+  },
+  {
     id: 'glossary',
     path: '/foundations/glossary',
     label: 'Quick Glossary',
-    numberedLabel: '3. Quick Glossary',
+    numberedLabel: '4. Quick Glossary',
   },
 ] as const;
 
@@ -116,7 +122,8 @@ export const FOUNDATION_SECTION_BY_ID: Record<
 > = {
   blocks: FOUNDATION_SECTIONS[0],
   labs: FOUNDATION_SECTIONS[1],
-  glossary: FOUNDATION_SECTIONS[2],
+  'languages-databases': FOUNDATION_SECTIONS[2],
+  glossary: FOUNDATION_SECTIONS[3],
 };
 
 export const COURSE_COUNTS = {

@@ -197,6 +197,43 @@ export interface FoundationBlock {
   howToImplement?: ImplementationRecipe[];
 }
 
+export type StackCategoryId = 'languages' | 'databases';
+
+export type StackRatingTone = 'strong' | 'moderate' | 'caution';
+
+export interface StackMetricSummary {
+  label: string;
+  detail: string;
+  tone: StackRatingTone;
+}
+
+export interface StackComparisonEntry {
+  id: string;
+  category: StackCategoryId;
+  name: string;
+  examples: string;
+  purpose: string;
+  table: {
+    popularity: StackMetricSummary;
+    maintainability: StackMetricSummary;
+    coldStart: StackMetricSummary;
+    performance: StackMetricSummary;
+    overhead: StackMetricSummary;
+    cost: StackMetricSummary;
+  };
+  explainer: {
+    overview: string;
+    popularity: string;
+    maintainability: string;
+    coldStart: string;
+    performance: string;
+    overhead: string;
+    cost: string;
+    bestFor: string[];
+    watchOut: string;
+  };
+}
+
 export interface SimulatorScores {
   devSpeed: number; // 1-5
   opsSimplicity: number;
