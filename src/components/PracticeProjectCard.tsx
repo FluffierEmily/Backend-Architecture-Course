@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo } from 'react';
 import {
   Check,
   CheckSquare,
@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import type { PracticeProject } from '../types/course';
 import { ARCHITECTURE_META_BY_ID } from '../data/courseMeta';
+import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { usePersistedState } from '../hooks/usePersistedState';
 import { ArchitectureIcon, ARCHITECTURE_VISUALS } from './ArchitectureIcon';
 import { ImplementationDrawer } from './ImplementationDrawer';
@@ -19,7 +20,7 @@ import { SurfaceCard } from './SurfaceCard';
 
 interface PracticeProjectCardProps {
   project: PracticeProject;
-  completedMilestones: string[] | ReadonlySet<string>;
+  completedMilestones: ReadonlySet<string>;
   onToggleMilestone: (milestoneId: string) => void;
   showArchitectureBadge?: boolean;
   cardless?: boolean;
@@ -81,10 +82,6 @@ function buildMarkdownBrief(project: PracticeProject): string {
 const isDrawerMode = (v: unknown): v is 'none' | 'folder' | 'rules' | 'hints' =>
   v === 'none' || v === 'folder' || v === 'rules' || v === 'hints';
 
-function toMilestoneSet(milestones: string[] | ReadonlySet<string>): ReadonlySet<string> {
-  return milestones instanceof Set ? milestones : new Set(milestones);
-}
-
 function areProjectCardPropsEqual(
   prev: PracticeProjectCardProps,
   next: PracticeProjectCardProps
@@ -101,9 +98,9 @@ function areProjectCardPropsEqual(
   if (prev.completedMilestones === next.completedMilestones) {
     return true;
   }
-  const prevSet = toMilestoneSet(prev.completedMilestones);
-  const nextSet = toMilestoneSet(next.completedMilestones);
-  return next.project.milestones.every((m) => prevSet.has(m.id) === nextSet.has(m.id));
+  return next.project.milestones.every(
+    (m) => prev.completedMilestones.has(m.id) === next.completedMilestones.has(m.id)
+  );
 }
 
 export const PracticeProjectCard = memo(function PracticeProjectCard({
@@ -119,42 +116,13 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
     'none',
     isDrawerMode
   );
-  const [copied, setCopied] = useState(false);
-  const copyTimerRef = useRef<number | null>(null);
+  const { copied, copy } = useCopyToClipboard();
 
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-    };
-  }, []);
-
-  const completedSet = useMemo(
-    () => toMilestoneSet(completedMilestones),
-    [completedMilestones]
-  );
-
-  const doneCount = project.milestones.filter((m) => completedSet.has(m.id)).length;
+  const doneCount = project.milestones.filter((m) => completedMilestones.has(m.id)).length;
   const percentDone =
     project.milestones.length > 0 ? Math.round((doneCount / project.milestones.length) * 100) : 0;
 
-  const handleCopy = async () => {
-    const md = buildMarkdownBrief(project);
-    try {
-      await navigator.clipboard.writeText(md);
-      setCopied(true);
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-      copyTimerRef.current = window.setTimeout(() => {
-        setCopied(false);
-        copyTimerRef.current = null;
-      }, 2000);
-    } catch {
-      setCopied(false);
-    }
-  };
+  const handleCopy = () => copy(buildMarkdownBrief(project));
 
   const body = (
     <>
@@ -241,7 +209,7 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
 
         <div className={cardless ? '-mx-2.5 space-y-1 sm:-mx-2' : 'space-y-1.5'}>
           {project.milestones.map((m) => {
-            const isChecked = completedSet.has(m.id);
+            const isChecked = completedMilestones.has(m.id);
             return (
               <button
                 key={m.id}

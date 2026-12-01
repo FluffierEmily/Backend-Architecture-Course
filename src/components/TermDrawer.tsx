@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -13,6 +13,7 @@ import {
 import { TERM_INDEX_BY_ID } from 'virtual:abbreviation-index';
 import type { TermCategory } from '../data/abbreviations';
 import { useTermDrawer } from '../context/TermDrawerContext';
+import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
 
@@ -56,29 +57,19 @@ export function TermDrawer() {
     activeTermMeta,
     previousTermMeta,
     activeTerm,
-    isLoadingTerm,
     openTerm,
     goBack,
     closeTerm,
   } = useTermDrawer();
-  const [copied, setCopied] = useState(false);
-  const copyTimerRef = useRef<number | null>(null);
+  const { copied, copy, reset: resetCopy } = useCopyToClipboard();
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    setCopied(false);
+    resetCopy();
     if (activeTermMeta) {
       closeBtnRef.current?.focus();
     }
-  }, [activeTermMeta]);
-
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-    };
-  }, []);
+  }, [activeTermMeta, resetCopy]);
 
   const isOpen = Boolean(activeTermMeta?.hasDrawer);
   const drawer = activeTerm?.drawer;
@@ -96,22 +87,6 @@ export function TermDrawer() {
   const relatedEntries = (drawer?.relatedTerms ?? [])
     .map((id) => TERM_INDEX_BY_ID[id])
     .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry?.hasDrawer));
-
-  const handleCopy = async (snippet: string) => {
-    try {
-      await navigator.clipboard.writeText(snippet);
-      setCopied(true);
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-      copyTimerRef.current = window.setTimeout(() => {
-        setCopied(false);
-        copyTimerRef.current = null;
-      }, 2000);
-    } catch {
-      setCopied(false);
-    }
-  };
 
   return (
     <>
@@ -183,7 +158,7 @@ export function TermDrawer() {
 
             {/* Calm Scrollable Body */}
             <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5 sm:py-5">
-              {isLoadingTerm || !drawer ? (
+              {!drawer ? (
                 <div className="space-y-4" role="status" aria-label="Loading term details">
                   <p className="text-sm leading-6 text-slate-700 dark:text-slate-200">
                     {activeTermMeta.shortTooltip}
@@ -241,7 +216,7 @@ export function TermDrawer() {
                       </span>
                       <button
                         type="button"
-                        onClick={() => handleCopy(drawer.example!.snippet)}
+                        onClick={() => copy(drawer.example!.snippet)}
                         className="inline-flex shrink-0 items-center gap-1 rounded-sm px-2 py-1 text-[11px] font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white"
                       >
                         {copied ? (

@@ -1,6 +1,7 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { AlertTriangle, Check, ChevronDown, ChevronUp, Copy, Wrench } from 'lucide-react';
 import type { ImplementationRecipe } from '../types/course';
+import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
 
@@ -19,42 +20,17 @@ export const ImplementationDrawer = memo(function ImplementationDrawer({
 }: ImplementationDrawerProps) {
   const [open, setOpen] = useState(variant === 'inline');
   const [activeIdx, setActiveIdx] = useState(0);
-  const [copied, setCopied] = useState(false);
-  const copyTimerRef = useRef<number | null>(null);
+  const { copied, copy, reset: resetCopy } = useCopyToClipboard();
 
   useEffect(() => {
     setActiveIdx(0);
     setOpen(variant === 'inline');
-    setCopied(false);
-  }, [recipes, variant]);
-
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-    };
-  }, []);
+    resetCopy();
+  }, [recipes, variant, resetCopy]);
 
   if (recipes.length === 0) return null;
 
   const activeRecipe = recipes[activeIdx] ?? recipes[0];
-
-  const handleCopy = async (snippet: string) => {
-    try {
-      await navigator.clipboard.writeText(snippet);
-      setCopied(true);
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-      copyTimerRef.current = window.setTimeout(() => {
-        setCopied(false);
-        copyTimerRef.current = null;
-      }, 2000);
-    } catch {
-      setCopied(false);
-    }
-  };
 
   const previewLabels = recipes.map((r) => r.label).join(' · ');
   const isSingleRecipe = recipes.length === 1;
@@ -76,7 +52,7 @@ export const ImplementationDrawer = memo(function ImplementationDrawer({
             aria-selected={isSelected}
             onClick={() => {
               setActiveIdx(idx);
-              setCopied(false);
+              resetCopy();
             }}
             className={`shrink-0 whitespace-nowrap rounded-sm px-2.5 py-1 text-xs transition ${
               isSelected
@@ -240,7 +216,7 @@ export const ImplementationDrawer = memo(function ImplementationDrawer({
                 </span>
                 <button
                   type="button"
-                  onClick={() => handleCopy(activeRecipe.code!.snippet)}
+                  onClick={() => copy(activeRecipe.code!.snippet)}
                   className="inline-flex shrink-0 items-center gap-1 rounded-sm px-2 py-1 text-[11px] font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white"
                 >
                   {copied ? (

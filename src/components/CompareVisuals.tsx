@@ -1,6 +1,7 @@
-import { memo } from 'react';
+import { Fragment, memo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArchitectureIcon, ArchitectureIconGlyph } from './ArchitectureIcon';
+import { ARCHITECTURE_META } from '../data/courseMeta';
+import { ArchitectureIcon, ArchitectureIconGlyph, ARCHITECTURE_VISUALS } from './ArchitectureIcon';
 import { D } from './diagramTokens';
 import { DiagramFrame, SurfaceCard } from './SurfaceCard';
 
@@ -109,37 +110,18 @@ export const ArchitectureDecisionFlowchart = memo(function ArchitectureDecisionF
 
       <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
         <span>Jump to module:</span>
-        <Link
-          to="/modules/modular-monolith"
-          className="inline-flex items-center gap-1.5 font-semibold text-indigo-600 hover:underline dark:text-indigo-300"
-        >
-          <ArchitectureIcon architectureId="modular-monolith" className="h-3.5 w-3.5" />
-          Modular Monolith
-        </Link>
-        <span>·</span>
-        <Link
-          to="/modules/microservices"
-          className="inline-flex items-center gap-1.5 font-semibold text-sky-600 hover:underline dark:text-sky-300"
-        >
-          <ArchitectureIcon architectureId="microservices" className="h-3.5 w-3.5" />
-          Microservices
-        </Link>
-        <span>·</span>
-        <Link
-          to="/modules/serverless"
-          className="inline-flex items-center gap-1.5 font-semibold text-amber-600 hover:underline dark:text-amber-300"
-        >
-          <ArchitectureIcon architectureId="serverless" className="h-3.5 w-3.5" />
-          Serverless
-        </Link>
-        <span>·</span>
-        <Link
-          to="/modules/event-driven"
-          className="inline-flex items-center gap-1.5 font-semibold text-emerald-600 hover:underline dark:text-emerald-300"
-        >
-          <ArchitectureIcon architectureId="event-driven" className="h-3.5 w-3.5" />
-          Event-Driven
-        </Link>
+        {ARCHITECTURE_META.map((mod, idx) => (
+          <Fragment key={mod.id}>
+            {idx > 0 && <span>·</span>}
+            <Link
+              to={`/modules/${mod.id}`}
+              className={`inline-flex items-center gap-1.5 font-semibold hover:underline ${ARCHITECTURE_VISUALS[mod.id].iconColor}`}
+            >
+              <ArchitectureIcon architectureId={mod.id} className="h-3.5 w-3.5" />
+              {mod.shortName}
+            </Link>
+          </Fragment>
+        ))}
       </div>
     </SurfaceCard>
   );

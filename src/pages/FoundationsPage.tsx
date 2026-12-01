@@ -2,7 +2,8 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import {
   FOUNDATION_LAB_ORDER,
-  FoundationsPlayground,
+  FoundationBlocksPanel,
+  FoundationLabsPanel,
   isFoundationLabId,
   type FoundationLabId,
 } from '../components/FoundationsPlayground';
@@ -112,12 +113,12 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
 
       {/* Section 1: Building Blocks */}
       {activeSection === 'blocks' && (
-        <FoundationsPlayground section="blocks" onFinishBlocks={() => goToStep(1)} />
+        <FoundationBlocksPanel onFinishBlocks={() => goToStep(1)} />
       )}
 
       {/* Section 2: Interactive Labs */}
       {activeSection === 'labs' && (
-        <FoundationsPlayground section="lab" activeLab={activeLab} onSelectLab={setActiveLab} />
+        <FoundationLabsPanel activeLab={activeLab} onSelectLab={setActiveLab} />
       )}
 
       {/* Section 3: Languages & Databases */}
@@ -151,43 +152,21 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
         </section>
       )}
 
-      {/* Quiet Step Footer (Only shown when needed — Step 1 already has Next Block inside panel) */}
-      {activeSection === 'labs' && (
+      {/* Quiet Step Footer (Only shown when needed — Step 1 already has Next inside panel) */}
+      {(activeSection === 'labs' || activeSection === 'languages-databases') && (
         <footer className="mt-6 flex flex-col-reverse gap-3 sm:mt-8 sm:flex-row sm:items-center sm:justify-between">
           <button
             type="button"
-            onClick={() => goToStep(0)}
+            onClick={() => goToStep(stepIdx - 1)}
             className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-stone-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-stone-50 sm:w-auto dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Building Blocks
+            Back to {FOUNDATION_SECTIONS[stepIdx - 1].label}
           </button>
 
           <button
             type="button"
-            onClick={handleLabsNext}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
-          >
-            Next
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </footer>
-      )}
-
-      {activeSection === 'languages-databases' && (
-        <footer className="mt-6 flex flex-col-reverse gap-3 sm:mt-8 sm:flex-row sm:items-center sm:justify-between">
-          <button
-            type="button"
-            onClick={() => goToStep(1)}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-stone-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-stone-50 sm:w-auto dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Interactive Labs
-          </button>
-
-          <button
-            type="button"
-            onClick={handleStackNext}
+            onClick={activeSection === 'labs' ? handleLabsNext : handleStackNext}
             className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
           >
             Next

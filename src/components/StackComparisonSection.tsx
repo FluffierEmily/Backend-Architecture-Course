@@ -2,7 +2,6 @@ import { Fragment, useCallback, useEffect, useId, useRef, useState } from 'react
 import { createPortal } from 'react-dom';
 import { AlertTriangle, CheckCircle2, ChevronDown, Code2, Database } from 'lucide-react';
 import { BACKEND_LANGUAGES, DATABASE_SERVICES } from '../data/stackComparison';
-import { usePersistedState } from '../hooks/usePersistedState';
 import type {
   StackCategoryId,
   StackComparisonEntry,
@@ -14,9 +13,6 @@ import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
 import { SegmentedControl } from './SegmentedControl';
 import { SubPanel } from './SurfaceCard';
-
-const isStackCategory = (v: unknown): v is StackCategoryId =>
-  v === 'languages' || v === 'databases';
 
 const TONE_BADGE_CLASS: Record<StackRatingTone, string> = {
   strong:
@@ -259,27 +255,14 @@ function MetricTooltipCell({
 }
 
 interface StackComparisonSectionProps {
-  category?: StackCategoryId;
-  onCategoryChange?: (next: StackCategoryId) => void;
+  category: StackCategoryId;
+  onCategoryChange: (next: StackCategoryId) => void;
 }
 
 export function StackComparisonSection({
-  category: controlledCategory,
+  category,
   onCategoryChange,
-}: StackComparisonSectionProps = {}) {
-  const [internalCategory, setInternalCategory] = usePersistedState<StackCategoryId>(
-    'foundations.stackCategory',
-    'languages',
-    isStackCategory
-  );
-  const category = controlledCategory ?? internalCategory;
-  const setCategory = (next: StackCategoryId) => {
-    if (onCategoryChange) {
-      onCategoryChange(next);
-    } else {
-      setInternalCategory(next);
-    }
-  };
+}: StackComparisonSectionProps) {
   const [openIds, setOpenIds] = useState<string[]>([
     BACKEND_LANGUAGES[0].id,
     DATABASE_SERVICES[0].id,
@@ -302,7 +285,7 @@ export function StackComparisonSection({
 
   const handleCategoryChange = (next: StackCategoryId) => {
     setActiveTooltip(null);
-    setCategory(next);
+    onCategoryChange(next);
   };
 
   const entries: StackComparisonEntry[] =

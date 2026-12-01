@@ -2,76 +2,63 @@ import type { ProjectArchitectureId } from '../types/course';
 
 export interface ArchitectureVisualTokens {
   iconColor: string;
-  badgeBg: string;
-  badgeRing: string;
+  badgeClass: string;
   pillClass: string;
-  eyebrowColor: string;
   hoverBorder: string;
   activeBorder: string;
   activeBg: string;
-  hexAccent: string;
 }
 
 export const ARCHITECTURE_VISUALS: Record<ProjectArchitectureId, ArchitectureVisualTokens> = {
   'modular-monolith': {
     iconColor: 'text-indigo-600 dark:text-indigo-400',
-    badgeBg: 'bg-indigo-500/12 dark:bg-indigo-400/15',
-    badgeRing: 'ring-1 ring-inset ring-indigo-500/20 dark:ring-indigo-400/25',
+    badgeClass:
+      'bg-indigo-500/12 ring-1 ring-inset ring-indigo-500/20 dark:bg-indigo-400/15 dark:ring-indigo-400/25',
     pillClass:
       'bg-indigo-500/10 text-indigo-700 ring-1 ring-inset ring-indigo-500/20 dark:bg-indigo-400/15 dark:text-indigo-300 dark:ring-indigo-400/25',
-    eyebrowColor: 'text-indigo-600 dark:text-indigo-400',
     hoverBorder: 'hover:border-indigo-500/50 dark:hover:border-indigo-400/50',
     activeBorder: 'border-indigo-500',
     activeBg: 'bg-indigo-500/[0.08]',
-    hexAccent: '#818cf8',
   },
   microservices: {
     iconColor: 'text-sky-600 dark:text-sky-400',
-    badgeBg: 'bg-sky-500/12 dark:bg-sky-400/15',
-    badgeRing: 'ring-1 ring-inset ring-sky-500/20 dark:ring-sky-400/25',
+    badgeClass:
+      'bg-sky-500/12 ring-1 ring-inset ring-sky-500/20 dark:bg-sky-400/15 dark:ring-sky-400/25',
     pillClass:
       'bg-sky-500/10 text-sky-700 ring-1 ring-inset ring-sky-500/20 dark:bg-sky-400/15 dark:text-sky-300 dark:ring-sky-400/25',
-    eyebrowColor: 'text-sky-600 dark:text-sky-400',
     hoverBorder: 'hover:border-sky-500/50 dark:hover:border-sky-400/50',
     activeBorder: 'border-sky-500',
     activeBg: 'bg-sky-500/[0.08]',
-    hexAccent: '#38bdf8',
   },
   serverless: {
     iconColor: 'text-amber-600 dark:text-amber-400',
-    badgeBg: 'bg-amber-500/12 dark:bg-amber-400/15',
-    badgeRing: 'ring-1 ring-inset ring-amber-500/20 dark:ring-amber-400/25',
+    badgeClass:
+      'bg-amber-500/12 ring-1 ring-inset ring-amber-500/20 dark:bg-amber-400/15 dark:ring-amber-400/25',
     pillClass:
       'bg-amber-500/10 text-amber-700 ring-1 ring-inset ring-amber-500/20 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/25',
-    eyebrowColor: 'text-amber-600 dark:text-amber-400',
     hoverBorder: 'hover:border-amber-500/50 dark:hover:border-amber-400/50',
     activeBorder: 'border-amber-500',
     activeBg: 'bg-amber-500/[0.08]',
-    hexAccent: '#f59e0b',
   },
   'event-driven': {
     iconColor: 'text-emerald-600 dark:text-emerald-400',
-    badgeBg: 'bg-emerald-500/12 dark:bg-emerald-400/15',
-    badgeRing: 'ring-1 ring-inset ring-emerald-500/20 dark:ring-emerald-400/25',
+    badgeClass:
+      'bg-emerald-500/12 ring-1 ring-inset ring-emerald-500/20 dark:bg-emerald-400/15 dark:ring-emerald-400/25',
     pillClass:
       'bg-emerald-500/10 text-emerald-700 ring-1 ring-inset ring-emerald-500/20 dark:bg-emerald-400/15 dark:text-emerald-300 dark:ring-emerald-400/25',
-    eyebrowColor: 'text-emerald-600 dark:text-emerald-400',
     hoverBorder: 'hover:border-emerald-500/50 dark:hover:border-emerald-400/50',
     activeBorder: 'border-emerald-500',
     activeBg: 'bg-emerald-500/[0.08]',
-    hexAccent: '#10b981',
   },
   hybrid: {
     iconColor: 'text-violet-600 dark:text-violet-400',
-    badgeBg: 'bg-violet-500/12 dark:bg-violet-400/15',
-    badgeRing: 'ring-1 ring-inset ring-violet-500/20 dark:ring-violet-400/25',
+    badgeClass:
+      'bg-violet-500/12 ring-1 ring-inset ring-violet-500/20 dark:bg-violet-400/15 dark:ring-violet-400/25',
     pillClass:
       'bg-violet-500/10 text-violet-700 ring-1 ring-inset ring-violet-500/20 dark:bg-violet-400/15 dark:text-violet-300 dark:ring-violet-400/25',
-    eyebrowColor: 'text-violet-600 dark:text-violet-400',
     hoverBorder: 'hover:border-violet-500/50 dark:hover:border-violet-400/50',
     activeBorder: 'border-violet-500',
     activeBg: 'bg-violet-500/[0.08]',
-    hexAccent: '#a78bfa',
   },
 };
 
@@ -329,7 +316,7 @@ export function ArchitectureIconBadge({
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center ${sizing.container} ${visual.badgeBg} ${visual.badgeRing} ${visual.iconColor} ${className}`.trim()}
+      className={`inline-flex shrink-0 items-center justify-center ${sizing.container} ${visual.badgeClass} ${visual.iconColor} ${className}`.trim()}
     >
       <ArchitectureIcon architectureId={architectureId} className={sizing.icon} />
     </span>

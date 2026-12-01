@@ -32,10 +32,6 @@ const PATTERN_META: Record<string, { caption: string; ariaLabel: string }> = {
   },
 };
 
-export function hasPatternDiagram(conceptId: string): boolean {
-  return conceptId in PATTERN_META;
-}
-
 export function PatternDiagram({ conceptId }: PatternDiagramProps) {
   const meta = PATTERN_META[conceptId];
   if (!meta) return null;

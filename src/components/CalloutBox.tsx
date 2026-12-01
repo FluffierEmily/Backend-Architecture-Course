@@ -51,7 +51,6 @@ const CALLOUT_STYLES: Record<CalloutType, CalloutStyle> = {
 export interface CalloutBoxProps {
   type: CalloutType;
   title?: ReactNode;
-  titleRight?: ReactNode;
   icon?: ReactNode;
   inlineTitle?: boolean;
   compact?: boolean;
@@ -62,7 +61,6 @@ export interface CalloutBoxProps {
 export function CalloutBox({
   type,
   title,
-  titleRight,
   icon,
   inlineTitle = false,
   compact = false,
@@ -92,18 +90,13 @@ export function CalloutBox({
 
   return (
     <div className={`border-l-4 ${styles.container} ${paddingClass} ${styles.body} ${className}`}>
-      {(title || titleRight) && (
-        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-          {title && (
-            <p
-              className={`flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider ${styles.headline}`}
-            >
-              {icon && <span className={`shrink-0 ${styles.icon}`}>{icon}</span>}
-              <span>{title}</span>
-            </p>
-          )}
-          {titleRight && <div className="shrink-0">{titleRight}</div>}
-        </div>
+      {title && (
+        <p
+          className={`mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider ${styles.headline}`}
+        >
+          {icon && <span className={`shrink-0 ${styles.icon}`}>{icon}</span>}
+          <span>{title}</span>
+        </p>
       )}
       {children}
     </div>
