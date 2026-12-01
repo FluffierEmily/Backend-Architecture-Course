@@ -63,9 +63,12 @@ describe('AppRoutes integration — architecture modules and persistence', () =>
     fireEvent.click(await screen.findByRole('button', { name: /next code example/i }));
     expect(screen.getByText(/Example 2 of 3/i)).toBeInTheDocument();
 
-    const secondFocusTab = await screen.findByRole('tab', { name: /2\. clear async contract/i });
-    fireEvent.click(secondFocusTab);
-    expect(secondFocusTab).toHaveAttribute('aria-selected', 'true');
+    const secondHighlightLines = await screen.findAllByTitle(
+      /focus: 2\. clear async contract/i
+    );
+    fireEvent.click(secondHighlightLines[0]);
+    expect(secondHighlightLines[0]).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/Why this breaks · 2\. Clear async contract/i)).toBeInTheDocument();
 
     firstVisit.unmount();
 
@@ -73,10 +76,13 @@ describe('AppRoutes integration — architecture modules and persistence', () =>
     const refreshed = renderAt('/');
     expect(await screen.findByRole('heading', { level: 1, name: 'Serverless' })).toBeInTheDocument();
     expect(await screen.findByText(/Example 2 of 3/i)).toBeInTheDocument();
-    expect(await screen.findByRole('tab', { name: /2\. clear async contract/i })).toHaveAttribute(
-      'aria-selected',
-      'true'
+    expect(
+      await screen.findByText(/Why this breaks · 2\. Clear async contract/i)
+    ).toBeInTheDocument();
+    const restoredHighlightLines = await screen.findAllByTitle(
+      /focus: 2\. clear async contract/i
     );
+    expect(restoredHighlightLines[0]).toHaveAttribute('aria-pressed', 'true');
     refreshed.unmount();
 
     // 3. Open Practice Projects, pick Hybrid tab & Folder Layout, then refresh '/projects'

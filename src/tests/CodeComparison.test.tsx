@@ -1,7 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { CodeComparison } from '../components/CodeComparison';
 import { ARCHITECTURE_BY_ID } from '../data';
+import { clearPersistedUiState } from '../hooks/usePersistedState';
 
 function byRenderedText(rawText: string) {
   const expected = rawText.replace(/`/g, '');
@@ -14,12 +15,24 @@ function byRenderedText(rawText: string) {
 describe('CodeComparison', () => {
   const sampleItem = ARCHITECTURE_BY_ID['modular-monolith'].codeComparisons[0];
 
-  it('renders both Problematic and Refactored code panels with the first annotation active', () => {
+  beforeEach(() => {
+    clearPersistedUiState();
+    window.localStorage.clear();
+  });
+
+  it('renders both Problematic and Refactored code panels with the first annotation active and no focus/display buttons', () => {
     render(<CodeComparison item={sampleItem} />);
 
     expect(screen.getByText(byRenderedText(sampleItem.title))).toBeInTheDocument();
     expect(screen.getByText(sampleItem.problemTitle)).toBeInTheDocument();
     expect(screen.getByText(sampleItem.refactoredTitle)).toBeInTheDocument();
+
+    expect(screen.queryByRole('tablist', { name: /code highlights/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /previous highlight/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /next highlight/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^both$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^problematic$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^refactored$/i })).not.toBeInTheDocument();
 
     expect(
       screen.getByText(byRenderedText(sampleItem.annotations[0].problemExplanation))
@@ -29,12 +42,13 @@ describe('CodeComparison', () => {
     ).toBeInTheDocument();
   });
 
-  it('switches active highlight explainers when clicking another annotation pill', () => {
+  it('switches active highlight explainers when clicking highlighted code lines', () => {
     const onInspect = vi.fn();
     render(<CodeComparison item={sampleItem} onInspect={onInspect} />);
 
-    const secondTab = screen.getByRole('tab', { name: sampleItem.annotations[1].label });
-    fireEvent.click(secondTab);
+    const secondHighlightLines = screen.getAllByTitle(`Focus: ${sampleItem.annotations[1].label}`);
+    expect(secondHighlightLines.length).toBeGreaterThan(0);
+    fireEvent.click(secondHighlightLines[0]);
 
     expect(onInspect).toHaveBeenCalledWith(sampleItem.id);
     expect(
@@ -43,9 +57,44 @@ describe('CodeComparison', () => {
     expect(
       screen.getByText(byRenderedText(sampleItem.annotations[1].refactoredExplanation))
     ).toBeInTheDocument();
+
+    // Clicking a highlighted line from the first highlight focuses it again
+    const firstHighlightLines = screen.getAllByTitle(`Focus: ${sampleItem.annotations[0].label}`);
+    fireEvent.click(firstHighlightLines[firstHighlightLines.length - 1]);
+    expect(
+      screen.getByText(byRenderedText(sampleItem.annotations[0].problemExplanation))
+    ).toBeInTheDocument();
   });
 
-  it('expands all explainers when toggling View All Explainers', () => {
+  it('cycles overlapping highlighted lines so every annotation is reachable by clicking code lines', () => {
+    const overlappingItem = ARCHITECTURE_BY_ID['event-driven'].codeComparisons[0];
+    render(<CodeComparison item={overlappingItem} />);
+
+    expect(
+      screen.getByText(byRenderedText(overlappingItem.annotations[0].problemExplanation))
+    ).toBeInTheDocument();
+
+    const secondHighlightLines = screen.getAllByTitle(
+      `Focus: ${overlappingItem.annotations[1].label}`
+    );
+    const overlappingProblemLine = secondHighlightLines[0];
+    fireEvent.click(overlappingProblemLine);
+
+    expect(
+      screen.getByText(byRenderedText(overlappingItem.annotations[1].problemExplanation))
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(byRenderedText(overlappingItem.annotations[1].refactoredExplanation))
+    ).toBeInTheDocument();
+
+    // Clicking the same overlapping Problem line again cycles back to the first highlight
+    fireEvent.click(overlappingProblemLine);
+    expect(
+      screen.getByText(byRenderedText(overlappingItem.annotations[0].problemExplanation))
+    ).toBeInTheDocument();
+  });
+
+  it('expands all explainers when toggling View All Explainers and returns to single focus on line click', () => {
     render(<CodeComparison item={sampleItem} />);
 
     fireEvent.click(screen.getByRole('button', { name: /view all explainers/i }));
@@ -54,6 +103,16 @@ describe('CodeComparison', () => {
       expect(screen.getByText(byRenderedText(ann.problemExplanation))).toBeInTheDocument();
       expect(screen.getByText(byRenderedText(ann.refactoredExplanation))).toBeInTheDocument();
     }
+
+    const secondHighlightLines = screen.getAllByTitle(`Focus: ${sampleItem.annotations[1].label}`);
+    fireEvent.click(secondHighlightLines[0]);
+
+    expect(
+      screen.queryByText(byRenderedText(sampleItem.annotations[0].problemExplanation))
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText(byRenderedText(sampleItem.annotations[1].problemExplanation))
+    ).toBeInTheDocument();
   });
 
   it('supports Quiz Me First mode to spot risky lines before revealing refactored code', () => {
