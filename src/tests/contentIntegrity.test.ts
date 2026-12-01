@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   ALL_PRACTICE_PROJECTS,
+  ALL_STACK_ENTRIES,
   ARCHITECTURE_META,
   ARCHITECTURE_MODULES,
+  BACKEND_LANGUAGES,
   BEGINNER_GLOSSARY,
   COURSE_COUNTS,
+  DATABASE_SERVICES,
   FOUNDATION_BLOCKS,
   HYBRID_CAPSTONE_PROJECTS,
   SIMULATOR_SCENARIO_META,
@@ -172,5 +175,36 @@ describe('Course content integrity', () => {
       practiceProjects: ALL_PRACTICE_PROJECTS.length,
       simulatorScenarios: SIMULATOR_SCENARIOS.length,
     });
+  });
+
+  it('defines complete comparison metrics and explainers for backend languages and database services', () => {
+    expect(BACKEND_LANGUAGES.length).toBeGreaterThanOrEqual(6);
+    expect(DATABASE_SERVICES.length).toBeGreaterThanOrEqual(6);
+    expect(ALL_STACK_ENTRIES.length).toBe(BACKEND_LANGUAGES.length + DATABASE_SERVICES.length);
+
+    const ids = new Set<string>();
+    const dims = [
+      'popularity',
+      'maintainability',
+      'coldStart',
+      'performance',
+      'overhead',
+      'cost',
+    ] as const;
+
+    for (const entry of ALL_STACK_ENTRIES) {
+      expect(ids.has(entry.id)).toBe(false);
+      ids.add(entry.id);
+      expect(entry.purpose.length).toBeGreaterThan(20);
+      expect(entry.explainer.overview.length).toBeGreaterThan(40);
+      expect(entry.explainer.bestFor.length).toBeGreaterThanOrEqual(2);
+      expect(entry.explainer.watchOut.length).toBeGreaterThan(20);
+
+      for (const dim of dims) {
+        expect(entry.table[dim].label.length).toBeGreaterThan(2);
+        expect(entry.table[dim].detail.length).toBeGreaterThan(10);
+        expect(entry.explainer[dim].length).toBeGreaterThan(30);
+      }
+    }
   });
 });

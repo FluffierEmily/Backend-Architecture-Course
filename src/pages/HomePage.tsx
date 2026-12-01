@@ -145,7 +145,8 @@ export function HomePage({ progress, overallPercent }: HomePageProps) {
           </div>
           <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
             {COURSE_COUNTS.foundationBlocks} plain-English building blocks, 3 interactive resilience
-            labs, and a {COURSE_COUNTS.beginnerGlossary}-term pocket glossary.
+            labs, a languages and database services comparison, and a{' '}
+            {COURSE_COUNTS.beginnerGlossary}-term pocket glossary.
           </p>
         </Link>
 
