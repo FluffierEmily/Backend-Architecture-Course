@@ -20,7 +20,7 @@ describe('CodeComparison', () => {
     window.localStorage.clear();
   });
 
-  it('renders both Problematic and Refactored code panels with the first annotation active and no focus/display buttons', () => {
+  it('renders both Problematic and Refactored code panels with comments hidden until highlighted code is clicked', () => {
     render(<CodeComparison item={sampleItem} />);
 
     expect(screen.getByText(byRenderedText(sampleItem.title))).toBeInTheDocument();
@@ -33,24 +33,43 @@ describe('CodeComparison', () => {
     expect(screen.queryByRole('button', { name: /^both$/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^problematic$/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^refactored$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /view all explainers/i })).not.toBeInTheDocument();
 
-    expect(
-      screen.getByText(byRenderedText(sampleItem.annotations[0].problemExplanation))
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(byRenderedText(sampleItem.annotations[0].refactoredExplanation))
-    ).toBeInTheDocument();
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    for (const ann of sampleItem.annotations) {
+      expect(screen.queryByText(byRenderedText(ann.problemExplanation))).not.toBeInTheDocument();
+      expect(screen.queryByText(byRenderedText(ann.refactoredExplanation))).not.toBeInTheDocument();
+    }
   });
 
-  it('switches active highlight explainers when clicking highlighted code lines', () => {
+  it('shows, switches, and toggles off inline tooltip comments by clicking highlighted code lines', () => {
     const onInspect = vi.fn();
     render(<CodeComparison item={sampleItem} onInspect={onInspect} />);
 
-    const secondHighlightLines = screen.getAllByTitle(`Focus: ${sampleItem.annotations[1].label}`);
-    expect(secondHighlightLines.length).toBeGreaterThan(0);
-    fireEvent.click(secondHighlightLines[0]);
+    const firstHighlightLines = screen.getAllByTitle(
+      `Show comment: ${sampleItem.annotations[0].label}`
+    );
+    expect(firstHighlightLines.length).toBeGreaterThan(0);
+    fireEvent.click(firstHighlightLines[0]);
 
     expect(onInspect).toHaveBeenCalledWith(sampleItem.id);
+    const problemNote = screen.getByText(
+      byRenderedText(sampleItem.annotations[0].problemExplanation)
+    );
+    const refactoredNote = screen.getByText(
+      byRenderedText(sampleItem.annotations[0].refactoredExplanation)
+    );
+    expect(problemNote.closest('[role="note"]')?.closest('pre')).not.toBeNull();
+    expect(refactoredNote.closest('[role="note"]')?.closest('pre')).not.toBeNull();
+
+    // Clicking the second highlighted block switches the inline comment to it
+    const secondHighlightLines = screen.getAllByTitle(
+      `Show comment: ${sampleItem.annotations[1].label}`
+    );
+    fireEvent.click(secondHighlightLines[0]);
+    expect(
+      screen.queryByText(byRenderedText(sampleItem.annotations[0].problemExplanation))
+    ).not.toBeInTheDocument();
     expect(
       screen.getByText(byRenderedText(sampleItem.annotations[1].problemExplanation))
     ).toBeInTheDocument();
@@ -58,28 +77,32 @@ describe('CodeComparison', () => {
       screen.getByText(byRenderedText(sampleItem.annotations[1].refactoredExplanation))
     ).toBeInTheDocument();
 
-    // Clicking a highlighted line from the first highlight focuses it again
-    const firstHighlightLines = screen.getAllByTitle(`Focus: ${sampleItem.annotations[0].label}`);
-    fireEvent.click(firstHighlightLines[firstHighlightLines.length - 1]);
-    expect(
-      screen.getByText(byRenderedText(sampleItem.annotations[0].problemExplanation))
-    ).toBeInTheDocument();
+    // Clicking the active highlighted block again toggles the comment off
+    const hideSecondLines = screen.getAllByTitle(
+      `Hide comment: ${sampleItem.annotations[1].label}`
+    );
+    fireEvent.click(hideSecondLines[hideSecondLines.length - 1]);
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 
-  it('cycles overlapping highlighted lines so every annotation is reachable by clicking code lines', () => {
+  it('cycles overlapping highlighted lines through each annotation and then toggles off', () => {
     const overlappingItem = ARCHITECTURE_BY_ID['event-driven'].codeComparisons[0];
     render(<CodeComparison item={overlappingItem} />);
 
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+
+    // Line 12 in event-driven #1 Problem pane belongs to both annotations[0] (10-15) and annotations[1] (12-15)
+    const firstHighlightLines = screen.getAllByTitle(
+      `Show comment: ${overlappingItem.annotations[0].label}`
+    );
+    const overlappingProblemLine = firstHighlightLines[2];
+
+    fireEvent.click(overlappingProblemLine);
     expect(
       screen.getByText(byRenderedText(overlappingItem.annotations[0].problemExplanation))
     ).toBeInTheDocument();
 
-    const secondHighlightLines = screen.getAllByTitle(
-      `Focus: ${overlappingItem.annotations[1].label}`
-    );
-    const overlappingProblemLine = secondHighlightLines[0];
     fireEvent.click(overlappingProblemLine);
-
     expect(
       screen.getByText(byRenderedText(overlappingItem.annotations[1].problemExplanation))
     ).toBeInTheDocument();
@@ -87,32 +110,8 @@ describe('CodeComparison', () => {
       screen.getByText(byRenderedText(overlappingItem.annotations[1].refactoredExplanation))
     ).toBeInTheDocument();
 
-    // Clicking the same overlapping Problem line again cycles back to the first highlight
     fireEvent.click(overlappingProblemLine);
-    expect(
-      screen.getByText(byRenderedText(overlappingItem.annotations[0].problemExplanation))
-    ).toBeInTheDocument();
-  });
-
-  it('expands all explainers when toggling View All Explainers and returns to single focus on line click', () => {
-    render(<CodeComparison item={sampleItem} />);
-
-    fireEvent.click(screen.getByRole('button', { name: /view all explainers/i }));
-
-    for (const ann of sampleItem.annotations) {
-      expect(screen.getByText(byRenderedText(ann.problemExplanation))).toBeInTheDocument();
-      expect(screen.getByText(byRenderedText(ann.refactoredExplanation))).toBeInTheDocument();
-    }
-
-    const secondHighlightLines = screen.getAllByTitle(`Focus: ${sampleItem.annotations[1].label}`);
-    fireEvent.click(secondHighlightLines[0]);
-
-    expect(
-      screen.queryByText(byRenderedText(sampleItem.annotations[0].problemExplanation))
-    ).not.toBeInTheDocument();
-    expect(
-      screen.getByText(byRenderedText(sampleItem.annotations[1].problemExplanation))
-    ).toBeInTheDocument();
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 
   it('supports Quiz Me First mode to spot risky lines before revealing refactored code', () => {

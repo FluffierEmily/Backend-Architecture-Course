@@ -64,10 +64,10 @@ describe('AppRoutes integration — architecture modules and persistence', () =>
     expect(screen.getByText(/Example 2 of 3/i)).toBeInTheDocument();
 
     const secondHighlightLines = await screen.findAllByTitle(
-      /focus: 2\. clear async contract/i
+      /show comment: 2\. clear async contract/i
     );
     fireEvent.click(secondHighlightLines[0]);
-    expect(secondHighlightLines[0]).toHaveAttribute('aria-pressed', 'true');
+    expect(secondHighlightLines[0]).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText(/Why this breaks · 2\. Clear async contract/i)).toBeInTheDocument();
 
     firstVisit.unmount();
@@ -80,9 +80,9 @@ describe('AppRoutes integration — architecture modules and persistence', () =>
       await screen.findByText(/Why this breaks · 2\. Clear async contract/i)
     ).toBeInTheDocument();
     const restoredHighlightLines = await screen.findAllByTitle(
-      /focus: 2\. clear async contract/i
+      /hide comment: 2\. clear async contract/i
     );
-    expect(restoredHighlightLines[0]).toHaveAttribute('aria-pressed', 'true');
+    expect(restoredHighlightLines[0]).toHaveAttribute('aria-expanded', 'true');
     refreshed.unmount();
 
     // 3. Open Practice Projects, pick Hybrid tab & Folder Layout, then refresh '/projects'
