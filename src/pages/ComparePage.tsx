@@ -1,5 +1,5 @@
 import { memo, startTransition, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, Compass, Copy } from 'lucide-react';
 import { ARCHITECTURE_MODULES } from '../data/architectures';
 import { COURSE_COUNTS } from '../data/courseMeta';
@@ -519,7 +519,12 @@ const AdrTemplateCard = memo(function AdrTemplateCard() {
   );
 });
 
-export function ComparePage() {
+interface ComparePageProps {
+  isPrerender?: boolean;
+}
+
+export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [viewMode, setViewMode] = usePersistedState<'guided' | 'all'>(
     'compare.viewMode',
     'guided',
@@ -530,6 +535,42 @@ export function ComparePage() {
     0,
     isCompareStepIdx
   );
+
+  // Support deep linking via ?step=<matrix|hybrids|cost|sizing-adr>
+  const requestedStepParam = searchParams.get('step');
+  const requestedStepIdx = requestedStepParam
+    ? COMPARE_STEPS.findIndex((s) => s.id === requestedStepParam)
+    : -1;
+  useEffect(() => {
+    if (requestedStepIdx >= 0) {
+      setStepIdx(requestedStepIdx);
+      setViewMode('guided');
+    }
+  }, [requestedStepIdx, setStepIdx, setViewMode]);
+
+  const syncStepParam = (nextStepId: CompareStepId | null) => {
+    if (!searchParams.has('step')) return;
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (nextStepId) {
+          next.set('step', nextStepId);
+        } else {
+          next.delete('step');
+        }
+        return next;
+      },
+      { replace: true }
+    );
+  };
+
+  const selectStep = (next: number) => {
+    setStepIdx(next);
+    const target = COMPARE_STEPS[next];
+    if (target) {
+      syncStepParam(target.id);
+    }
+  };
   const [activePriority, setActivePriority] = usePersistedState<string>(
     'compare.activePriority',
     'all',
@@ -543,12 +584,18 @@ export function ComparePage() {
 
   const currentFilter =
     PRIORITY_FILTERS.find((p) => p.id === activePriority) ?? PRIORITY_FILTERS[0];
-  const activeStep: CompareStepId = COMPARE_STEPS[stepIdx].id;
-  const isVisible = (id: CompareStepId) => viewMode === 'all' || activeStep === id;
+  const effectiveViewMode: 'guided' | 'all' = isPrerender
+    ? 'all'
+    : requestedStepIdx >= 0
+      ? 'guided'
+      : viewMode;
+  const effectiveStepIdx = requestedStepIdx >= 0 ? requestedStepIdx : stepIdx;
+  const activeStep: CompareStepId = COMPARE_STEPS[effectiveStepIdx].id;
+  const isVisible = (id: CompareStepId) => effectiveViewMode === 'all' || activeStep === id;
   const activeCostTier = COST_TIERS[trafficTier];
 
   const goToStep = (next: number) => {
-    setStepIdx(next);
+    selectStep(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -577,7 +624,7 @@ export function ComparePage() {
 
         {/* Quiet Underline Tab Bar + Subtle View Toggle */}
         <div className="flex flex-col gap-2 border-b border-stone-200 sm:flex-row sm:items-center sm:justify-between sm:gap-4 dark:border-slate-700/80">
-          {viewMode === 'guided' ? (
+          {effectiveViewMode === 'guided' ? (
             <div
               className="no-scrollbar -mb-px flex w-full flex-nowrap gap-5 overflow-x-auto sm:w-auto sm:flex-wrap sm:gap-6"
               role="tablist"
@@ -590,7 +637,7 @@ export function ComparePage() {
                     type="button"
                     role="tab"
                     aria-selected={isActive}
-                    onClick={() => setStepIdx(i)}
+                    onClick={() => selectStep(i)}
                     className={`shrink-0 whitespace-nowrap border-b-2 py-2.5 text-sm font-semibold transition sm:pt-0 sm:pb-3 ${isActive
                       ? 'border-indigo-500 text-slate-900 dark:text-white'
                       : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
@@ -610,11 +657,15 @@ export function ComparePage() {
           <button
             type="button"
             onClick={() =>
-              startTransition(() => setViewMode((m) => (m === 'guided' ? 'all' : 'guided')))
+              startTransition(() => {
+                const next = effectiveViewMode === 'guided' ? 'all' : 'guided';
+                setViewMode(next);
+                if (next === 'all') syncStepParam(null);
+              })
             }
             className="self-start pb-2.5 text-xs font-medium text-slate-500 underline decoration-slate-400/50 underline-offset-4 transition hover:text-indigo-600 sm:self-auto sm:pb-3 dark:text-slate-400 dark:hover:text-indigo-300"
           >
-            {viewMode === 'guided' ? 'All Sections' : 'Back to Guided Tabs'}
+            {effectiveViewMode === 'guided' ? 'All Sections' : 'Back to Guided Tabs'}
           </button>
         </div>
       </header>
@@ -905,7 +956,7 @@ export function ComparePage() {
       )}
 
       {/* Quiet Step Footer */}
-      {viewMode === 'guided' && stepIdx < COMPARE_STEPS.length - 1 && (
+      {effectiveViewMode === 'guided' && stepIdx < COMPARE_STEPS.length - 1 && (
         <footer className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
           {stepIdx > 0 ? (
             <button
@@ -931,9 +982,9 @@ export function ComparePage() {
         </footer>
       )}
 
-      {(viewMode === 'all' || stepIdx === COMPARE_STEPS.length - 1) && (
+      {(effectiveViewMode === 'all' || stepIdx === COMPARE_STEPS.length - 1) && (
         <footer className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          {viewMode === 'guided' ? (
+          {effectiveViewMode === 'guided' ? (
             <button
               type="button"
               onClick={() => goToStep(stepIdx - 1)}

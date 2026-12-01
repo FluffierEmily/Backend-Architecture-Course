@@ -32,6 +32,8 @@ import { SubPanel, SurfaceCard } from './SurfaceCard';
 interface DecisionSimulatorProps {
   completedChoices: Record<string, ArchitectureId>;
   onRecordChoice: (scenarioId: string, chosen: ArchitectureId) => void;
+  initialScenarioId?: string | null;
+  onScenarioChange?: (scenarioId: string) => void;
 }
 
 const VERDICT_STYLES: Record<
@@ -78,6 +80,8 @@ const isArchIdOrNull = (v: unknown): v is ArchitectureId | null =>
 export function DecisionSimulator({
   completedChoices,
   onRecordChoice,
+  initialScenarioId = null,
+  onScenarioChange,
 }: DecisionSimulatorProps) {
   const [scenarioIdx, setScenarioIdx] = usePersistedState<number>(
     'simulator.scenarioIdx',
@@ -116,6 +120,7 @@ export function DecisionSimulator({
   const handleSelectScenario = (index: number) => {
     const nextScenario = SIMULATOR_SCENARIOS[index];
     setScenarioIdx(index);
+    onScenarioChange?.(nextScenario.id);
     const savedCompleted = completedChoices[nextScenario.id] ?? null;
     const savedDraft = readUiState<ArchitectureId | null>(
       `simulator.draft.${nextScenario.id}`,
@@ -128,6 +133,26 @@ export function DecisionSimulator({
     setShowMitigations(false);
     setJumpOpen(false);
   };
+
+  useEffect(() => {
+    if (!initialScenarioId) return;
+    const matchIdx = SIMULATOR_SCENARIOS.findIndex((s) => s.id === initialScenarioId);
+    if (matchIdx >= 0 && matchIdx !== scenarioIdx) {
+      const nextScenario = SIMULATOR_SCENARIOS[matchIdx];
+      setScenarioIdx(matchIdx);
+      const savedCompleted = completedChoices[nextScenario.id] ?? null;
+      const savedDraft = readUiState<ArchitectureId | null>(
+        `simulator.draft.${nextScenario.id}`,
+        savedCompleted,
+        isArchIdOrNull
+      );
+      setSelectedArchState(savedDraft ?? savedCompleted);
+      setSimulatedArch(savedCompleted);
+      setShowCompareAll(false);
+      setShowMitigations(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialScenarioId]);
 
   const handleRunSimulation = () => {
     if (!selectedArch) return;

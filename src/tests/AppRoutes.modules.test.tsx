@@ -1,30 +1,7 @@
-import type { ReactNode } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '../App';
-
-// Route integration tests do not need full Prism tokenization across 24 code panels;
-// real prism-react-renderer highlighting is covered in CodeComparison.test.tsx.
-vi.mock('prism-react-renderer', () => ({
-  themes: { nightOwl: {} },
-  Highlight: ({
-    code,
-    children,
-  }: {
-    code: string;
-    children: (props: {
-      tokens: { content: string }[][];
-      getLineProps: () => Record<string, never>;
-      getTokenProps: (input: { token: { content: string } }) => { children: string };
-    }) => ReactNode;
-  }) =>
-    children({
-      tokens: code.split('\n').map((line) => [{ content: line }]),
-      getLineProps: () => ({}),
-      getTokenProps: ({ token }) => ({ children: token.content }),
-    }),
-}));
 
 function renderAt(path: string) {
   return render(

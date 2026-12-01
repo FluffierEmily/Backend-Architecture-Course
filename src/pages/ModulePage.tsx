@@ -1,5 +1,14 @@
-import { lazy, startTransition, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import {
+  lazy,
+  startTransition,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+} from 'react';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   AlertOctagon,
   ArrowLeft,
@@ -13,8 +22,9 @@ import {
   ThumbsDown,
   ThumbsUp,
 } from 'lucide-react';
-import { ARCHITECTURE_BY_ID, ARCHITECTURE_MODULES } from '../data/architectures';
-import type { ArchitectureId, ArchitectureModule } from '../types/course';
+import { ARCHITECTURE_META, ARCHITECTURE_META_BY_ID } from '../data/courseMeta';
+import { getLoadedArchitectureModule, loadArchitectureModule } from '../data/architectures/loaders';
+import type { ArchitectureId, ArchitectureModule, CodeComparisonItem } from '../types/course';
 import { ArchitectureDiagram } from '../components/ArchitectureDiagram';
 import {
   ArchitectureIcon,
@@ -53,6 +63,11 @@ interface ModulePageProps {
   onInspectComparison: (comparisonId: string) => void;
   onCompleteMiniCheck: (checkId: string) => void;
   onToggleMilestone: (milestoneId: string) => void;
+  isPrerender?: boolean;
+  codeComparisonComponent?: ComponentType<{
+    item: CodeComparisonItem;
+    onInspect?: (id: string) => void;
+  }>;
 }
 
 const MODULE_STEPS = [
@@ -71,15 +86,75 @@ const isPracticeTab = (v: unknown): v is 'do' | 'avoid' => v === 'do' || v === '
 const isNumberArray = (v: unknown): v is number[] =>
   Array.isArray(v) && v.every((item) => typeof item === 'number' && Number.isInteger(item));
 
+function ModuleLoadingSkeleton({ name }: { name: string }) {
+  return (
+    <div
+      className="space-y-6 py-4"
+      role="status"
+      aria-live="polite"
+      aria-label={`Loading ${name} module`}
+    >
+      <div className="h-8 w-64 animate-pulse rounded-md bg-stone-200 dark:bg-slate-800" />
+      <div className="h-4 w-96 max-w-full animate-pulse rounded-sm bg-stone-200/80 dark:bg-slate-800/80" />
+      <div className="h-56 w-full animate-pulse rounded-lg border border-stone-200 bg-white dark:border-slate-700/80 dark:bg-[#162033]" />
+    </div>
+  );
+}
+
 export function ModulePage(props: ModulePageProps) {
   const { slug } = useParams<{ slug: string }>();
-  const mod = slug ? ARCHITECTURE_BY_ID[slug as ArchitectureId] : undefined;
+  const archId =
+    slug && Object.hasOwn(ARCHITECTURE_META_BY_ID, slug) ? (slug as ArchitectureId) : null;
+  const meta = archId ? ARCHITECTURE_META_BY_ID[archId] : undefined;
 
-  if (!mod) {
+  const [loadedMod, setLoadedMod] = useState<ArchitectureModule | null>(() =>
+    archId ? (getLoadedArchitectureModule(archId) ?? null) : null
+  );
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  useEffect(() => {
+    if (!archId) return;
+    setLoadFailed(false);
+    const cached = getLoadedArchitectureModule(archId);
+    if (cached) {
+      setLoadedMod(cached);
+      return;
+    }
+    let cancelled = false;
+    setLoadedMod(null);
+    void loadArchitectureModule(archId)
+      .then((mod) => {
+        if (!cancelled) {
+          setLoadedMod(mod);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoadFailed(true);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [archId]);
+
+  if (!archId || !meta) {
     return <Navigate to="/" replace />;
   }
 
-  return <ModulePageContent key={mod.id} mod={mod} {...props} />;
+  const activeMod = loadedMod && loadedMod.id === archId ? loadedMod : getLoadedArchitectureModule(archId);
+  if (loadFailed) {
+    return (
+      <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-6 text-sm text-rose-700 dark:text-rose-200">
+        Failed to load the {meta.name} module. Reload the page to try again.
+      </div>
+    );
+  }
+  if (!activeMod) {
+    return <ModuleLoadingSkeleton name={meta.name} />;
+  }
+
+  return <ModulePageContent key={activeMod.id} mod={activeMod} {...props} />;
 }
 
 interface ModulePageContentProps extends ModulePageProps {
@@ -93,7 +168,10 @@ function ModulePageContent({
   onInspectComparison,
   onCompleteMiniCheck,
   onToggleMilestone,
+  isPrerender = false,
+  codeComparisonComponent,
 }: ModulePageContentProps) {
+  const [searchParams, setSearchParams] = useSearchParams();
   const keyPrefix = `module.${mod.id}`;
   const [viewMode, setViewMode] = usePersistedState<'guided' | 'all'>(
     `${keyPrefix}.viewMode`,
@@ -105,6 +183,42 @@ function ModulePageContent({
     0,
     (v): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < MODULE_STEPS.length
   );
+
+  // Support deep linking via ?step=<story|diagram|code|practices|checks|projects>
+  const requestedStepParam = searchParams.get('step');
+  const requestedStepIdx = requestedStepParam
+    ? MODULE_STEPS.findIndex((s) => s.id === requestedStepParam)
+    : -1;
+  useEffect(() => {
+    if (requestedStepIdx >= 0) {
+      setStepIdx(requestedStepIdx);
+      setViewMode('guided');
+    }
+  }, [requestedStepIdx, setStepIdx, setViewMode]);
+
+  const syncStepParam = (nextStepId: ModuleStepId | null) => {
+    if (!searchParams.has('step')) return;
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (nextStepId) {
+          next.set('step', nextStepId);
+        } else {
+          next.delete('step');
+        }
+        return next;
+      },
+      { replace: true }
+    );
+  };
+
+  const selectStep = (nextIndex: number) => {
+    setStepIdx(nextIndex);
+    const target = MODULE_STEPS[nextIndex];
+    if (target) {
+      syncStepParam(target.id);
+    }
+  };
   const [conceptIdx, setConceptIdx] = usePersistedState<number>(
     `${keyPrefix}.conceptIdx`,
     0,
@@ -130,19 +244,25 @@ function ModulePageContent({
     isPracticeTab
   );
 
-  const currentIdx = ARCHITECTURE_MODULES.findIndex((m) => m.id === mod.id);
-  const prevMod = currentIdx > 0 ? ARCHITECTURE_MODULES[currentIdx - 1] : null;
+  const currentIdx = ARCHITECTURE_META.findIndex((m) => m.id === mod.id);
+  const prevMod = currentIdx > 0 ? ARCHITECTURE_META[currentIdx - 1] : null;
   const nextMod =
-    currentIdx < ARCHITECTURE_MODULES.length - 1
-      ? ARCHITECTURE_MODULES[currentIdx + 1]
+    currentIdx < ARCHITECTURE_META.length - 1
+      ? ARCHITECTURE_META[currentIdx + 1]
       : null;
   const isCompleted = progress.completedSections.includes(mod.id);
 
-  const activeStep: ModuleStepId = MODULE_STEPS[stepIdx].id;
-  const isVisible = (id: ModuleStepId) => viewMode === 'all' || activeStep === id;
+  const effectiveViewMode: 'guided' | 'all' = isPrerender
+    ? 'all'
+    : requestedStepIdx >= 0
+      ? 'guided'
+      : viewMode;
+  const effectiveStepIdx = requestedStepIdx >= 0 ? requestedStepIdx : stepIdx;
+  const activeStep: ModuleStepId = MODULE_STEPS[effectiveStepIdx].id;
+  const isVisible = (id: ModuleStepId) => effectiveViewMode === 'all' || activeStep === id;
 
   const goToStep = (nextIndex: number) => {
-    setStepIdx(nextIndex);
+    selectStep(nextIndex);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -220,11 +340,11 @@ function ModulePageContent({
               className={`flex flex-wrap items-center gap-2 text-xs font-semibold ${visual.eyebrowColor}`}
             >
               <span>
-                Module {mod.order} of {ARCHITECTURE_MODULES.length}
+                Module {mod.order} of {ARCHITECTURE_META.length}
               </span>
-              {viewMode === 'guided' && (
+              {effectiveViewMode === 'guided' && (
                 <span className="text-slate-400 dark:text-slate-500">
-                  · Step {stepIdx + 1} of {MODULE_STEPS.length}
+                  · Step {effectiveStepIdx + 1} of {MODULE_STEPS.length}
                 </span>
               )}
               {isCompleted && (
@@ -244,7 +364,7 @@ function ModulePageContent({
 
         {/* Single Quiet Underline Tab Bar + Subtle View Toggle */}
         <div className="flex flex-col gap-2 border-b border-stone-200 sm:flex-row sm:items-center sm:justify-between sm:gap-4 dark:border-slate-700/80">
-          {viewMode === 'guided' ? (
+          {effectiveViewMode === 'guided' ? (
             <div
               className="no-scrollbar -mb-px flex w-full flex-nowrap gap-5 overflow-x-auto sm:w-auto sm:flex-wrap sm:gap-x-5 sm:gap-y-2"
               role="tablist"
@@ -257,7 +377,7 @@ function ModulePageContent({
                     type="button"
                     role="tab"
                     aria-selected={isActive}
-                    onClick={() => setStepIdx(i)}
+                    onClick={() => selectStep(i)}
                     onMouseEnter={step.id === 'code' ? prefetchCodeComparison : undefined}
                     onFocus={step.id === 'code' ? prefetchCodeComparison : undefined}
                     className={`shrink-0 whitespace-nowrap border-b-2 py-2.5 text-sm font-semibold transition sm:pt-0 sm:pb-3 ${
@@ -282,11 +402,15 @@ function ModulePageContent({
             onMouseEnter={prefetchCodeComparison}
             onFocus={prefetchCodeComparison}
             onClick={() =>
-              startTransition(() => setViewMode((m) => (m === 'guided' ? 'all' : 'guided')))
+              startTransition(() => {
+                const next = effectiveViewMode === 'guided' ? 'all' : 'guided';
+                setViewMode(next);
+                if (next === 'all') syncStepParam(null);
+              })
             }
             className="self-start pb-2.5 text-xs font-medium text-slate-500 underline decoration-slate-400/50 underline-offset-4 transition hover:text-indigo-600 sm:self-auto sm:pb-3 dark:text-slate-400 dark:hover:text-indigo-300"
           >
-            {viewMode === 'guided' ? 'All Sections' : 'Back to Guided Steps'}
+            {effectiveViewMode === 'guided' ? 'All Sections' : 'Back to Guided Steps'}
           </button>
         </div>
       </header>
@@ -392,7 +516,7 @@ function ModulePageContent({
               </h2>
             </div>
 
-            {viewMode === 'guided' && activeConcept ? (
+            {effectiveViewMode === 'guided' && activeConcept ? (
               /* Single Calm Pattern Card (Foundations-style stepper) */
               <SurfaceCard {...conceptSwipeHandlers}>
                 <div className="mb-5 space-y-3 sm:mb-6">
@@ -608,7 +732,7 @@ function ModulePageContent({
             </div>
 
             {/* Quiet 1-at-a-time Example Stepper */}
-            {viewMode === 'guided' && mod.codeComparisons.length > 1 && (
+            {effectiveViewMode === 'guided' && mod.codeComparisons.length > 1 && (
               <div className="flex shrink-0 items-center gap-1.5">
                 <button
                   type="button"
@@ -638,7 +762,7 @@ function ModulePageContent({
           </div>
 
           {/* Slim example progress bar in Guided Mode */}
-          {viewMode === 'guided' && mod.codeComparisons.length > 1 && (
+          {effectiveViewMode === 'guided' && mod.codeComparisons.length > 1 && (
             <div className="flex gap-1.5" aria-hidden="true">
               {mod.codeComparisons.map((item, idx) => (
                 <button
@@ -657,28 +781,35 @@ function ModulePageContent({
             </div>
           )}
 
-          <Suspense fallback={<CodeComparisonFallback />}>
-            {viewMode === 'guided' ? (
-              <CodeComparison
-                key={activeCodeItem.id}
-                item={activeCodeItem}
-                onInspect={onInspectComparison}
-              />
+          {(() => {
+            const CodeComp = codeComparisonComponent ?? CodeComparison;
+            const content =
+              effectiveViewMode === 'guided' ? (
+                <CodeComp
+                  key={activeCodeItem.id}
+                  item={activeCodeItem}
+                  onInspect={onInspectComparison}
+                />
+              ) : (
+                <div className="space-y-8">
+                  {mod.codeComparisons.map((item) => (
+                    <CodeComp key={item.id} item={item} onInspect={onInspectComparison} />
+                  ))}
+                </div>
+              );
+            return codeComparisonComponent ? (
+              content
             ) : (
-              <div className="space-y-8">
-                {mod.codeComparisons.map((item) => (
-                  <CodeComparison key={item.id} item={item} onInspect={onInspectComparison} />
-                ))}
-              </div>
-            )}
-          </Suspense>
+              <Suspense fallback={<CodeComparisonFallback />}>{content}</Suspense>
+            );
+          })()}
         </section>
       )}
 
       {/* STEP 4: Best Practices & Common Pitfalls (One focused list at a time in Guided mode) */}
       {isVisible('practices') && (
         <section id="practices" className="space-y-5" {...practiceSwipeHandlers}>
-          {viewMode === 'guided' && (
+          {effectiveViewMode === 'guided' && (
             <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
               <button
                 type="button"
@@ -707,8 +838,8 @@ function ModulePageContent({
             </div>
           )}
 
-          <div className={viewMode === 'all' ? 'grid gap-8 lg:grid-cols-2' : ''}>
-            {(viewMode === 'all' || practiceTab === 'do') && (
+          <div className={effectiveViewMode === 'all' ? 'grid gap-8 lg:grid-cols-2' : ''}>
+            {(effectiveViewMode === 'all' || practiceTab === 'do') && (
               <div className="space-y-4">
                 <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900 dark:text-white">
                   <ShieldCheck className="h-5 w-5 text-emerald-500" />
@@ -729,7 +860,7 @@ function ModulePageContent({
               </div>
             )}
 
-            {(viewMode === 'all' || practiceTab === 'avoid') && (
+            {(effectiveViewMode === 'all' || practiceTab === 'avoid') && (
               <div className="space-y-4">
                 <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900 dark:text-white">
                   <AlertOctagon className="h-5 w-5 text-rose-500" />
@@ -823,7 +954,7 @@ function ModulePageContent({
       )}
 
       {/* Quiet Step Footer for Intermediate Steps (Matches Foundations) */}
-      {viewMode === 'guided' && stepIdx < MODULE_STEPS.length - 1 && (
+      {effectiveViewMode === 'guided' && stepIdx < MODULE_STEPS.length - 1 && (
         <footer className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
           <button
             type="button"
@@ -847,14 +978,14 @@ function ModulePageContent({
       )}
 
       {/* Final Completion Card (Last Guided Step or All Sections) */}
-      {(viewMode === 'all' || stepIdx === MODULE_STEPS.length - 1) && (
+      {(effectiveViewMode === 'all' || stepIdx === MODULE_STEPS.length - 1) && (
         <SurfaceCard
           as="footer"
           padding="sm"
           className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
         >
           <div>
-            {viewMode === 'guided' ? (
+            {effectiveViewMode === 'guided' ? (
               <button
                 type="button"
                 onClick={() => goToStep(stepIdx - 1)}

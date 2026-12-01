@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import { DecisionSimulator } from '../components/DecisionSimulator';
 import { COURSE_COUNTS } from '../data/courseMeta';
 import type { ArchitectureId } from '../types/course';
@@ -13,7 +14,21 @@ export function SimulatorPage({
   bestFitCount,
   onRecordChoice,
 }: SimulatorPageProps) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialScenarioId = searchParams.get('scenario');
   const attemptedCount = Object.keys(completedChoices).length;
+
+  const handleScenarioChange = (scenarioId: string) => {
+    if (!searchParams.has('scenario')) return;
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set('scenario', scenarioId);
+        return next;
+      },
+      { replace: true }
+    );
+  };
 
   return (
     <div className="space-y-6 sm:space-y-7">
@@ -36,6 +51,8 @@ export function SimulatorPage({
       <DecisionSimulator
         completedChoices={completedChoices}
         onRecordChoice={onRecordChoice}
+        initialScenarioId={initialScenarioId}
+        onScenarioChange={handleScenarioChange}
       />
     </div>
   );

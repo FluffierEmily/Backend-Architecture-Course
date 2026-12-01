@@ -10,7 +10,8 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { ABBREVIATION_BY_ID, type TermCategory } from '../data/abbreviations';
+import { TERM_INDEX_BY_ID } from 'virtual:abbreviation-index';
+import type { TermCategory } from '../data/abbreviations';
 import { useTermDrawer } from '../context/TermDrawerContext';
 import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
@@ -51,17 +52,25 @@ const CATEGORY_META: Record<TermCategory, { label: string; pillClass: string }> 
 };
 
 export function TermDrawer() {
-  const { activeTerm, previousTerm, openTerm, goBack, closeTerm } = useTermDrawer();
+  const {
+    activeTermMeta,
+    previousTermMeta,
+    activeTerm,
+    isLoadingTerm,
+    openTerm,
+    goBack,
+    closeTerm,
+  } = useTermDrawer();
   const [copied, setCopied] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     setCopied(false);
-    if (activeTerm) {
+    if (activeTermMeta) {
       closeBtnRef.current?.focus();
     }
-  }, [activeTerm]);
+  }, [activeTermMeta]);
 
   useEffect(() => {
     return () => {
@@ -71,9 +80,9 @@ export function TermDrawer() {
     };
   }, []);
 
-  const isOpen = Boolean(activeTerm?.drawer);
+  const isOpen = Boolean(activeTermMeta?.hasDrawer);
   const drawer = activeTerm?.drawer;
-  const cat = activeTerm ? CATEGORY_META[activeTerm.category] : CATEGORY_META.general;
+  const cat = activeTermMeta ? CATEGORY_META[activeTermMeta.category] : CATEGORY_META.general;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -85,8 +94,8 @@ export function TermDrawer() {
   }, [isOpen]);
 
   const relatedEntries = (drawer?.relatedTerms ?? [])
-    .map((id) => ABBREVIATION_BY_ID[id])
-    .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry?.drawer));
+    .map((id) => TERM_INDEX_BY_ID[id])
+    .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry?.hasDrawer));
 
   const handleCopy = async (snippet: string) => {
     try {
@@ -117,7 +126,9 @@ export function TermDrawer() {
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label={activeTerm ? `${activeTerm.term} — ${activeTerm.fullName}` : 'Term guide'}
+        aria-label={
+          activeTermMeta ? `${activeTermMeta.term} — ${activeTermMeta.fullName}` : 'Term guide'
+        }
         aria-hidden={!isOpen}
         className={`fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] w-full flex-col rounded-t-lg border-t border-stone-200 bg-white shadow-2xl transition-[transform,opacity,visibility] duration-200 ease-out sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:max-w-md sm:rounded-none sm:border-t-0 sm:border-l dark:border-slate-800 dark:bg-[#0c1322] ${
           isOpen
@@ -125,7 +136,7 @@ export function TermDrawer() {
             : 'invisible pointer-events-none translate-y-full opacity-0 sm:translate-y-0 sm:translate-x-full'
         }`}
       >
-        {activeTerm && drawer && (
+        {activeTermMeta && isOpen && (
           <>
             {/* Mobile Sheet Handle */}
             <div className="flex justify-center pt-2.5 pb-0.5 sm:hidden" aria-hidden="true">
@@ -139,23 +150,23 @@ export function TermDrawer() {
                   <span className={`rounded-sm px-2 py-0.5 text-[11px] font-bold ${cat.pillClass}`}>
                     {cat.label}
                   </span>
-                  {previousTerm && (
+                  {previousTermMeta && (
                     <button
                       type="button"
                       onClick={goBack}
                       className="inline-flex items-center gap-1 py-0.5 text-xs font-semibold text-slate-500 transition hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-300"
                     >
                       <ArrowLeft className="h-3.5 w-3.5" />
-                      Back to {previousTerm.term}
+                      Back to {previousTermMeta.term}
                     </button>
                   )}
                 </div>
 
                 <h2 className="mt-1.5 font-mono text-xl font-extrabold tracking-tight text-slate-900 sm:mt-2 sm:text-2xl dark:text-white">
-                  {activeTerm.term}
+                  {activeTermMeta.term}
                 </h2>
                 <p className="mt-0.5 text-sm font-medium text-slate-500 dark:text-slate-400">
-                  {activeTerm.fullName}
+                  {activeTermMeta.fullName}
                 </p>
               </div>
 
@@ -172,6 +183,16 @@ export function TermDrawer() {
 
             {/* Calm Scrollable Body */}
             <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5 sm:py-5">
+              {isLoadingTerm || !drawer ? (
+                <div className="space-y-4" role="status" aria-label="Loading term details">
+                  <p className="text-sm leading-6 text-slate-700 dark:text-slate-200">
+                    {activeTermMeta.shortTooltip}
+                  </p>
+                  <div className="h-24 w-full animate-pulse rounded-md bg-stone-200/80 dark:bg-slate-800/80" />
+                  <div className="h-32 w-full animate-pulse rounded-md bg-stone-200/60 dark:bg-slate-800/60" />
+                </div>
+              ) : (
+                <>
               {/* Plain English Summary */}
               <CalloutBox
                 type="insight"
@@ -303,6 +324,8 @@ export function TermDrawer() {
                     ))}
                   </div>
                 </div>
+              )}
+                </>
               )}
             </div>
 

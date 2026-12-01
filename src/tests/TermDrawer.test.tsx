@@ -17,7 +17,7 @@ function renderWithDrawer(text: string) {
 }
 
 describe('Abbreviation tooltips and right-side TermDrawer', () => {
-  it('shows a tooltip on hover and opens the right-side drawer with usage and code on click', () => {
+  it('shows a tooltip on hover and opens the right-side drawer with usage and code on click', async () => {
     renderWithDrawer('Use Postgres RLS and JWTs to keep B2B SaaS APIs safe.');
 
     // Hovering RLS displays its tooltip portaled to document.body above all other layers
@@ -33,7 +33,7 @@ describe('Abbreviation tooltips and right-side TermDrawer', () => {
     fireEvent.click(rlsTrigger);
     const dialog = screen.getByRole('dialog', { name: /RLS — Row-Level Security/i });
     expect(dialog).toBeInTheDocument();
-    expect(dialog).toHaveTextContent(/In Plain English/i);
+    expect(await screen.findByText(/In Plain English/i)).toBeInTheDocument();
     expect(dialog).toHaveTextContent(/How It’s Used in Backends/i);
     expect(dialog).toHaveTextContent(/SET LOCAL/);
     const officialLink = screen.getByRole('link', { name: /PostgreSQL Row Security Policies Docs/i });
@@ -89,7 +89,7 @@ describe('Abbreviation tooltips and right-side TermDrawer', () => {
     expect(screen.getByText('500 * 2 ** attempt').tagName).toBe('CODE');
   });
 
-  it('shows tooltips and drawers with official links for frameworks and technologies', () => {
+  it('shows tooltips and drawers with official links for frameworks and technologies', async () => {
     renderWithDrawer(
       'Run Fastify on Node.js with PostgreSQL, BullMQ, and Cloudflare Workers via Docker Compose.'
     );
@@ -109,7 +109,7 @@ describe('Abbreviation tooltips and right-side TermDrawer', () => {
     const dialog = screen.getByRole('dialog', { name: /Fastify — High-Performance Node\.js Web Framework/i });
     expect(dialog).toBeInTheDocument();
     expect(dialog).toHaveTextContent(/Framework & Tech/i);
-    const docsLink = screen.getByRole('link', { name: /Fastify Official Documentation/i });
+    const docsLink = await screen.findByRole('link', { name: /Fastify Official Documentation/i });
     expect(docsLink).toHaveAttribute('href', 'https://fastify.dev/docs/latest/');
     expect(docsLink).toHaveAttribute('target', '_blank');
     expect(docsLink).toHaveAttribute('rel', 'noopener noreferrer');
