@@ -16,7 +16,7 @@ describe('usePersistedState caching and batching', () => {
   });
 
   it('coalesces multiple synchronous writes into a single localStorage.setItem call', async () => {
-    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
+    const setItemSpy = vi.spyOn(window.localStorage, 'setItem');
 
     writeUiState('a', 1);
     writeUiState('b', 2);
@@ -42,7 +42,7 @@ describe('usePersistedState caching and batching', () => {
     flushUiState();
 
     const parseSpy = vi.spyOn(JSON, 'parse');
-    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
+    const setItemSpy = vi.spyOn(window.localStorage, 'setItem');
 
     expect(readUiState('step', 0)).toBe(2);
     expect(readUiState('step', 0)).toBe(2);
@@ -54,7 +54,7 @@ describe('usePersistedState caching and batching', () => {
   });
 
   it('batches rapid hook updates cleanly without double-writing', async () => {
-    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
+    const setItemSpy = vi.spyOn(window.localStorage, 'setItem');
 
     const { result } = renderHook(() => {
       const [a, setA] = usePersistedState('hook.a', 0);
