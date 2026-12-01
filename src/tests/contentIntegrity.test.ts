@@ -195,15 +195,15 @@ describe('Course content integrity', () => {
     for (const entry of ALL_STACK_ENTRIES) {
       expect(ids.has(entry.id)).toBe(false);
       ids.add(entry.id);
-      expect(entry.purpose.length).toBeGreaterThan(20);
+      expect(entry.examples.length).toBeGreaterThan(2);
       expect(entry.explainer.overview.length).toBeGreaterThan(40);
       expect(entry.explainer.bestFor.length).toBeGreaterThanOrEqual(2);
       expect(entry.explainer.watchOut.length).toBeGreaterThan(20);
 
       for (const dim of dims) {
         expect(entry.table[dim].label.length).toBeGreaterThan(2);
-        expect(entry.table[dim].detail.length).toBeGreaterThan(10);
-        expect(entry.explainer[dim].length).toBeGreaterThan(30);
+        expect(entry.table[dim].label.length).toBeLessThanOrEqual(14);
+        expect(entry.table[dim].detail.length).toBeGreaterThan(40);
       }
     }
   });

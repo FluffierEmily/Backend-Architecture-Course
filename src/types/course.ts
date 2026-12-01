@@ -201,6 +201,14 @@ export type StackCategoryId = 'languages' | 'databases';
 
 export type StackRatingTone = 'strong' | 'moderate' | 'caution';
 
+export type StackMetricKey =
+  | 'popularity'
+  | 'maintainability'
+  | 'coldStart'
+  | 'performance'
+  | 'overhead'
+  | 'cost';
+
 export interface StackMetricSummary {
   label: string;
   detail: string;
@@ -212,23 +220,9 @@ export interface StackComparisonEntry {
   category: StackCategoryId;
   name: string;
   examples: string;
-  purpose: string;
-  table: {
-    popularity: StackMetricSummary;
-    maintainability: StackMetricSummary;
-    coldStart: StackMetricSummary;
-    performance: StackMetricSummary;
-    overhead: StackMetricSummary;
-    cost: StackMetricSummary;
-  };
+  table: Record<StackMetricKey, StackMetricSummary>;
   explainer: {
     overview: string;
-    popularity: string;
-    maintainability: string;
-    coldStart: string;
-    performance: string;
-    overhead: string;
-    cost: string;
     bestFor: string[];
     watchOut: string;
   };
