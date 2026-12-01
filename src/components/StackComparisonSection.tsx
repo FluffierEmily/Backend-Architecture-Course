@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AlertTriangle, CheckCircle2, ChevronDown, Code2, Database } from 'lucide-react';
 import { BACKEND_LANGUAGES, DATABASE_SERVICES } from '../data/stackComparison';
 import { usePersistedState } from '../hooks/usePersistedState';
 import type {
   StackCategoryId,
   StackComparisonEntry,
+  StackMetricKey,
   StackMetricSummary,
   StackRatingTone,
 } from '../types/course';
@@ -25,27 +27,234 @@ const TONE_BADGE_CLASS: Record<StackRatingTone, string> = {
     'bg-rose-500/12 text-rose-700 ring-1 ring-inset ring-rose-500/20 dark:bg-rose-400/15 dark:text-rose-300 dark:ring-rose-400/25',
 };
 
-const DIMENSION_META = [
-  { key: 'popularity', tableLabel: 'Popularity', cardLabel: 'Popularity' },
-  { key: 'maintainability', tableLabel: 'Maintainability', cardLabel: 'Maintainability' },
-  { key: 'coldStart', tableLabel: 'Cold Start', cardLabel: 'Cold Start Time' },
-  { key: 'performance', tableLabel: 'Performance', cardLabel: 'Performance' },
-  { key: 'overhead', tableLabel: 'Config & Overhead', cardLabel: 'Config & Engineering Overhead' },
-  { key: 'cost', tableLabel: 'Possible Costs', cardLabel: 'Possible Costs' },
-] as const;
+const TOOLTIP_TONE_BADGE_CLASS: Record<StackRatingTone, string> = {
+  strong: 'bg-emerald-400/15 text-emerald-300 ring-1 ring-inset ring-emerald-400/25',
+  moderate: 'bg-amber-400/15 text-amber-300 ring-1 ring-inset ring-amber-400/25',
+  caution: 'bg-rose-400/15 text-rose-300 ring-1 ring-inset ring-rose-400/25',
+};
 
-function MetricCell({ metric }: { metric: StackMetricSummary }) {
+const DIMENSION_META: ReadonlyArray<{
+  key: StackMetricKey;
+  tableLabel: string;
+  fullLabel: string;
+}> = [
+  { key: 'popularity', tableLabel: 'Popularity', fullLabel: 'Popularity' },
+  { key: 'maintainability', tableLabel: 'Maintainability', fullLabel: 'Maintainability' },
+  { key: 'coldStart', tableLabel: 'Cold Start', fullLabel: 'Cold Start Time' },
+  { key: 'performance', tableLabel: 'Performance', fullLabel: 'Performance' },
+  { key: 'overhead', tableLabel: 'Overhead', fullLabel: 'Config & Engineering Overhead' },
+  { key: 'cost', tableLabel: 'Cost', fullLabel: 'Possible Costs' },
+];
+
+interface TooltipCoords {
+  left: number;
+  width: number;
+  top?: number;
+  bottom?: number;
+}
+
+const TOOLTIP_WIDTH = 288;
+const VIEWPORT_PADDING = 12;
+const TOOLTIP_FLIP_THRESHOLD = 260;
+
+function renderTooltipDetail(detail: string) {
+  const parts = detail.split(/(`[^`]+`)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+      return (
+        <code
+          key={idx}
+          className="rounded-xs bg-slate-800 px-1 py-0.5 font-mono text-[11px] text-indigo-200"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return <Fragment key={idx}>{part}</Fragment>;
+  });
+}
+
+function measureTooltipCoords(el: HTMLElement | null): TooltipCoords {
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 1024;
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 768;
+  const width = Math.min(TOOLTIP_WIDTH, Math.max(200, vw - VIEWPORT_PADDING * 2));
+
+  if (!el || typeof el.getBoundingClientRect !== 'function') {
+    return { left: VIEWPORT_PADDING, width, top: VIEWPORT_PADDING };
+  }
+
+  const rect = el.getBoundingClientRect();
+  const centeredLeft = rect.left + rect.width / 2 - width / 2;
+  const clampedLeft = Math.max(
+    VIEWPORT_PADDING,
+    Math.min(centeredLeft, vw - width - VIEWPORT_PADDING)
+  );
+
+  if (rect.top < TOOLTIP_FLIP_THRESHOLD && vh - rect.bottom > rect.top) {
+    return { left: clampedLeft, width, top: rect.bottom + 8 };
+  }
+  return { left: clampedLeft, width, bottom: vh - rect.top + 8 };
+}
+
+type TooltipMode = 'hover' | 'click';
+
+interface ActiveTooltipState {
+  cellId: string;
+  mode: TooltipMode;
+}
+
+interface MetricTooltipCellProps {
+  cellId: string;
+  entryName: string;
+  dimLabel: string;
+  metric: StackMetricSummary;
+  openMode: TooltipMode | 'closed';
+  onOpen: (cellId: string, mode: TooltipMode) => void;
+  onClose: (cellId: string, onlyHover?: boolean) => void;
+}
+
+function MetricTooltipCell({
+  cellId,
+  entryName,
+  dimLabel,
+  metric,
+  openMode,
+  onOpen,
+  onClose,
+}: MetricTooltipCellProps) {
+  const [coords, setCoords] = useState<TooltipCoords | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const lastTouchTsRef = useRef(0);
+  const tooltipId = useId();
+
+  const isOpen = openMode !== 'closed' && coords !== null;
+
+  const openWith = useCallback(
+    (mode: TooltipMode) => {
+      setCoords(measureTooltipCoords(triggerRef.current));
+      onOpen(cellId, mode);
+    },
+    [cellId, onOpen]
+  );
+
+  const close = useCallback(() => {
+    setCoords(null);
+    onClose(cellId);
+  }, [cellId, onClose]);
+
+  const handleMouseEnter = useCallback(() => {
+    // Ignore synthesized mouseenter fired right after touchstart on mobile browsers
+    if (Date.now() - lastTouchTsRef.current < 600) return;
+    if (openMode !== 'click') {
+      openWith('hover');
+    }
+  }, [openMode, openWith]);
+
+  const handleMouseLeave = useCallback(() => {
+    if (openMode === 'hover') {
+      setCoords(null);
+      onClose(cellId, true);
+    }
+  }, [cellId, onClose, openMode]);
+
+  const handleFocus = useCallback(() => {
+    if (openMode !== 'click') {
+      openWith('hover');
+    }
+  }, [openMode, openWith]);
+
+  const handleClick = useCallback(() => {
+    if (openMode === 'click') {
+      close();
+    } else {
+      openWith('click');
+    }
+  }, [openMode, close, openWith]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const dismiss = () => {
+      setCoords(null);
+      onClose(cellId);
+    };
+    const dismissOnOutsidePointer = (e: PointerEvent) => {
+      if (triggerRef.current && !triggerRef.current.contains(e.target as Node)) {
+        dismiss();
+      }
+    };
+    const dismissOnEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        dismiss();
+      }
+    };
+    window.addEventListener('scroll', dismiss, true);
+    window.addEventListener('resize', dismiss);
+    window.addEventListener('pointerdown', dismissOnOutsidePointer, true);
+    window.addEventListener('keydown', dismissOnEscape);
+    return () => {
+      window.removeEventListener('scroll', dismiss, true);
+      window.removeEventListener('resize', dismiss);
+      window.removeEventListener('pointerdown', dismissOnOutsidePointer, true);
+      window.removeEventListener('keydown', dismissOnEscape);
+    };
+  }, [cellId, isOpen, onClose]);
+
+  const tooltipNode =
+    isOpen && coords && typeof document !== 'undefined'
+      ? createPortal(
+          <span
+            id={tooltipId}
+            role="tooltip"
+            style={{
+              position: 'fixed',
+              left: `${coords.left}px`,
+              top: coords.top !== undefined ? `${coords.top}px` : undefined,
+              bottom: coords.bottom !== undefined ? `${coords.bottom}px` : undefined,
+              width: `${coords.width}px`,
+            }}
+            className="pointer-events-none z-[100] rounded-md border border-slate-700/90 bg-[#0f172a] p-3 text-left text-xs font-normal normal-case tracking-normal text-slate-100 shadow-2xl"
+          >
+            <span className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-300">
+                {dimLabel}
+              </span>
+              <span
+                className={`shrink-0 rounded-sm px-1.5 py-0.5 text-[10px] font-bold leading-4 ${TOOLTIP_TONE_BADGE_CLASS[metric.tone]}`}
+              >
+                {metric.label}
+              </span>
+            </span>
+            <span className="mt-1.5 block leading-5 text-slate-300">
+              {renderTooltipDetail(metric.detail)}
+            </span>
+          </span>,
+          document.body
+        )
+      : null;
+
   return (
-    <div className="space-y-1.5">
-      <span
-        className={`inline-block rounded-sm px-1.5 py-0.5 text-[11px] font-bold leading-4 ${TONE_BADGE_CLASS[metric.tone]}`}
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={`${entryName} ${dimLabel}: ${metric.label}`}
+        aria-describedby={isOpen ? tooltipId : undefined}
+        onTouchStart={() => {
+          lastTouchTsRef.current = Date.now();
+        }}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        onFocus={handleFocus}
+        onBlur={close}
+        onClick={handleClick}
+        className={`inline-flex cursor-help items-center whitespace-nowrap rounded-sm px-2 py-1 text-[11px] font-bold leading-4 transition hover:brightness-95 dark:hover:brightness-110 ${TONE_BADGE_CLASS[metric.tone]}`}
       >
-        {metric.label}
-      </span>
-      <p className="text-xs leading-5 text-slate-600 dark:text-slate-300">
-        <CourseText text={metric.detail} />
-      </p>
-    </div>
+        <span className="underline decoration-current/35 decoration-dotted underline-offset-2">
+          {metric.label}
+        </span>
+      </button>
+      {tooltipNode}
+    </>
   );
 }
 
@@ -59,8 +268,26 @@ export function StackComparisonSection() {
     BACKEND_LANGUAGES[0].id,
     DATABASE_SERVICES[0].id,
   ]);
+  const [activeTooltip, setActiveTooltip] = useState<ActiveTooltipState | null>(null);
 
   const itemRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  const openTooltip = useCallback((cellId: string, mode: TooltipMode) => {
+    setActiveTooltip({ cellId, mode });
+  }, []);
+
+  const closeTooltip = useCallback((cellId: string, onlyHover = false) => {
+    setActiveTooltip((prev) => {
+      if (!prev || prev.cellId !== cellId) return prev;
+      if (onlyHover && prev.mode !== 'hover') return prev;
+      return null;
+    });
+  }, []);
+
+  const handleCategoryChange = (next: StackCategoryId) => {
+    setActiveTooltip(null);
+    setCategory(next);
+  };
 
   const entries: StackComparisonEntry[] =
     category === 'languages' ? BACKEND_LANGUAGES : DATABASE_SERVICES;
@@ -101,14 +328,15 @@ export function StackComparisonSection() {
             Backend Languages &amp; Database Services
           </h2>
           <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
-            Compare purpose, popularity, maintainability, cold start time, performance, engineering
-            overhead, and costs before opening the detailed explainers below.
+            Compare popularity, maintainability, cold start time, performance, overhead, and costs
+            at a glance. Hover or select any rating for details, then open the explainers below for
+            architecture fit and watch-outs.
           </p>
         </div>
 
         <SegmentedControl
           value={category}
-          onChange={setCategory}
+          onChange={handleCategoryChange}
           className="grid grid-cols-2 sm:inline-flex"
           options={[
             {
@@ -132,7 +360,7 @@ export function StackComparisonSection() {
             {categoryTitle} Comparison Table
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Select any row name to open its explainer below.
+            Hover or select any rating for details · click a name for its explainer.
           </p>
         </div>
 
@@ -141,26 +369,21 @@ export function StackComparisonSection() {
         </p>
 
         <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white shadow-xs dark:border-slate-700/80 dark:bg-[#162033]">
-          <table className="w-full min-w-[1040px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[680px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-stone-200 dark:border-slate-700/80">
                 <th
                   scope="col"
-                  className="sticky left-0 z-10 w-44 bg-white p-3 text-xs font-bold uppercase tracking-wider text-slate-500 shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] sm:w-48 sm:p-3.5 dark:bg-[#162033] dark:text-slate-400 dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.45)]"
+                  className="sticky left-0 z-10 w-48 bg-white px-3.5 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] sm:w-52 md:shadow-none dark:bg-[#162033] dark:text-slate-400 dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.45)] md:dark:shadow-none"
                 >
                   {itemColumnHeader}
-                </th>
-                <th
-                  scope="col"
-                  className="w-48 p-3 text-xs font-bold uppercase tracking-wider text-slate-500 sm:p-3.5 dark:text-slate-400"
-                >
-                  Purpose
                 </th>
                 {DIMENSION_META.map((dim) => (
                   <th
                     key={dim.key}
                     scope="col"
-                    className="p-3 text-xs font-bold uppercase tracking-wider text-slate-500 sm:p-3.5 dark:text-slate-400"
+                    title={dim.fullLabel !== dim.tableLabel ? dim.fullLabel : undefined}
+                    className="whitespace-nowrap px-2.5 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 sm:px-3 dark:text-slate-400"
                   >
                     {dim.tableLabel}
                   </th>
@@ -175,7 +398,7 @@ export function StackComparisonSection() {
                 >
                   <th
                     scope="row"
-                    className="sticky left-0 z-10 bg-white p-3 align-top shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] sm:p-3.5 dark:bg-[#162033] dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.45)]"
+                    className="sticky left-0 z-10 bg-white px-3.5 py-3 align-middle shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] md:shadow-none dark:bg-[#162033] dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.45)] md:dark:shadow-none"
                   >
                     <button
                       type="button"
@@ -184,18 +407,28 @@ export function StackComparisonSection() {
                     >
                       {entry.name}
                     </button>
-                    <p className="mt-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    <p className="mt-0.5 text-[11px] leading-4 font-medium text-slate-500 dark:text-slate-400">
                       {entry.examples}
                     </p>
                   </th>
-                  <td className="p-3 align-top text-xs leading-5 text-slate-700 sm:p-3.5 dark:text-slate-200">
-                    <CourseText text={entry.purpose} />
-                  </td>
-                  {DIMENSION_META.map((dim) => (
-                    <td key={dim.key} className="p-3 align-top sm:p-3.5">
-                      <MetricCell metric={entry.table[dim.key]} />
-                    </td>
-                  ))}
+                  {DIMENSION_META.map((dim) => {
+                    const cellId = `${entry.id}:${dim.key}`;
+                    const cellOpenMode =
+                      activeTooltip?.cellId === cellId ? activeTooltip.mode : 'closed';
+                    return (
+                      <td key={dim.key} className="px-2.5 py-3 align-middle sm:px-3">
+                        <MetricTooltipCell
+                          cellId={cellId}
+                          entryName={entry.name}
+                          dimLabel={dim.fullLabel}
+                          metric={entry.table[dim.key]}
+                          openMode={cellOpenMode}
+                          onOpen={openTooltip}
+                          onClose={closeTooltip}
+                        />
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>
@@ -211,7 +444,7 @@ export function StackComparisonSection() {
               {categoryTitle} Explainers
             </h3>
             <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              Expand any item for trade-offs, operational details, and common pitfalls.
+              Expand any item for its architecture model, best-fit use cases, and common pitfalls.
             </p>
           </div>
 
@@ -245,25 +478,20 @@ export function StackComparisonSection() {
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => toggleItem(entry.id)}
-                    className="flex w-full items-start justify-between gap-4 px-4 py-4 text-left transition hover:bg-stone-50/80 sm:px-5 dark:hover:bg-slate-800/40"
+                    className="flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left transition hover:bg-stone-50/80 sm:px-5 dark:hover:bg-slate-800/40"
                   >
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-extrabold text-slate-900 sm:text-base dark:text-white">
-                          {entry.name}
-                        </span>
-                        <span className="rounded-sm bg-stone-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                          {entry.examples}
-                        </span>
-                      </div>
-                      <p className="text-xs leading-5 text-slate-600 sm:text-sm sm:leading-6 dark:text-slate-300">
-                        <CourseText text={entry.purpose} interactive={false} />
-                      </p>
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
+                      <span className="text-sm font-extrabold text-slate-900 sm:text-base dark:text-white">
+                        {entry.name}
+                      </span>
+                      <span className="rounded-sm bg-stone-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                        {entry.examples}
+                      </span>
                     </div>
 
                     <ChevronDown
                       aria-hidden="true"
-                      className={`mt-1 h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 dark:text-slate-500 ${
+                      className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 dark:text-slate-500 ${
                         isOpen ? 'rotate-180 text-indigo-600 dark:text-indigo-400' : ''
                       }`}
                     />
@@ -280,29 +508,6 @@ export function StackComparisonSection() {
                     <p className="text-sm leading-7 text-slate-700 dark:text-slate-200">
                       <CourseText text={entry.explainer.overview} />
                     </p>
-
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      {DIMENSION_META.map((dim) => {
-                        const metric = entry.table[dim.key];
-                        return (
-                          <SubPanel key={dim.key} padding="sm" className="space-y-1.5">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                {dim.cardLabel}
-                              </p>
-                              <span
-                                className={`rounded-sm px-1.5 py-0.5 text-[11px] font-bold leading-4 ${TONE_BADGE_CLASS[metric.tone]}`}
-                              >
-                                {metric.label}
-                              </span>
-                            </div>
-                            <p className="text-xs leading-6 text-slate-700 sm:text-[13px] dark:text-slate-300">
-                              <CourseText text={entry.explainer[dim.key]} />
-                            </p>
-                          </SubPanel>
-                        );
-                      })}
-                    </div>
 
                     <SubPanel padding="sm" className="space-y-2">
                       <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">

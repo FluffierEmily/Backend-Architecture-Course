@@ -88,12 +88,43 @@ describe('AppRoutes integration', () => {
       tableHeading.compareDocumentPosition(explainerHeading) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
 
-    // Accordion toggles cleanly for a language explainer
+    // Table metric badges reveal full explanations in portaled tooltips without cramping cells
+    const goMaintainabilityBadge = screen.getByRole('button', {
+      name: /go maintainability: very high/i,
+    });
+    fireEvent.mouseEnter(goMaintainabilityBadge);
+    const metricTooltip = screen.getByRole('tooltip');
+    expect(metricTooltip).toHaveTextContent(/gofmt/i);
+    expect(metricTooltip.parentElement).toBe(document.body);
+    fireEvent.mouseLeave(goMaintainabilityBadge);
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
+    // Clicking pins the tooltip for touch/keyboard users, hovering another cell replaces it, and Escape dismisses it
+    fireEvent.click(goMaintainabilityBadge);
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/gofmt/i);
+    const goColdStartBadge = screen.getByRole('button', {
+      name: /go cold start time: very fast/i,
+    });
+    fireEvent.mouseEnter(goColdStartBadge);
+    const activeTooltips = screen.getAllByRole('tooltip');
+    expect(activeTooltips).toHaveLength(1);
+    expect(activeTooltips[0]).toHaveTextContent(/20 to 100 ms/i);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
+    // Accordion headers omit short descriptions and expanded bodies avoid repeating table categories
     const goTrigger = screen.getByRole('button', { name: /go\s+net\/http/i });
     expect(goTrigger).toHaveAttribute('aria-expanded', 'false');
+    expect(goTrigger.textContent).not.toMatch(/high-throughput microservices/i);
     fireEvent.click(goTrigger);
     expect(goTrigger).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText(/gofmt/i)).toBeInTheDocument();
+    const goPanel = document.getElementById(goTrigger.getAttribute('aria-controls') ?? '');
+    expect(goPanel).not.toBeNull();
+    expect(goPanel).toHaveTextContent(/goroutines/i);
+    expect(goPanel).toHaveTextContent(/best fit for/i);
+    expect(goPanel).toHaveTextContent(/watch out:/i);
+    expect(goPanel).not.toHaveTextContent(/cold start time/i);
+    expect(goPanel).not.toHaveTextContent(/config & engineering overhead/i);
 
     // Switch to Database Services view and verify comparison table + accordion
     fireEvent.click(screen.getByRole('button', { name: /databases \(7\)/i }));
