@@ -181,7 +181,8 @@
 /* Calm Motion mode + OS reduced-motion support */
 .calm-motion .animate-flow,
 .calm-motion .animate-flow-slow,
-.calm-motion .animate-flow-fast {
+.calm-motion .animate-flow-fast,
+.calm-motion [class*="animate-pulse"] {
   animation: none !important;
 }
 

@@ -9,6 +9,7 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import { Layout } from './components/Layout';
+import { RoutePlaceholder } from './components/RoutePlaceholder';
 import { TermDrawer } from './components/TermDrawer';
 import { TermDrawerProvider, useTermDrawer } from './context/TermDrawerContext';
 import { TERM_INDEX_BY_ID } from 'virtual:abbreviation-index';
@@ -57,21 +58,6 @@ function isValidCoursePath(value: unknown): value is string {
     return Object.hasOwn(ARCHITECTURE_META_BY_ID, slug);
   }
   return false;
-}
-
-function RouteFallback() {
-  return (
-    <div
-      className="space-y-6 py-4"
-      role="status"
-      aria-live="polite"
-      aria-label="Loading section"
-    >
-      <div className="h-8 w-64 animate-pulse rounded-md bg-stone-200 dark:bg-slate-800" />
-      <div className="h-4 w-96 max-w-full animate-pulse rounded-sm bg-stone-200/80 dark:bg-slate-800/80" />
-      <div className="h-56 w-full animate-pulse rounded-lg border border-stone-200 bg-white dark:border-slate-700/80 dark:bg-[#162033]" />
-    </div>
-  );
 }
 
 function RouteMetadata() {
@@ -294,7 +280,7 @@ export function AppRoutes({ isPrerender = false, prerenderPages }: AppRoutesProp
         {prerenderPages ? (
           routesTree
         ) : (
-          <Suspense fallback={<RouteFallback />}>{routesTree}</Suspense>
+          <Suspense fallback={<RoutePlaceholder />}>{routesTree}</Suspense>
         )}
       </Layout>
       <TermDrawer />
