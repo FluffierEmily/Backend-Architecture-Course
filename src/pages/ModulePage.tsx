@@ -38,7 +38,7 @@ import { CalloutBox } from '../components/CalloutBox';
 import { CourseText } from '../components/CourseText';
 import { PracticeProjectCard } from '../components/PracticeProjectCard';
 import { CodeComparisonPlaceholder, ModulePlaceholder } from '../components/RoutePlaceholder';
-import { SurfaceCard } from '../components/SurfaceCard';
+import { SegmentedControl } from '../components/SegmentedControl';
 import type { CourseProgressState } from '../hooks/useCourseProgress';
 import { usePersistedState } from '../hooks/usePersistedState';
 import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
@@ -121,9 +121,11 @@ export function ModulePage(props: ModulePageProps) {
   const activeMod = loadedMod && loadedMod.id === archId ? loadedMod : getLoadedArchitectureModule(archId);
   if (loadFailed) {
     return (
-      <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-6 text-sm text-rose-700 dark:text-rose-200">
-        Failed to load the {meta.name} module. Reload the page to try again.
-      </div>
+      <CalloutBox type="danger">
+        <p className="text-sm">
+          Failed to load the {meta.name} module. Reload the page to try again.
+        </p>
+      </CalloutBox>
     );
   }
   if (!activeMod) {
@@ -305,8 +307,11 @@ function ModulePageContent({
     onSwipeRight: practiceTab === 'avoid' ? () => setPracticeTab('do') : undefined,
   });
 
+  const allSectionsDivider =
+    effectiveViewMode === 'all' ? 'border-t border-stone-200 pt-8 dark:border-slate-700/80' : '';
+
   return (
-    <div className="space-y-6 sm:space-y-8" {...stepSwipeHandlers}>
+    <div className="space-y-6 sm:space-y-7" {...stepSwipeHandlers}>
       {/* Calm Header matching Foundations */}
       <header className="space-y-4 sm:space-y-5">
         <div className="flex items-start gap-3 sm:gap-4">
@@ -393,16 +398,16 @@ function ModulePageContent({
 
       {/* STEP 1: Story & Overview */}
       {isVisible('story') && (
-        <div className="space-y-5 sm:space-y-6">
-          {/* Unified Core Idea + Real-World Scenario Card */}
-          <SurfaceCard as="section" id="scenario">
+        <div className="space-y-6 sm:space-y-7">
+          {/* Open Core Idea + Real-World Scenario (Cardless, Foundations-style) */}
+          <section id="scenario" className="space-y-6">
             <CalloutBox type="info" title={<CourseText text="TL;DR: The Core Idea" />}>
               <p className="text-sm leading-7 text-slate-800 dark:text-slate-100">
                 <CourseText text={mod.beginnerSummary} />
               </p>
             </CalloutBox>
 
-            <div className="mt-6">
+            <div>
               <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
                 Real-World Example · {mod.scenario.company}
               </p>
@@ -427,7 +432,7 @@ function ModulePageContent({
                 <CourseText text={mod.scenario.whyThisArchitecture} />
               </CalloutBox>
             </div>
-          </SurfaceCard>
+          </section>
 
           {/* When to Use / Avoid */}
           <section className="grid gap-4 md:grid-cols-2 md:gap-5">
@@ -435,9 +440,8 @@ function ModulePageContent({
               type="success"
               title={`Use ${mod.shortName} When`}
               icon={<ThumbsUp className="h-4 w-4" />}
-              className="p-4 sm:p-6"
             >
-              <ul className="mt-3 space-y-2.5 text-sm leading-6 text-slate-700 dark:text-slate-200">
+              <ul className="mt-2.5 space-y-2 text-sm leading-6 text-slate-700 dark:text-slate-200">
                 {mod.whenToUse.map((item) => (
                   <li key={item} className="flex gap-2.5">
                     <span className="font-bold text-emerald-500">✓</span>
@@ -453,9 +457,8 @@ function ModulePageContent({
               type="danger"
               title="Avoid It When"
               icon={<ThumbsDown className="h-4 w-4" />}
-              className="p-4 sm:p-6"
             >
-              <ul className="mt-3 space-y-2.5 text-sm leading-6 text-slate-700 dark:text-slate-200">
+              <ul className="mt-2.5 space-y-2 text-sm leading-6 text-slate-700 dark:text-slate-200">
                 {mod.whenToAvoid.map((item) => (
                   <li key={item} className="flex gap-2.5">
                     <span className="font-bold text-rose-500">✕</span>
@@ -472,17 +475,19 @@ function ModulePageContent({
 
       {/* STEP 2: Interactive Diagram & Mental Models */}
       {isVisible('diagram') && (
-        <div className="space-y-8">
+        <div className={`space-y-8 ${allSectionsDivider}`.trim()}>
           <section id="diagram">
             <ArchitectureDiagram
               key={mod.id}
               storageKey={mod.id}
-              architectureId={mod.id}
               data={mod.diagram}
             />
           </section>
 
-          <section id="concepts" className="space-y-4">
+          <section
+            id="concepts"
+            className="space-y-5 border-t border-stone-200 pt-7 dark:border-slate-700/80"
+          >
             <div>
               <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
                 Essential Mental Models
@@ -493,16 +498,16 @@ function ModulePageContent({
             </div>
 
             {effectiveViewMode === 'guided' && activeConcept ? (
-              /* Single Calm Pattern Card (Foundations-style stepper) */
-              <SurfaceCard {...conceptSwipeHandlers}>
-                <div className="mb-5 space-y-3 sm:mb-6">
+              /* Open Pattern Lesson Panel (Cardless Foundations-style stepper) */
+              <div {...conceptSwipeHandlers}>
+                <div className="mb-5 space-y-2.5 sm:mb-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div ref={conceptJumpRef} className="relative">
                       <button
                         type="button"
                         onClick={() => setConceptJumpOpen((o) => !o)}
                         aria-expanded={conceptJumpOpen}
-                        className="inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-stone-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                        className="-ml-2.5 inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-stone-200/60 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
                       >
                         <span>
                           Pattern {conceptIdx + 1} of {mod.deepDiveConcepts.length}
@@ -535,7 +540,7 @@ function ModulePageContent({
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1">
+                    <div className="-mr-2 flex items-center gap-1">
                       <button
                         type="button"
                         disabled={conceptIdx === 0}
@@ -620,11 +625,11 @@ function ModulePageContent({
                 )}
 
                 {conceptIdx < mod.deepDiveConcepts.length - 1 && (
-                  <div className="mt-6 flex justify-end border-t border-stone-200 pt-4 dark:border-slate-700/80">
+                  <div className="mt-6 flex justify-end">
                     <button
                       type="button"
                       onClick={() => selectConcept(conceptIdx + 1)}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-stone-100 px-4 py-2.5 text-xs font-bold text-slate-800 transition hover:bg-stone-200 sm:w-auto sm:py-2 dark:bg-[#0f172a] dark:text-slate-200 dark:hover:bg-slate-800"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-stone-200/75 px-4 py-2.5 text-xs font-bold text-slate-800 transition hover:bg-stone-200 sm:w-auto sm:py-2 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                     >
                       <span className="truncate">
                         Next Pattern: {mod.deepDiveConcepts[conceptIdx + 1].title}
@@ -633,43 +638,37 @@ function ModulePageContent({
                     </button>
                   </div>
                 )}
-              </SurfaceCard>
+              </div>
             ) : (
-              <div className="grid gap-5 lg:grid-cols-2">
+              <div className="divide-y divide-stone-200 dark:divide-slate-800">
                 {mod.deepDiveConcepts.map((concept) => (
-                  <SurfaceCard
-                    key={concept.id}
-                    padding="md"
-                    className="flex flex-col justify-between"
-                  >
-                    <div>
-                      <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                        {concept.badge}
-                      </p>
-                      <h3 className="mt-1.5 text-lg font-bold text-slate-900 dark:text-white">
-                        <CourseText text={concept.title} />
-                      </h3>
-                      <p className="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                        <CourseText text={concept.summary} />
-                      </p>
+                  <article key={concept.id} className="py-6 first:pt-0 last:pb-0">
+                    <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                      {concept.badge}
+                    </p>
+                    <h3 className="mt-1.5 text-lg font-bold text-slate-900 dark:text-white">
+                      <CourseText text={concept.title} />
+                    </h3>
+                    <p className="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">
+                      <CourseText text={concept.summary} />
+                    </p>
 
-                      {concept.bulletPoints && concept.bulletPoints.length > 0 && (
-                        <ul className="mt-4 space-y-2 text-sm leading-6 text-slate-700 dark:text-slate-300">
-                          {concept.bulletPoints.map((bp) => (
-                            <li key={bp} className="flex gap-2.5">
-                              <span className="font-bold text-indigo-500">→</span>
-                              <span>
-                                <CourseText text={bp} />
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
+                    {concept.bulletPoints && concept.bulletPoints.length > 0 && (
+                      <ul className="mt-4 space-y-2 text-sm leading-6 text-slate-700 dark:text-slate-300">
+                        {concept.bulletPoints.map((bp) => (
+                          <li key={bp} className="flex gap-2.5">
+                            <span className="font-bold text-indigo-500">→</span>
+                            <span>
+                              <CourseText text={bp} />
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
 
-                      {hasPatternDiagram(concept.id) && (
-                        <PatternDiagram conceptId={concept.id} />
-                      )}
-                    </div>
+                    {hasPatternDiagram(concept.id) && (
+                      <PatternDiagram conceptId={concept.id} />
+                    )}
 
                     <CalloutBox type="insight" title="Key Takeaway:" inlineTitle className="mt-5">
                       <CourseText text={concept.keyTakeaway} />
@@ -682,7 +681,7 @@ function ModulePageContent({
                         className="mt-4"
                       />
                     )}
-                  </SurfaceCard>
+                  </article>
                 ))}
               </div>
             )}
@@ -692,7 +691,7 @@ function ModulePageContent({
 
       {/* STEP 3: Problematic vs. Refactored Code Comparisons */}
       {isVisible('code') && (
-        <section id="code" className="space-y-5" {...codeSwipeHandlers}>
+        <section id="code" className={`space-y-5 ${allSectionsDivider}`.trim()} {...codeSwipeHandlers}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
@@ -709,7 +708,7 @@ function ModulePageContent({
 
             {/* Quiet 1-at-a-time Example Stepper */}
             {effectiveViewMode === 'guided' && mod.codeComparisons.length > 1 && (
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="-mr-1.5 flex shrink-0 items-center gap-1.5">
                 <button
                   type="button"
                   disabled={codeIdx === 0}
@@ -767,9 +766,11 @@ function ModulePageContent({
                   onInspect={onInspectComparison}
                 />
               ) : (
-                <div className="space-y-8">
+                <div className="divide-y divide-stone-200 dark:divide-slate-800">
                   {mod.codeComparisons.map((item) => (
-                    <CodeComp key={item.id} item={item} onInspect={onInspectComparison} />
+                    <div key={item.id} className="py-8 first:pt-0 last:pb-0">
+                      <CodeComp item={item} onInspect={onInspectComparison} />
+                    </div>
                   ))}
                 </div>
               );
@@ -784,71 +785,80 @@ function ModulePageContent({
 
       {/* STEP 4: Best Practices & Common Pitfalls (One focused list at a time in Guided mode) */}
       {isVisible('practices') && (
-        <section id="practices" className="space-y-5" {...practiceSwipeHandlers}>
+        <section
+          id="practices"
+          className={`space-y-5 ${allSectionsDivider}`.trim()}
+          {...practiceSwipeHandlers}
+        >
           {effectiveViewMode === 'guided' && (
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-              <button
-                type="button"
-                onClick={() => setPracticeTab('do')}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2.5 text-xs font-bold transition sm:px-4 sm:py-2 ${
-                  practiceTab === 'do'
-                    ? 'bg-emerald-600 text-white shadow-xs'
-                    : 'bg-stone-100 text-slate-600 hover:bg-stone-200 dark:bg-[#162033] dark:text-slate-300 dark:hover:bg-slate-800'
-                }`}
-              >
-                <ShieldCheck className="h-4 w-4 shrink-0" />
-                <span>Best Practices ({mod.bestPractices.length})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setPracticeTab('avoid')}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2.5 text-xs font-bold transition sm:px-4 sm:py-2 ${
-                  practiceTab === 'avoid'
-                    ? 'bg-rose-600 text-white shadow-xs'
-                    : 'bg-stone-100 text-slate-600 hover:bg-stone-200 dark:bg-[#162033] dark:text-slate-300 dark:hover:bg-slate-800'
-                }`}
-              >
-                <AlertOctagon className="h-4 w-4 shrink-0" />
-                <span>Common Pitfalls ({mod.pitfalls.length})</span>
-              </button>
-            </div>
+            <SegmentedControl
+              value={practiceTab}
+              onChange={setPracticeTab}
+              className="grid grid-cols-2 sm:inline-flex"
+              options={[
+                {
+                  value: 'do',
+                  label: `Best Practices (${mod.bestPractices.length})`,
+                  icon: <ShieldCheck className="h-3.5 w-3.5 shrink-0" />,
+                  activeClassName: 'bg-emerald-600 text-white shadow-xs',
+                },
+                {
+                  value: 'avoid',
+                  label: `Common Pitfalls (${mod.pitfalls.length})`,
+                  icon: <AlertOctagon className="h-3.5 w-3.5 shrink-0" />,
+                  activeClassName: 'bg-rose-600 text-white shadow-xs',
+                },
+              ]}
+            />
           )}
 
           <div className={effectiveViewMode === 'all' ? 'grid gap-8 lg:grid-cols-2' : ''}>
             {(effectiveViewMode === 'all' || practiceTab === 'do') && (
               <div className="space-y-4">
-                <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900 dark:text-white">
+                <h2
+                  className={
+                    effectiveViewMode === 'all'
+                      ? 'flex items-center gap-2 text-lg font-extrabold text-slate-900 dark:text-white'
+                      : 'sr-only'
+                  }
+                >
                   <ShieldCheck className="h-5 w-5 text-emerald-500" />
                   Best Practices (Do This)
                 </h2>
-                <div className="space-y-3.5">
+                <ul className="divide-y divide-stone-200/80 dark:divide-slate-800">
                   {mod.bestPractices.map((bp) => (
-                    <SurfaceCard key={bp.title} padding="sm">
+                    <li key={bp.title} className="py-4 first:pt-0 last:pb-0">
                       <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                         <CourseText text={bp.title} />
                       </h3>
-                      <p className="mt-1.5 text-sm leading-7 text-slate-600 dark:text-slate-300">
+                      <p className="mt-1 text-sm leading-7 text-slate-600 dark:text-slate-300">
                         <CourseText text={bp.detail} />
                       </p>
-                    </SurfaceCard>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
             )}
 
             {(effectiveViewMode === 'all' || practiceTab === 'avoid') && (
               <div className="space-y-4">
-                <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900 dark:text-white">
+                <h2
+                  className={
+                    effectiveViewMode === 'all'
+                      ? 'flex items-center gap-2 text-lg font-extrabold text-slate-900 dark:text-white'
+                      : 'sr-only'
+                  }
+                >
                   <AlertOctagon className="h-5 w-5 text-rose-500" />
                   Common Beginner Pitfalls (Watch Out)
                 </h2>
-                <div className="space-y-3.5">
+                <ul className="divide-y divide-stone-200/80 dark:divide-slate-800">
                   {mod.pitfalls.map((pf) => (
-                    <SurfaceCard key={pf.title} padding="sm">
+                    <li key={pf.title} className="py-5 first:pt-0 last:pb-0">
                       <h3 className="text-sm font-bold text-rose-700 dark:text-rose-300">
                         <CourseText text={pf.title} />
                       </h3>
-                      <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                      <p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
                         <strong>Red flag: </strong>
                         <CourseText text={pf.symptom} />
                       </p>
@@ -856,6 +866,7 @@ function ModulePageContent({
                         type="success"
                         title="Fix:"
                         inlineTitle
+                        compact
                         className="mt-2.5"
                       >
                         <CourseText text={pf.fix} />
@@ -868,18 +879,18 @@ function ModulePageContent({
                           className="mt-3"
                         />
                       )}
-                    </SurfaceCard>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
             )}
           </div>
         </section>
       )}
 
-      {/* STEP 5: Mini Decision Checks (1-at-a-time card) */}
+      {/* STEP 5: Mini Decision Checks (Cardless 1-at-a-time flow) */}
       {isVisible('checks') && (
-        <section id="checks" className="space-y-4">
+        <section id="checks" className={`space-y-4 ${allSectionsDivider}`.trim()}>
           <div>
             <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
               Test Your Intuition
@@ -902,7 +913,7 @@ function ModulePageContent({
 
       {/* STEP 6: Self-Paced Practice Projects */}
       {isVisible('projects') && (
-        <section id="projects" className="space-y-4">
+        <section id="projects" className={`space-y-5 ${allSectionsDivider}`.trim()}>
           <div>
             <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
               Build It On Your Own Time
@@ -916,13 +927,15 @@ function ModulePageContent({
             </p>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="divide-y divide-stone-200 dark:divide-slate-800">
             {mod.practiceProjects.map((project) => (
               <PracticeProjectCard
                 key={project.id}
                 project={project}
                 completedMilestones={completedMilestonesSet}
                 onToggleMilestone={onToggleMilestone}
+                cardless
+                className="py-7 first:pt-0 last:pb-0"
               />
             ))}
           </div>
@@ -931,7 +944,7 @@ function ModulePageContent({
 
       {/* Quiet Step Footer for Intermediate Steps (Matches Foundations) */}
       {effectiveViewMode === 'guided' && stepIdx < MODULE_STEPS.length - 1 && (
-        <footer className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
+        <footer className="flex flex-col-reverse gap-3 border-t border-stone-200 pt-6 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700/80">
           <button
             type="button"
             disabled={stepIdx === 0}
@@ -953,13 +966,9 @@ function ModulePageContent({
         </footer>
       )}
 
-      {/* Final Completion Card (Last Guided Step or All Sections) */}
+      {/* Final Completion Footer (Cardless, Last Guided Step or All Sections) */}
       {(effectiveViewMode === 'all' || stepIdx === MODULE_STEPS.length - 1) && (
-        <SurfaceCard
-          as="footer"
-          padding="sm"
-          className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
-        >
+        <footer className="flex flex-col gap-4 border-t border-stone-200 pt-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between dark:border-slate-700/80">
           <div>
             {effectiveViewMode === 'guided' ? (
               <button
@@ -1025,7 +1034,7 @@ function ModulePageContent({
               </Link>
             )}
           </div>
-        </SurfaceCard>
+        </footer>
       )}
     </div>
   );

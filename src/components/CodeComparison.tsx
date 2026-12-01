@@ -19,7 +19,6 @@ import { ImplementationDrawer } from './ImplementationDrawer';
 import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
 import { SegmentedControl } from './SegmentedControl';
-import { SubPanel, SurfaceCard } from './SurfaceCard';
 
 interface CodeComparisonProps {
   item: CodeComparisonItem;
@@ -397,9 +396,9 @@ export const CodeComparison = memo(function CodeComparison({
   };
 
   return (
-    <SurfaceCard padding="md">
+    <div className="space-y-4 sm:space-y-5">
       {/* Header */}
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h3 className="text-base font-extrabold text-slate-900 sm:text-lg dark:text-white">
             <CourseText text={item.title} />
@@ -438,13 +437,13 @@ export const CodeComparison = memo(function CodeComparison({
       </div>
 
       {/* Scenario Context */}
-      <CalloutBox type="neutral" title="Scenario:" inlineTitle className="mb-4 sm:mb-5">
+      <CalloutBox type="neutral" title="Scenario:" inlineTitle>
         <CourseText text={item.context} />
       </CalloutBox>
 
       {/* Quiet Highlight Selector Bar (Hidden during Quiz Mode so pitfalls aren't spoiled) */}
       {!quizMode && (
-        <div className="mb-4 space-y-3 border-b border-stone-200 pb-3 sm:mb-5 dark:border-slate-700/80">
+        <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div
               className="flex flex-wrap items-center gap-2"
@@ -469,7 +468,7 @@ export const CodeComparison = memo(function CodeComparison({
                     className={`rounded-sm px-3 py-2 text-xs font-semibold transition sm:py-1.5 ${
                       isSelected
                         ? 'bg-indigo-600 text-white shadow-xs'
-                        : 'bg-stone-100 text-slate-600 hover:bg-stone-200 dark:bg-[#0f172a] dark:text-slate-300 dark:hover:bg-slate-800'
+                        : 'bg-stone-200/70 text-slate-700 hover:bg-stone-200 dark:bg-slate-800/75 dark:text-slate-300 dark:hover:bg-slate-800'
                     }`}
                   >
                     {ann.label}
@@ -479,7 +478,7 @@ export const CodeComparison = memo(function CodeComparison({
             </div>
 
             {item.annotations.length > 1 && !showAllExplainers && (
-              <div className="inline-flex items-center gap-1">
+              <div className="-mr-1.5 inline-flex items-center gap-1">
                 <button
                   type="button"
                   aria-label="Previous highlight"
@@ -550,7 +549,7 @@ export const CodeComparison = memo(function CodeComparison({
         )}
 
         {quizMode ? (
-          <SubPanel padding="md" className="flex flex-col justify-between">
+          <div className="flex flex-col justify-between border-t border-stone-200 pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6 dark:border-slate-800">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
                 <span className="text-indigo-600 dark:text-indigo-400">
@@ -619,7 +618,7 @@ export const CodeComparison = memo(function CodeComparison({
               )}
             </div>
 
-            <div className="mt-6 border-t border-stone-200 pt-4 dark:border-slate-700/80">
+            <div className="mt-6 pt-4">
               <button
                 type="button"
                 onClick={() => {
@@ -632,7 +631,7 @@ export const CodeComparison = memo(function CodeComparison({
                 Reveal Refactored Code
               </button>
             </div>
-          </SubPanel>
+          </div>
         ) : (
           (mobileTab === 'split' || mobileTab === 'refactored') && (
             <CodePane
@@ -654,12 +653,9 @@ export const CodeComparison = memo(function CodeComparison({
 
       {/* All Explainers Expanded Comparison */}
       {!quizMode && showAllExplainers && (
-        <div className="mt-5 space-y-3.5">
+        <div className="space-y-4">
           {item.annotations.map((ann) => (
-            <SubPanel
-              key={ann.id}
-              className="grid gap-3.5 lg:grid-cols-2"
-            >
+            <div key={ann.id} className="grid gap-3.5 lg:grid-cols-2">
               <CalloutBox
                 type="danger"
                 title={`Problematic · ${ann.label}`}
@@ -686,7 +682,7 @@ export const CodeComparison = memo(function CodeComparison({
                   <CourseText text={ann.refactoredExplanation} />
                 </p>
               </CalloutBox>
-            </SubPanel>
+            </div>
           ))}
         </div>
       )}
@@ -695,9 +691,8 @@ export const CodeComparison = memo(function CodeComparison({
         <ImplementationDrawer
           recipes={item.howToImplement}
           triggerLabel="Under the Hood & Production Edge Cases"
-          className="mt-5"
         />
       )}
-    </SurfaceCard>
+    </div>
   );
 });

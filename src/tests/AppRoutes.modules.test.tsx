@@ -26,15 +26,17 @@ describe('AppRoutes integration — architecture modules and persistence', () =>
     ];
 
     for (const { slug, heading } of slugs) {
-      const { unmount } = renderAt(`/modules/${slug}`);
+      const { container, unmount } = renderAt(`/modules/${slug}`);
       expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
       // Guided Steps starts cleanly on Step 1 (Story)
       expect(screen.getByText(/Step 1 of 6/i)).toBeInTheDocument();
+      expect(container.querySelector('main .rounded-lg.border')).toBeNull();
 
-      // Switching to All Sections reveals diagram and code comparisons together
+      // Switching to All Sections reveals diagram and code comparisons together, cardless
       fireEvent.click(screen.getByRole('button', { name: /all sections/i }));
       expect(await screen.findByText(/Problematic vs\. Refactored Examples/i)).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /simulate failure \/ spike/i })).toBeInTheDocument();
+      expect(container.querySelector('main .rounded-lg.border')).toBeNull();
       unmount();
     }
   });

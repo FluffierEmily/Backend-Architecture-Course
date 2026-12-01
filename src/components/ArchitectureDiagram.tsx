@@ -1,17 +1,14 @@
 import { Activity, AlertOctagon } from 'lucide-react';
-import type { ArchitectureDiagramData, ArchitectureId, DiagramNode } from '../types/course';
+import type { ArchitectureDiagramData, DiagramNode } from '../types/course';
 import { usePersistedState } from '../hooks/usePersistedState';
-import { ArchitectureIconBadge } from './ArchitectureIcon';
 import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
 import { D } from './diagramTokens';
 import { SegmentedControl } from './SegmentedControl';
-import { SubPanel, SurfaceCard } from './SurfaceCard';
 
 interface ArchitectureDiagramProps {
   data: ArchitectureDiagramData;
   storageKey?: string;
-  architectureId?: ArchitectureId;
 }
 
 const NODE_COLORS: Record<DiagramNode['kind'], { fill: string; stroke: string; badge: string }> = {
@@ -29,7 +26,6 @@ const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean';
 export function ArchitectureDiagram({
   data,
   storageKey = 'default',
-  architectureId,
 }: ArchitectureDiagramProps) {
   const [failureMode, setFailureMode] = usePersistedState<boolean>(
     `diagram.${storageKey}.failureMode`,
@@ -46,19 +42,16 @@ export function ArchitectureDiagram({
   const selectedNode = nodeMap.get(selectedNodeId) ?? data.nodes[0];
 
   return (
-    <SurfaceCard padding="md">
+    <div className="space-y-4 sm:space-y-5">
       {/* Top Controls */}
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          {architectureId && <ArchitectureIconBadge architectureId={architectureId} size="sm" />}
-          <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Interactive Architecture Flow
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Tap any box to inspect its role, or toggle a failure / traffic spike.
-            </p>
-          </div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">
+            Interactive Architecture Flow
+          </h2>
+          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            Tap any box to inspect its role, or toggle a failure / traffic spike.
+          </p>
         </div>
 
         <SegmentedControl
@@ -87,7 +80,7 @@ export function ArchitectureDiagram({
       <CalloutBox
         type={failureMode ? 'danger' : 'neutral'}
         title={failureMode ? <CourseText text={data.failureTitle} /> : undefined}
-        className="mb-5 text-sm leading-6"
+        className="text-sm leading-6"
       >
         {failureMode ? (
           <p className="text-sm text-rose-900 dark:text-rose-100">
@@ -101,7 +94,7 @@ export function ArchitectureDiagram({
       </CalloutBox>
 
       {/* Diagram + Inspector Grid */}
-      <div className="grid gap-4 sm:gap-5 lg:grid-cols-3">
+      <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-2 lg:col-span-2">
           <p className="px-0.5 text-[11px] font-medium text-slate-500 sm:hidden dark:text-slate-400">
             Swipe diagram or pick a component below.
@@ -347,69 +340,69 @@ export function ArchitectureDiagram({
                   key={node.id}
                   type="button"
                   onClick={() => setSelectedNodeId(node.id)}
-                  className={`shrink-0 whitespace-nowrap rounded-sm border px-3 py-1.5 text-xs font-semibold transition ${
-                    isSelected
-                      ? 'border-indigo-500 bg-indigo-600 text-white shadow-xs'
-                      : 'border-stone-200 bg-stone-50 text-slate-700 hover:bg-stone-100 dark:border-slate-700 dark:bg-[#0f172a] dark:text-slate-300'
-                  }`}
-                >
-                  {node.label}
-                </button>
-              );
-            })}
+                    className={`shrink-0 whitespace-nowrap rounded-sm border px-3 py-1.5 text-xs font-semibold transition ${
+                      isSelected
+                        ? 'border-indigo-500 bg-indigo-600 text-white shadow-xs'
+                        : 'border-stone-200 bg-white text-slate-700 hover:bg-stone-100 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    {node.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
 
-        {/* Calm Component Inspector */}
-        {selectedNode && (
-          <SubPanel className="flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-indigo-600 dark:text-indigo-400">
-                  Selected Component
-                </span>
-                <span className="font-medium text-slate-500 dark:text-slate-400">
-                  {NODE_COLORS[selectedNode.kind].badge}
-                </span>
-              </div>
-
-              <h4 className="mt-1.5 text-lg font-extrabold text-slate-900 dark:text-white">
-                {selectedNode.label}
-              </h4>
-              {selectedNode.sublabel && (
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {selectedNode.sublabel}
-                </p>
-              )}
-
-              <div className="mt-4 space-y-4 text-sm">
-                <div className={failureMode ? 'opacity-65' : ''}>
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    Normal Operation
-                  </p>
-                  <p className="mt-1 leading-6 text-slate-700 dark:text-slate-200">
-                    <CourseText text={selectedNode.beginnerSummary} />
-                  </p>
+          {/* Calm Component Inspector */}
+          {selectedNode && (
+            <div className="flex flex-col justify-between border-t border-stone-200 pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5 dark:border-slate-800">
+              <div>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                    Selected Component
+                  </span>
+                  <span className="font-medium text-slate-500 dark:text-slate-400">
+                    {NODE_COLORS[selectedNode.kind].badge}
+                  </span>
                 </div>
 
-                <CalloutBox
-                  type={failureMode ? 'danger' : 'neutral'}
-                  title="Under Failure / Spike"
-                  compact
-                >
-                  <p className="text-sm leading-6 text-slate-700 dark:text-slate-200">
-                    <CourseText text={selectedNode.failureNote} />
+                <h3 className="mt-1.5 text-lg font-extrabold text-slate-900 dark:text-white">
+                  {selectedNode.label}
+                </h3>
+                {selectedNode.sublabel && (
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {selectedNode.sublabel}
                   </p>
-                </CalloutBox>
-              </div>
-            </div>
+                )}
 
-            <p className="mt-4 text-[11px] text-slate-500 dark:text-slate-400">
-              Tap any other box on the diagram to inspect it.
-            </p>
-          </SubPanel>
-        )}
+                <div className="mt-4 space-y-4 text-sm">
+                  <div className={failureMode ? 'opacity-65' : ''}>
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      Normal Operation
+                    </p>
+                    <p className="mt-1 leading-6 text-slate-700 dark:text-slate-200">
+                      <CourseText text={selectedNode.beginnerSummary} />
+                    </p>
+                  </div>
+
+                  <CalloutBox
+                    type={failureMode ? 'danger' : 'neutral'}
+                    title="Under Failure / Spike"
+                    compact
+                  >
+                    <p className="text-sm leading-6 text-slate-700 dark:text-slate-200">
+                      <CourseText text={selectedNode.failureNote} />
+                    </p>
+                  </CalloutBox>
+                </div>
+              </div>
+
+              <p className="mt-4 text-[11px] text-slate-500 dark:text-slate-400">
+                Tap any other box on the diagram to inspect it.
+              </p>
+            </div>
+          )}
+        </div>
       </div>
-    </SurfaceCard>
-  );
+    );
 }

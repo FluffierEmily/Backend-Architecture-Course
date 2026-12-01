@@ -283,7 +283,7 @@ function ProjectsPlaceholder() {
 export function CodeComparisonPlaceholder() {
   return (
     <div
-      className={`${CARD} space-y-4 p-4 sm:p-6`}
+      className="space-y-4"
       role="status"
       aria-live="polite"
       aria-label="Loading code comparison"
