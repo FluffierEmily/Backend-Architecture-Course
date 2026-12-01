@@ -65,7 +65,7 @@ describe('Vite optimizations: pre-highlighting, SEO metadata, prerendering, and 
   });
 
   it('supports deep links for module steps, compare tabs, simulator scenarios, and term drawer', async () => {
-    // 1. Module step deep link opens the requested step and updates ?step= on step selection
+    // 1. Module step deep link opens the requested step and updates ?step= via sidebar step links
     const modRender = render(
       <MemoryRouter initialEntries={['/modules/microservices?step=code']}>
         <LocationProbe />
@@ -73,17 +73,18 @@ describe('Vite optimizations: pre-highlighting, SEO metadata, prerendering, and 
       </MemoryRouter>
     );
     expect(await screen.findByText(/Problematic vs\. Refactored Examples/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /step 3 of 6/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /step 3 of 6/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /all sections/i })).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /step 3 of 6/i }));
-    fireEvent.click(screen.getByRole('button', { name: /4\. best practices & pitfalls/i }));
+    fireEvent.click(screen.getByRole('button', { name: /open navigation sidebar/i }));
+    expect(screen.getByRole('link', { name: /3\. code/i })).toHaveAttribute('aria-current', 'page');
+    fireEvent.click(screen.getByRole('link', { name: /4\. dos & don'ts/i }));
     expect(screen.getByTestId('location-probe')).toHaveTextContent(
       '/modules/microservices?step=practices'
     );
     modRender.unmount();
 
-    // 2. Compare step deep link opens the requested tab without an All Sections toggle
+    // 2. Compare step deep link opens the requested tab without an All Sections toggle, and Next advances traffic tier before next step
     const compareRender = render(
       <MemoryRouter initialEntries={['/compare?step=sizing-adr']}>
         <LocationProbe />
@@ -98,6 +99,15 @@ describe('Vite optimizations: pre-highlighting, SEO metadata, prerendering, and 
     expect(screen.queryByRole('button', { name: /all sections/i })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: /3\. cost intuition/i }));
     expect(screen.getByTestId('location-probe')).toHaveTextContent('/compare?step=cost');
+    // Cost step: Next advances 10k -> 10M before moving to Step 4 (sizing-adr)
+    fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+    expect(screen.getByRole('button', { name: /10M req \/ mo/i })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(screen.getByTestId('location-probe')).toHaveTextContent('/compare?step=cost');
+    fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+    expect(screen.getByTestId('location-probe')).toHaveTextContent('/compare?step=sizing-adr');
     compareRender.unmount();
 
     // 3. Simulator scenario deep link (?scenario=sim-fintech-platform) updates on scenario switch

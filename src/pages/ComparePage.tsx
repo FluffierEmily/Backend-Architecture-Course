@@ -942,7 +942,14 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
 
           <button
             type="button"
-            onClick={() => goToStep(stepIdx + 1)}
+            onClick={() => {
+              if (activeStep === 'cost' && trafficTier === '10k') {
+                setTrafficTier('10m');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+              }
+              goToStep(stepIdx + 1);
+            }}
             className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
           >
             Next

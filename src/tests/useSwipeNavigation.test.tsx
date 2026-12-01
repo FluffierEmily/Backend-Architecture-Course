@@ -196,15 +196,21 @@ describe('useSwipeNavigation', () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByText(/Step 1 of 6/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 2, name: /overview & real-world story/i })
+    ).toBeInTheDocument();
 
     // Swipe left on Step 1 -> advances to Step 2
     const heading = screen.getByRole('heading', { level: 1, name: /Modular Monolith/i });
     swipe(heading, { startX: 280, endX: 140 });
-    expect(screen.getByText(/Step 2 of 6/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: /interactive flow & mental models/i })
+    ).toBeInTheDocument();
 
     // Swipe right -> returns to Step 1
     swipe(heading, { startX: 120, endX: 260 });
-    expect(screen.getByText(/Step 1 of 6/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: /overview & real-world story/i })
+    ).toBeInTheDocument();
   });
 });

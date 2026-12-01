@@ -17,7 +17,7 @@ describe('AppRoutes integration — architecture modules and persistence', () =>
     window.scrollTo = (() => {}) as typeof window.scrollTo;
   });
 
-  it('renders all 4 architecture module pages with guided steps, Next buttons, and no All Sections toggle', async () => {
+  it('renders all 4 architecture module pages with sidebar step nav and lowest-level Next navigation', async () => {
     const slugs = [
       { slug: 'modular-monolith', heading: 'Modular Monolith' },
       { slug: 'microservices', heading: 'Microservices' },
@@ -28,8 +28,8 @@ describe('AppRoutes integration — architecture modules and persistence', () =>
     for (const { slug, heading } of slugs) {
       const { container, unmount } = renderAt(`/modules/${slug}`);
       expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
-      // Guided Steps starts cleanly on Step 1 with Foundations-style stepper and active heading only
-      expect(screen.getByRole('button', { name: /step 1 of 6/i })).toBeInTheDocument();
+      // First-level step nav lives in the sidebar, not as an in-page Step X of 6 dropdown or tabs
+      expect(screen.queryByRole('button', { name: /step 1 of 6/i })).not.toBeInTheDocument();
       expect(
         screen.getByRole('heading', { level: 2, name: /overview & real-world story/i })
       ).toBeInTheDocument();
@@ -40,26 +40,80 @@ describe('AppRoutes integration — architecture modules and persistence', () =>
       ).not.toBeInTheDocument();
       expect(container.querySelector('main .rounded-lg.border')).toBeNull();
 
-      // Stepping forward with "Next" reveals the full-width diagram and code comparison steps, cardless
+      // Open sidebar and confirm step sub-items are rendered with 1. Story active
+      fireEvent.click(screen.getByRole('button', { name: /open navigation sidebar/i }));
+      expect(screen.getByRole('link', { name: /1\. story/i })).toHaveAttribute(
+        'aria-current',
+        'page'
+      );
+      fireEvent.click(screen.getByRole('button', { name: /close navigation menu/i }));
+
+      // Stepping forward with "Next" from Step 1 reveals Step 2 (Visual Flow & Patterns)
       fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
       expect(screen.getByRole('button', { name: /simulate failure \/ spike/i })).toBeInTheDocument();
+      expect(screen.getByText(/Pattern 1 of/i)).toBeInTheDocument();
       expect(container.querySelector('main .rounded-lg.border')).toBeNull();
 
+      // Clicking "Next" on Pattern 1 advances to Pattern 2 (lowest nav level) instead of skipping to Step 3
       fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+      expect(screen.getByText(/Pattern 2 of/i)).toBeInTheDocument();
+      expect(
+        screen.queryByRole('heading', { level: 2, name: /problematic vs\. refactored examples/i })
+      ).not.toBeInTheDocument();
+
+      // Jump to Step 3 (Code) via sidebar link and verify cardless code step renders
+      fireEvent.click(screen.getByRole('button', { name: /open navigation sidebar/i }));
+      fireEvent.click(screen.getByRole('link', { name: /3\. code/i }));
       expect(await screen.findByText(/Problematic vs\. Refactored Examples/i)).toBeInTheDocument();
       expect(container.querySelector('main .rounded-lg.border')).toBeNull();
       unmount();
     }
   });
 
+  it('advances through every lowest-level step before moving to the next parent module step', async () => {
+    const { unmount } = renderAt('/modules/serverless?step=code');
+    expect(await screen.findByText(/Example 1 of 3/i)).toBeInTheDocument();
+
+    // Code step: Example 1 -> 2 -> 3 -> Step 4 (Practices: Best Practices)
+    fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+    expect(screen.getByText(/Example 2 of 3/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+    expect(screen.getByText(/Example 3 of 3/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+    expect(
+      screen.getByRole('heading', { level: 2, name: /best practices & pitfalls/i })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /best practices/i })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+
+    // Practices step: Best Practices -> Common Pitfalls -> Step 5 (Checks: Check 1)
+    fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+    expect(screen.getByRole('button', { name: /common pitfalls/i })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+    expect(screen.getByRole('heading', { level: 2, name: /test your intuition/i })).toBeInTheDocument();
+    expect(screen.getByText(/Check 1 of 2/i)).toBeInTheDocument();
+
+    // Checks step: Check 1 -> Check 2 -> Step 6 (Projects)
+    fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+    expect(screen.getByText(/Check 2 of 2/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+    expect(
+      screen.getByRole('heading', { level: 2, name: /self-paced serverless projects/i })
+    ).toBeInTheDocument();
+    unmount();
+  });
+
   it('persists the active page and selected elements across a simulated page refresh', async () => {
-    // 1. Open Serverless module, go to Step 3 (Code) via step dropdown, switch to Example 2 & Annotation 2
+    // 1. Open Serverless module, go to Step 3 (Code) via sidebar nav, switch to Example 2 & Annotation 2
     const firstVisit = renderAt('/modules/serverless');
     expect(await screen.findByRole('heading', { level: 1, name: 'Serverless' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /step 1 of 6/i }));
-    fireEvent.click(
-      screen.getByRole('button', { name: /3\. problematic vs\. refactored examples/i })
-    );
+    fireEvent.click(screen.getByRole('button', { name: /open navigation sidebar/i }));
+    fireEvent.click(screen.getByRole('link', { name: /3\. code/i }));
     fireEvent.click(await screen.findByRole('button', { name: /next code example/i }));
     expect(screen.getByText(/Example 2 of 3/i)).toBeInTheDocument();
 

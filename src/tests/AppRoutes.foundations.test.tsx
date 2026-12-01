@@ -148,10 +148,8 @@ describe('AppRoutes integration — foundations and diagrams', () => {
     // 2. Microservices Step 2 shows Saga forward + compensating actions diagram
     const ms = renderAt('/modules/microservices');
     expect(await screen.findByRole('heading', { level: 1, name: 'Microservices' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /step 1 of 6/i }));
-    fireEvent.click(
-      screen.getByRole('button', { name: /2\. interactive flow & mental models/i })
-    );
+    fireEvent.click(screen.getByRole('button', { name: /open navigation sidebar/i }));
+    fireEvent.click(screen.getByRole('link', { name: /2\. visual flow/i }));
     expect(
       screen.getByRole('img', { name: /saga workflow diagram showing reserve stock/i })
     ).toBeInTheDocument();
@@ -167,5 +165,43 @@ describe('AppRoutes integration — foundations and diagrams', () => {
       screen.getByRole('img', { name: /three-stage strangler fig migration diagram/i })
     ).toBeInTheDocument();
     compare.unmount();
+  });
+
+  it('advances Foundations Next button through labs and stack tabs before moving to the next section', async () => {
+    renderAt('/foundations/labs');
+    expect(
+      await screen.findByRole('tab', { name: /lab 1 · traffic spike/i })
+    ).toHaveAttribute('aria-selected', 'true');
+
+    // Labs: Lab 1 -> Lab 2 -> Lab 3 -> Languages & Databases (Languages tab)
+    fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+    expect(screen.getByRole('tab', { name: /lab 2 · circuit breaker/i })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+    expect(screen.getByRole('tab', { name: /lab 3 · availability math/i })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+    expect(
+      await screen.findByRole('heading', { name: /backend languages & database services/i })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /languages/i })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+
+    // Languages & Databases: Languages -> Databases -> Quick Glossary
+    fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+    expect(screen.getByRole('button', { name: /databases/i })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+    expect(
+      await screen.findByRole('heading', { name: /architecture terms you'll hear everywhere/i })
+    ).toBeInTheDocument();
   });
 });

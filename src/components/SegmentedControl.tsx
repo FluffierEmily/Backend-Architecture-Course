@@ -37,6 +37,7 @@ export function SegmentedControl<T extends string>({
           <button
             key={opt.value}
             type="button"
+            aria-pressed={isActive}
             onClick={() => onChange(opt.value)}
             className={`inline-flex items-center justify-center gap-1.5 rounded-sm px-3 py-2 transition sm:py-1.5 ${
               isActive

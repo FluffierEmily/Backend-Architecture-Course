@@ -14,6 +14,10 @@ interface MiniDecisionCheckProps {
   architectureName: string;
   checks: MiniDecisionCheckItem[];
   onCompleteCheck?: (checkId: string) => void;
+  activeIndex?: number;
+  onActiveIndexChange?: (nextIndex: number) => void;
+  showAll?: boolean;
+  onShowAllChange?: (nextShowAll: boolean) => void;
 }
 
 const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean';
@@ -29,17 +33,40 @@ export function MiniDecisionCheck({
   architectureName,
   checks,
   onCompleteCheck,
+  activeIndex: controlledActiveIndex,
+  onActiveIndexChange,
+  showAll: controlledShowAll,
+  onShowAllChange,
 }: MiniDecisionCheckProps) {
-  const [activeIndex, setActiveIndex] = usePersistedState<number>(
+  const [internalActiveIndex, setInternalActiveIndex] = usePersistedState<number>(
     `minicheck.${storageKey}.activeIndex`,
     0,
     (v): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < checks.length
   );
-  const [showAll, setShowAll] = usePersistedState<boolean>(
+  const [internalShowAll, setInternalShowAll] = usePersistedState<boolean>(
     `minicheck.${storageKey}.showAll`,
     false,
     isBoolean
   );
+  const activeIndex = controlledActiveIndex ?? internalActiveIndex;
+  const showAll = controlledShowAll ?? internalShowAll;
+
+  const setActiveIndex = (updater: number | ((prev: number) => number)) => {
+    const next = typeof updater === 'function' ? updater(activeIndex) : updater;
+    if (onActiveIndexChange) {
+      onActiveIndexChange(next);
+    } else {
+      setInternalActiveIndex(next);
+    }
+  };
+
+  const setShowAll = (next: boolean) => {
+    if (onShowAllChange) {
+      onShowAllChange(next);
+    } else {
+      setInternalShowAll(next);
+    }
+  };
   const [answers, setAnswers] = usePersistedState<Record<string, boolean>>(
     `minicheck.${storageKey}.answers`,
     {},

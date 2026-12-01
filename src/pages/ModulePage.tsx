@@ -3,6 +3,7 @@ import {
   Suspense,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ComponentType,
 } from 'react';
@@ -13,7 +14,6 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
-  ChevronRight,
   Code2,
   FolderGit2,
   GitBranch,
@@ -22,7 +22,12 @@ import {
   ThumbsDown,
   ThumbsUp,
 } from 'lucide-react';
-import { ARCHITECTURE_META, ARCHITECTURE_META_BY_ID } from '../data/courseMeta';
+import {
+  ARCHITECTURE_META,
+  ARCHITECTURE_META_BY_ID,
+  MODULE_STEPS,
+  type ModuleStepId,
+} from '../data/courseMeta';
 import { getLoadedArchitectureModule, loadArchitectureModule } from '../data/architectures/loaders';
 import type { ArchitectureId, ArchitectureModule, CodeComparisonItem } from '../types/course';
 import { ArchitectureDiagram } from '../components/ArchitectureDiagram';
@@ -43,7 +48,7 @@ import { StepProgressNav } from '../components/StepProgressNav';
 import type { CourseProgressState } from '../hooks/useCourseProgress';
 import { usePersistedState } from '../hooks/usePersistedState';
 import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
-import { loadCodeComparison, prefetchCodeComparison } from '../routes/prefetch';
+import { loadCodeComparison } from '../routes/prefetch';
 
 const CodeComparison = lazy(() =>
   loadCodeComparison().then((m) => ({ default: m.CodeComparison }))
@@ -61,41 +66,6 @@ interface ModulePageProps {
     onInspect?: (id: string) => void;
   }>;
 }
-
-const MODULE_STEPS = [
-  {
-    id: 'story',
-    shortLabel: '1. Story',
-    fullLabel: 'Overview & Real-World Story',
-  },
-  {
-    id: 'diagram',
-    shortLabel: '2. Visual Flow',
-    fullLabel: 'Interactive Flow & Mental Models',
-  },
-  {
-    id: 'code',
-    shortLabel: '3. Code',
-    fullLabel: 'Problematic vs. Refactored Examples',
-  },
-  {
-    id: 'practices',
-    shortLabel: "4. Dos & Don'ts",
-    fullLabel: 'Best Practices & Pitfalls',
-  },
-  {
-    id: 'checks',
-    shortLabel: '5. Quick Check',
-    fullLabel: 'Test Your Intuition',
-  },
-  {
-    id: 'projects',
-    shortLabel: '6. Projects',
-    fullLabel: 'Self-Paced Practice Projects',
-  },
-] as const;
-
-type ModuleStepId = (typeof MODULE_STEPS)[number]['id'];
 
 function getStepHeaderContent(stepId: ModuleStepId, mod: ArchitectureModule) {
   switch (stepId) {
@@ -232,6 +202,8 @@ interface ModulePageContentProps extends ModulePageProps {
   mod: ArchitectureModule;
 }
 
+const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean';
+
 function ModulePageContent({
   mod,
   progress,
@@ -243,16 +215,12 @@ function ModulePageContent({
   codeComparisonComponent,
 }: ModulePageContentProps) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const patternsSectionRef = useRef<HTMLElement | null>(null);
   const keyPrefix = `module.${mod.id}`;
   const [stepIdx, setStepIdx] = usePersistedState<number>(
     `${keyPrefix}.stepIdx`,
     0,
     (v): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < MODULE_STEPS.length
-  );
-  const [visitedSteps, setVisitedSteps] = usePersistedState<number[]>(
-    `${keyPrefix}.visitedSteps`,
-    [0],
-    isNumberArray
   );
 
   // Support deep linking via ?step=<story|diagram|code|practices|checks|projects>
@@ -263,12 +231,10 @@ function ModulePageContent({
   useEffect(() => {
     if (requestedStepIdx >= 0) {
       setStepIdx(requestedStepIdx);
-      setVisitedSteps((prev) => (prev.includes(requestedStepIdx) ? prev : [...prev, requestedStepIdx]));
     }
-  }, [requestedStepIdx, setStepIdx, setVisitedSteps]);
+  }, [requestedStepIdx, setStepIdx]);
 
   const syncStepParam = (nextStepId: ModuleStepId) => {
-    if (!searchParams.has('step')) return;
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
@@ -281,7 +247,6 @@ function ModulePageContent({
 
   const selectStep = (nextIndex: number) => {
     setStepIdx(nextIndex);
-    setVisitedSteps((prev) => (prev.includes(nextIndex) ? prev : [...prev, nextIndex]));
     const target = MODULE_STEPS[nextIndex];
     if (target) {
       syncStepParam(target.id);
@@ -314,6 +279,17 @@ function ModulePageContent({
     'do',
     isPracticeTab
   );
+  const [checkIdx, setCheckIdx] = usePersistedState<number>(
+    `minicheck.${mod.id}.activeIndex`,
+    0,
+    (v): v is number =>
+      typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < mod.miniChecks.length
+  );
+  const [checksShowAll, setChecksShowAll] = usePersistedState<boolean>(
+    `minicheck.${mod.id}.showAll`,
+    false,
+    isBoolean
+  );
 
   const currentIdx = ARCHITECTURE_META.findIndex((m) => m.id === mod.id);
   const prevMod = currentIdx > 0 ? ARCHITECTURE_META[currentIdx - 1] : null;
@@ -325,7 +301,8 @@ function ModulePageContent({
 
   const effectiveViewMode: 'guided' | 'all' = isPrerender ? 'all' : 'guided';
   const effectiveStepIdx = requestedStepIdx >= 0 ? requestedStepIdx : stepIdx;
-  const activeStep: ModuleStepId = MODULE_STEPS[effectiveStepIdx].id;
+  const activeStepMeta = MODULE_STEPS[effectiveStepIdx];
+  const activeStep: ModuleStepId = activeStepMeta.id;
   const isVisible = (id: ModuleStepId) => effectiveViewMode === 'all' || activeStep === id;
 
   const goToStep = (nextIndex: number) => {
@@ -343,6 +320,30 @@ function ModulePageContent({
     setVisitedCodes((prev) => (prev.includes(index) ? prev : [...prev, index]));
   };
 
+  const handleNext = () => {
+    if (activeStep === 'diagram' && conceptIdx < mod.deepDiveConcepts.length - 1) {
+      selectConcept(conceptIdx + 1);
+      patternsSectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (activeStep === 'code' && codeIdx < mod.codeComparisons.length - 1) {
+      selectCode(codeIdx + 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (activeStep === 'practices' && practiceTab === 'do') {
+      setPracticeTab('avoid');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (activeStep === 'checks' && !checksShowAll && checkIdx < mod.miniChecks.length - 1) {
+      setCheckIdx(checkIdx + 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    goToStep(effectiveStepIdx + 1);
+  };
+
   const activeConcept = mod.deepDiveConcepts[conceptIdx] ?? mod.deepDiveConcepts[0];
   const activeCodeItem = mod.codeComparisons[codeIdx] ?? mod.codeComparisons[0];
   const activeStepHeader = getStepHeaderContent(activeStep, mod);
@@ -350,16 +351,6 @@ function ModulePageContent({
   const completedMilestonesSet = useMemo(
     () => new Set(progress.completedMilestones),
     [progress.completedMilestones]
-  );
-
-  const stepNavItems = useMemo(
-    () =>
-      MODULE_STEPS.map((step, idx) => ({
-        id: step.id,
-        label: step.fullLabel,
-        visited: visitedSteps.includes(idx) || idx === effectiveStepIdx,
-      })),
-    [visitedSteps, effectiveStepIdx]
   );
 
   const conceptNavItems = useMemo(
@@ -429,6 +420,11 @@ function ModulePageContent({
               <span>
                 Module {mod.order} of {ARCHITECTURE_META.length}
               </span>
+              {effectiveViewMode === 'guided' && (
+                <span className="text-slate-400 dark:text-slate-500">
+                  · {activeStepMeta.numberedLabel}
+                </span>
+              )}
               {isCompleted && (
                 <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
                   · <CheckCircle2 className="h-3.5 w-3.5" /> Completed
@@ -445,21 +441,9 @@ function ModulePageContent({
         </div>
       </header>
 
-      {/* Foundations-style Step Navigator + Active Item Heading */}
+      {/* Active Section Heading (First-level step navigation lives in the sidebar) */}
       {effectiveViewMode === 'guided' && (
-        <div className="pt-4 sm:pt-5">
-          <StepProgressNav
-            items={stepNavItems}
-            activeIndex={effectiveStepIdx}
-            onSelect={selectStep}
-            onHoverItem={(idx) => {
-              if (MODULE_STEPS[idx]?.id === 'code') prefetchCodeComparison();
-            }}
-            noun="Step"
-            prevLabel="Previous step"
-            nextLabel="Next step"
-          />
-
+        <div className="pt-5 sm:pt-6">
           <StepHeading
             icon={activeStepHeader.icon}
             title={activeStepHeader.title}
@@ -567,6 +551,7 @@ function ModulePageContent({
 
           <section
             id="concepts"
+            ref={patternsSectionRef}
             className="space-y-5 border-t border-stone-200 pt-7 dark:border-slate-700/80"
           >
             <div>
@@ -628,21 +613,6 @@ function ModulePageContent({
                     triggerLabel="How to Implement"
                     className="mt-4"
                   />
-                )}
-
-                {conceptIdx < mod.deepDiveConcepts.length - 1 && (
-                  <div className="mt-6 flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => selectConcept(conceptIdx + 1)}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-stone-200/75 px-4 py-2.5 text-xs font-bold text-slate-800 transition hover:bg-stone-200 sm:w-auto sm:py-2 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                    >
-                      <span className="truncate">
-                        Next Pattern: {mod.deepDiveConcepts[conceptIdx + 1].title}
-                      </span>
-                      <ChevronRight className="h-4 w-4 shrink-0" />
-                    </button>
-                  </div>
                 )}
               </div>
             ) : (
@@ -864,6 +834,10 @@ function ModulePageContent({
             architectureName={mod.shortName}
             checks={mod.miniChecks}
             onCompleteCheck={onCompleteMiniCheck}
+            activeIndex={checkIdx}
+            onActiveIndexChange={setCheckIdx}
+            showAll={checksShowAll}
+            onShowAllChange={setChecksShowAll}
           />
         </section>
       )}
@@ -905,7 +879,7 @@ function ModulePageContent({
 
           <button
             type="button"
-            onClick={() => goToStep(effectiveStepIdx + 1)}
+            onClick={handleNext}
             className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
           >
             Next

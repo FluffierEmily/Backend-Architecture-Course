@@ -258,12 +258,28 @@ function MetricTooltipCell({
   );
 }
 
-export function StackComparisonSection() {
-  const [category, setCategory] = usePersistedState<StackCategoryId>(
+interface StackComparisonSectionProps {
+  category?: StackCategoryId;
+  onCategoryChange?: (next: StackCategoryId) => void;
+}
+
+export function StackComparisonSection({
+  category: controlledCategory,
+  onCategoryChange,
+}: StackComparisonSectionProps = {}) {
+  const [internalCategory, setInternalCategory] = usePersistedState<StackCategoryId>(
     'foundations.stackCategory',
     'languages',
     isStackCategory
   );
+  const category = controlledCategory ?? internalCategory;
+  const setCategory = (next: StackCategoryId) => {
+    if (onCategoryChange) {
+      onCategoryChange(next);
+    } else {
+      setInternalCategory(next);
+    }
+  };
   const [openIds, setOpenIds] = useState<string[]>([
     BACKEND_LANGUAGES[0].id,
     DATABASE_SERVICES[0].id,
