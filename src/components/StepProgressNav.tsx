@@ -152,25 +152,22 @@ export function StepProgressNav({
 
       {/* Quiet Segmented Progress Track */}
       <div className="flex gap-1.5" aria-hidden="true">
-        {items.map((item, idx) => {
-          const status = item.status ?? (item.visited ? 'visited' : undefined);
-          return (
-            <button
-              key={item.id}
-              type="button"
-              tabIndex={-1}
-              title={`${idx + 1}. ${item.label}`}
-              onClick={() => handleSelect(idx)}
-              className={`h-1.5 flex-1 rounded-xs transition-colors ${
-                idx === clampedIndex
-                  ? 'bg-indigo-500'
-                  : status
-                    ? TRACK_COLOR_BY_STATUS[status]
-                    : 'bg-stone-200 hover:bg-stone-300 dark:bg-slate-700/80 dark:hover:bg-slate-600'
-              }`}
-            />
-          );
-        })}
+        {items.map((item, idx) => (
+          <button
+            key={item.id}
+            type="button"
+            tabIndex={-1}
+            title={`${idx + 1}. ${item.label}`}
+            onClick={() => handleSelect(idx)}
+            className={`h-1.5 flex-1 rounded-xs transition-colors ${
+              idx === clampedIndex
+                ? 'bg-indigo-500'
+                : item.status || item.visited
+                  ? TRACK_COLOR_BY_STATUS[item.status ?? 'visited']
+                  : 'bg-stone-200 hover:bg-stone-300 dark:bg-slate-700/80 dark:hover:bg-slate-600'
+            }`}
+          />
+        ))}
       </div>
     </div>
   );

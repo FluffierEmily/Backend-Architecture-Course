@@ -72,89 +72,91 @@ interface CodeLineProps {
   ) => void;
 }
 
-const CodeLine = memo(function CodeLine({
-  line,
-  lineNumber,
-  side,
-  isQuizLine,
-  visualState,
-  matchedAnnotations,
-  nextAnnotation,
-  activeAnnotation,
-  isExpanded,
-  onLineClick,
-}: CodeLineProps) {
-  const isProblem = side === 'problem';
-  const isInteractive = isQuizLine || Boolean(matchedAnnotations?.length);
+const CodeLine = memo(
+  function CodeLine({
+    line,
+    lineNumber,
+    side,
+    isQuizLine,
+    visualState,
+    matchedAnnotations,
+    nextAnnotation,
+    activeAnnotation,
+    isExpanded,
+    onLineClick,
+  }: CodeLineProps) {
+    const isProblem = side === 'problem';
+    const isInteractive = isQuizLine || Boolean(matchedAnnotations?.length);
 
-  let highlightClasses =
-    visualState === 'quiz'
-      ? 'border-l-2 border-transparent hover:bg-indigo-500/10 cursor-pointer'
-      : 'border-l-2 border-transparent hover:bg-white/[0.03]';
-  if (visualState === 'active') {
-    highlightClasses = isProblem
-      ? 'border-l-4 border-rose-400 bg-rose-500/15 hover:bg-rose-500/20 cursor-pointer'
-      : 'border-l-4 border-emerald-400 bg-emerald-500/15 hover:bg-emerald-500/20 cursor-pointer';
-  } else if (visualState === 'other') {
-    highlightClasses = isProblem
-      ? 'border-l-2 border-rose-400/55 bg-rose-500/[0.08] hover:bg-rose-500/15 cursor-pointer'
-      : 'border-l-2 border-emerald-400/55 bg-emerald-500/[0.08] hover:bg-emerald-500/15 cursor-pointer';
-  }
+    let highlightClasses =
+      visualState === 'quiz'
+        ? 'border-l-2 border-transparent hover:bg-indigo-500/10 cursor-pointer'
+        : 'border-l-2 border-transparent hover:bg-white/[0.03]';
+    if (visualState === 'active') {
+      highlightClasses = isProblem
+        ? 'border-l-4 border-rose-400 bg-rose-500/15 hover:bg-rose-500/20 cursor-pointer'
+        : 'border-l-4 border-emerald-400 bg-emerald-500/15 hover:bg-emerald-500/20 cursor-pointer';
+    } else if (visualState === 'other') {
+      highlightClasses = isProblem
+        ? 'border-l-2 border-rose-400/55 bg-rose-500/[0.08] hover:bg-rose-500/15 cursor-pointer'
+        : 'border-l-2 border-emerald-400/55 bg-emerald-500/[0.08] hover:bg-emerald-500/15 cursor-pointer';
+    }
 
-  const lineTitle = isQuizLine
-    ? `Check line ${lineNumber}`
-    : nextAnnotation
-    ? `Show comment: ${nextAnnotation.label}`
-    : isExpanded && activeAnnotation
-    ? `Hide comment: ${activeAnnotation.label}`
-    : undefined;
+    const lineTitle = isQuizLine
+      ? `Check line ${lineNumber}`
+      : nextAnnotation
+      ? `Show comment: ${nextAnnotation.label}`
+      : isExpanded && activeAnnotation
+      ? `Hide comment: ${activeAnnotation.label}`
+      : undefined;
 
-  return (
-    <div
-      onClick={
-        isInteractive ? () => onLineClick(side, lineNumber, matchedAnnotations) : undefined
-      }
-      role={isInteractive ? 'button' : undefined}
-      tabIndex={isInteractive ? 0 : undefined}
-      aria-expanded={!isQuizLine && isInteractive ? isExpanded : undefined}
-      onKeyDown={
-        isInteractive
-          ? (e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onLineClick(side, lineNumber, matchedAnnotations);
+    return (
+      <div
+        onClick={
+          isInteractive ? () => onLineClick(side, lineNumber, matchedAnnotations) : undefined
+        }
+        role={isInteractive ? 'button' : undefined}
+        tabIndex={isInteractive ? 0 : undefined}
+        aria-expanded={!isQuizLine && isInteractive ? isExpanded : undefined}
+        onKeyDown={
+          isInteractive
+            ? (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onLineClick(side, lineNumber, matchedAnnotations);
+                }
               }
-            }
-          : undefined
-      }
-      title={lineTitle}
-      className={`flex px-2.5 transition-colors sm:px-3.5 ${
-        isInteractive
-          ? 'py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-indigo-400 sm:py-0.5'
-          : 'py-0.5'
-      } ${highlightClasses}`}
-    >
-      <span className="mr-2.5 inline-block w-5 shrink-0 select-none text-right text-[11px] text-slate-500 sm:mr-4 sm:w-6 sm:text-xs">
-        {lineNumber}
-      </span>
-      <span className="min-w-0 flex-1 whitespace-pre lg:whitespace-pre-wrap lg:break-words">
-        {line.length === 0 ? (
-          '\n'
-        ) : (
-          line.map((token, key) =>
-            typeof token === 'string' ? (
-              <span key={key}>{token}</span>
-            ) : (
-              <span key={key} style={HIGHLIGHT_PALETTE[token[1]]}>
-                {token[0]}
-              </span>
+            : undefined
+        }
+        title={lineTitle}
+        className={`flex px-2.5 transition-colors sm:px-3.5 ${
+          isInteractive
+            ? 'py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-indigo-400 sm:py-0.5'
+            : 'py-0.5'
+        } ${highlightClasses}`}
+      >
+        <span className="mr-2.5 inline-block w-5 shrink-0 select-none text-right text-[11px] text-slate-500 sm:mr-4 sm:w-6 sm:text-xs">
+          {lineNumber}
+        </span>
+        <span className="min-w-0 flex-1 whitespace-pre lg:whitespace-pre-wrap lg:break-words">
+          {line.length === 0 ? (
+            '\n'
+          ) : (
+            line.map((token, key) =>
+              typeof token === 'string' ? (
+                <span key={key}>{token}</span>
+              ) : (
+                <span key={key} style={HIGHLIGHT_PALETTE[token[1]]}>
+                  {token[0]}
+                </span>
+              )
             )
-          )
-        )}
-      </span>
-    </div>
-  );
-});
+          )}
+        </span>
+      </div>
+    );
+  }
+);
 
 interface CodeAnnotationCommentProps {
   annotation: CodeAnnotation;
