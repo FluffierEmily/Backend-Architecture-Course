@@ -37,7 +37,8 @@ describe('DecisionSimulator', () => {
   });
 
   it('allows switching scenarios and comparing all 4 architectures', () => {
-    render(<DecisionSimulator completedChoices={{}} onRecordChoice={vi.fn()} />);
+    const { container } = render(<DecisionSimulator completedChoices={{}} onRecordChoice={vi.fn()} />);
+    expect(container.querySelector('.rounded-lg.border')).toBeNull();
 
     const secondScenario = SIMULATOR_SCENARIOS[1];
     fireEvent.click(screen.getByRole('button', { name: /next case/i }));
@@ -53,5 +54,6 @@ describe('DecisionSimulator', () => {
     expect(
       screen.getByText(secondScenario.outcomes['modular-monolith'].headline)
     ).toBeInTheDocument();
+    expect(container.querySelector('.rounded-lg.border')).toBeNull();
   });
 });

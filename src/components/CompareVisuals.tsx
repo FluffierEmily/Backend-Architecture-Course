@@ -3,11 +3,11 @@ import { Link } from 'react-router-dom';
 import { ARCHITECTURE_META } from '../data/courseMeta';
 import { ArchitectureIcon, ArchitectureIconGlyph, ARCHITECTURE_VISUALS } from './ArchitectureIcon';
 import { D } from './diagramTokens';
-import { DiagramFrame, SurfaceCard } from './SurfaceCard';
+import { DiagramFrame } from './SurfaceCard';
 
 export const ArchitectureDecisionFlowchart = memo(function ArchitectureDecisionFlowchart() {
   return (
-    <SurfaceCard padding="md">
+    <section className="pt-2">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2 sm:mb-4">
         <div>
           <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
@@ -123,7 +123,7 @@ export const ArchitectureDecisionFlowchart = memo(function ArchitectureDecisionF
           </Fragment>
         ))}
       </div>
-    </SurfaceCard>
+    </section>
   );
 });
 

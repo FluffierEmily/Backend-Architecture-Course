@@ -12,7 +12,6 @@ import type {
 import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
 import { SegmentedControl } from './SegmentedControl';
-import { SubPanel } from './SurfaceCard';
 
 const TONE_BADGE_CLASS: Record<StackRatingTone, string> = {
   strong:
@@ -367,13 +366,13 @@ export function StackComparisonSection({
           Swipe horizontally to compare all columns.
         </p>
 
-        <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white shadow-xs md:overflow-x-visible dark:border-slate-700/80 dark:bg-[#162033]">
+        <div className="overflow-x-auto border-y border-stone-200 md:overflow-x-visible dark:border-slate-800">
           <table className="w-full min-w-[680px] border-collapse text-left text-sm md:min-w-0">
             <thead>
-              <tr className="border-b border-stone-200 dark:border-slate-700/80">
+              <tr className="border-b border-stone-200 dark:border-slate-800">
                 <th
                   scope="col"
-                  className="sticky left-0 z-10 w-40 bg-white px-3 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-500 shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] sm:w-44 sm:px-3.5 md:shadow-none dark:bg-[#162033] dark:text-slate-400 dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.45)] md:dark:shadow-none"
+                  className="sticky left-0 z-10 w-40 bg-[#faf9f6] py-3 pl-0 pr-3 text-[11px] font-bold uppercase tracking-wide text-slate-500 shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] sm:w-44 sm:pr-3.5 md:shadow-none dark:bg-[#0f172a] dark:text-slate-400 dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.45)] md:dark:shadow-none"
                 >
                   {itemColumnHeader}
                 </th>
@@ -389,15 +388,15 @@ export function StackComparisonSection({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-200 dark:divide-slate-700/70">
+            <tbody className="divide-y divide-stone-200 dark:divide-slate-800">
               {entries.map((entry) => (
                 <tr
                   key={entry.id}
-                  className="transition-colors hover:bg-stone-50/70 dark:hover:bg-slate-800/35"
+                  className="transition-colors hover:bg-stone-200/35 dark:hover:bg-slate-800/35"
                 >
                   <th
                     scope="row"
-                    className="sticky left-0 z-10 bg-white px-3 py-3 align-middle shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] sm:px-3.5 md:shadow-none dark:bg-[#162033] dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.45)] md:dark:shadow-none"
+                    className="sticky left-0 z-10 bg-[#faf9f6] py-3 pl-0 pr-3 align-middle shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] sm:pr-3.5 md:shadow-none dark:bg-[#0f172a] dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.45)] md:dark:shadow-none"
                   >
                     <button
                       type="button"
@@ -450,13 +449,13 @@ export function StackComparisonSection({
           <button
             type="button"
             onClick={toggleAllInCategory}
-            className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-stone-50 dark:border-slate-700 dark:bg-[#162033] dark:text-slate-200 dark:hover:bg-slate-800"
+            className="rounded-md border border-stone-300 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-stone-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             {allOpen ? 'Collapse All' : 'Expand All'}
           </button>
         </div>
 
-        <div className="divide-y divide-stone-200 overflow-hidden rounded-lg border border-stone-200 bg-white shadow-xs dark:divide-slate-700/70 dark:border-slate-700/80 dark:bg-[#162033]">
+        <div className="divide-y divide-stone-200 border-y border-stone-200 dark:divide-slate-800 dark:border-slate-800">
           {entries.map((entry) => {
             const isOpen = openIds.includes(entry.id);
             const triggerId = `stack-trigger-${entry.id}`;
@@ -477,20 +476,20 @@ export function StackComparisonSection({
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => toggleItem(entry.id)}
-                    className="flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left transition hover:bg-stone-50/80 sm:px-5 dark:hover:bg-slate-800/40"
+                    className="group flex w-full items-center justify-between gap-4 py-3.5 text-left transition"
                   >
                     <div className="flex min-w-0 flex-wrap items-center gap-2">
-                      <span className="text-sm font-extrabold text-slate-900 sm:text-base dark:text-white">
+                      <span className="text-sm font-extrabold text-slate-900 transition group-hover:text-indigo-600 sm:text-base dark:text-white dark:group-hover:text-indigo-300">
                         {entry.name}
                       </span>
-                      <span className="rounded-sm bg-stone-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                      <span className="rounded-sm bg-stone-200/70 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                         {entry.examples}
                       </span>
                     </div>
 
                     <ChevronDown
                       aria-hidden="true"
-                      className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 dark:text-slate-500 ${
+                      className={`h-4 w-4 shrink-0 text-slate-400 transition duration-200 group-hover:text-indigo-600 dark:text-slate-500 dark:group-hover:text-indigo-400 ${
                         isOpen ? 'rotate-180 text-indigo-600 dark:text-indigo-400' : ''
                       }`}
                     />
@@ -502,13 +501,13 @@ export function StackComparisonSection({
                     id={panelId}
                     role="region"
                     aria-labelledby={triggerId}
-                    className="space-y-4 border-t border-stone-200/80 bg-stone-50/40 px-4 py-4 sm:px-5 sm:py-5 dark:border-slate-700/70 dark:bg-[#0f172a]/35"
+                    className="space-y-4 pb-5 pt-1"
                   >
                     <p className="text-sm leading-7 text-slate-700 dark:text-slate-200">
                       <CourseText text={entry.explainer.overview} />
                     </p>
 
-                    <SubPanel padding="sm" className="space-y-2">
+                    <div className="space-y-2">
                       <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                         <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                         Best Fit For
@@ -526,7 +525,7 @@ export function StackComparisonSection({
                           </li>
                         ))}
                       </ul>
-                    </SubPanel>
+                    </div>
 
                     <CalloutBox
                       type="warning"

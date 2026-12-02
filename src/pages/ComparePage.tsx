@@ -12,7 +12,6 @@ import { ArchitectureIconBadge } from '../components/ArchitectureIcon';
 import { CalloutBox } from '../components/CalloutBox';
 import { CourseText } from '../components/CourseText';
 import { SegmentedControl } from '../components/SegmentedControl';
-import { SubPanel, SurfaceCard } from '../components/SurfaceCard';
 
 interface PriorityFilter {
   id: string;
@@ -300,7 +299,7 @@ const SizingEstimator = memo(function SizingEstimator() {
         : 'Sustained high throughput calls for CDN and cache layers, read replicas or specialized stores, event-driven buffering for bursts, and independent scaling of hot services.';
 
   return (
-    <SurfaceCard>
+    <section>
       <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
         Quantify Before You Architect
       </p>
@@ -311,8 +310,8 @@ const SizingEstimator = memo(function SizingEstimator() {
         <CourseText text="Before choosing distributed infrastructure, estimate your actual QPS, burstiness, and daily egress. Most teams overestimate traffic by 10x." />
       </p>
 
-      <div className="mt-5 grid gap-4 sm:mt-6 sm:gap-5 lg:grid-cols-2">
-        <SubPanel className="space-y-4">
+      <div className="mt-5 grid gap-6 sm:mt-6 lg:grid-cols-2 lg:gap-8">
+        <div className="space-y-4">
           <div>
             <div className="flex justify-between text-xs font-semibold">
               <label htmlFor="dau-slider" className="text-slate-700 dark:text-slate-200">
@@ -397,11 +396,11 @@ const SizingEstimator = memo(function SizingEstimator() {
               />
             </div>
           </div>
-        </SubPanel>
+        </div>
 
-        <SubPanel className="flex flex-col justify-between">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-sm border border-stone-200 bg-white p-3 dark:border-slate-700 dark:bg-[#162033]">
+        <div className="flex flex-col justify-between">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-4">
+            <div className="border-t border-stone-200 pt-3 dark:border-slate-800">
               <p className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">
                 Average QPS
               </p>
@@ -409,7 +408,7 @@ const SizingEstimator = memo(function SizingEstimator() {
                 {avgQps < 10 ? avgQps.toFixed(1) : Math.round(avgQps).toLocaleString()} req/s
               </p>
             </div>
-            <div className="rounded-sm border border-stone-200 bg-white p-3 dark:border-slate-700 dark:bg-[#162033]">
+            <div className="border-t border-stone-200 pt-3 dark:border-slate-800">
               <p className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">
                 Peak QPS
               </p>
@@ -418,7 +417,7 @@ const SizingEstimator = memo(function SizingEstimator() {
                 req/s
               </p>
             </div>
-            <div className="rounded-sm border border-stone-200 bg-white p-3 dark:border-slate-700 dark:bg-[#162033]">
+            <div className="border-t border-stone-200 pt-3 dark:border-slate-800">
               <p className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">
                 Monthly Volume
               </p>
@@ -426,7 +425,7 @@ const SizingEstimator = memo(function SizingEstimator() {
                 {(monthlyRequests / 1_000_000).toFixed(1)}M req/mo
               </p>
             </div>
-            <div className="rounded-sm border border-stone-200 bg-white p-3 dark:border-slate-700 dark:bg-[#162033]">
+            <div className="border-t border-stone-200 pt-3 dark:border-slate-800">
               <p className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">
                 Daily Egress
               </p>
@@ -441,13 +440,13 @@ const SizingEstimator = memo(function SizingEstimator() {
             title="Architecture Intuition:"
             inlineTitle
             compact
-            className="mt-4 leading-6"
+            className="mt-5 leading-6"
           >
             <CourseText text={sizingVerdict} />
           </CalloutBox>
-        </SubPanel>
+        </div>
       </div>
-    </SurfaceCard>
+    </section>
   );
 });
 
@@ -455,7 +454,7 @@ const AdrTemplateCard = memo(function AdrTemplateCard() {
   const { copied: adrCopied, copy } = useCopyToClipboard();
 
   return (
-    <SurfaceCard>
+    <section className="border-t border-stone-200 pt-7 dark:border-slate-800">
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
@@ -492,7 +491,7 @@ const AdrTemplateCard = memo(function AdrTemplateCard() {
       <pre className="mt-5 overflow-x-auto whitespace-pre-wrap break-words rounded-md border border-slate-800 bg-[#0b1120] p-3.5 font-mono text-[11px] leading-6 text-slate-200 sm:p-4 sm:text-xs lg:overflow-x-visible">
         {ADR_TEMPLATE_MD}
       </pre>
-    </SurfaceCard>
+    </section>
   );
 });
 
@@ -616,9 +615,9 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
 
       {/* STEP 1: Side-by-Side Matrix */}
       {isVisible('matrix') && (
-        <section className="space-y-5">
+        <section className="space-y-6">
           {/* Calm Priority Highlighter */}
-          <SurfaceCard padding="md">
+          <div>
             <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Highlight by Primary Constraint
             </p>
@@ -630,28 +629,28 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
                   onClick={() => setActivePriority(filter.id)}
                   className={`rounded-md px-3 py-2 text-xs font-semibold transition sm:px-3.5 ${activePriority === filter.id
                     ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'bg-stone-100 text-slate-700 hover:bg-stone-200 dark:bg-[#0f172a] dark:text-slate-300 dark:hover:bg-slate-800'
+                    : 'bg-stone-200/70 text-slate-700 hover:bg-stone-200 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-700/80'
                     }`}
                 >
                   {filter.label}
                 </button>
               ))}
             </div>
-            <p className="mt-4 text-sm leading-6 text-slate-600 dark:text-slate-300">
+            <p className="mt-3.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
               <CourseText text={currentFilter.tip} />
             </p>
-          </SurfaceCard>
+          </div>
 
           {/* Comparison Table */}
           <div className="space-y-1.5">
-            <p className="px-1 text-[11px] font-medium text-slate-500 md:hidden dark:text-slate-400">
+            <p className="px-0.5 text-[11px] font-medium text-slate-500 md:hidden dark:text-slate-400">
               Swipe horizontally to compare all 4 architectures.
             </p>
-            <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white shadow-xs md:overflow-x-visible dark:border-slate-700/80 dark:bg-[#162033]">
+            <div className="overflow-x-auto border-y border-stone-200 md:overflow-x-visible dark:border-slate-800">
               <table className="w-full min-w-[680px] border-collapse text-left text-sm md:min-w-0 md:table-fixed">
                 <thead>
-                  <tr className="border-b border-stone-200 dark:border-slate-700/80">
-                    <th className="sticky left-0 z-10 w-28 bg-white p-3 text-xs font-bold uppercase tracking-wider text-slate-500 shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] sm:w-36 md:shadow-none dark:bg-[#162033] dark:text-slate-400 dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.45)] md:dark:shadow-none">
+                  <tr className="border-b border-stone-200 dark:border-slate-800">
+                    <th className="sticky left-0 z-10 w-28 bg-[#faf9f6] py-3 pl-0 pr-3 text-xs font-bold uppercase tracking-wider text-slate-500 shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] sm:w-36 md:shadow-none dark:bg-[#0f172a] dark:text-slate-400 dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.45)] md:dark:shadow-none">
                       Dimension
                     </th>
                     {ARCHITECTURE_MODULES.map((mod) => {
@@ -685,10 +684,10 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
                     })}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-200 dark:divide-slate-700/70">
+                <tbody className="divide-y divide-stone-200 dark:divide-slate-800">
                   {COMPARISON_ROWS.map((row) => (
                     <tr key={row.label}>
-                      <td className="sticky left-0 z-10 bg-white p-3 text-xs font-semibold text-slate-500 shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] md:shadow-none dark:bg-[#162033] dark:text-slate-400 dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.45)] md:dark:shadow-none">
+                      <td className="sticky left-0 z-10 bg-[#faf9f6] py-3 pl-0 pr-3 text-xs font-semibold text-slate-500 shadow-[4px_0_8px_-4px_rgba(15,23,42,0.12)] md:shadow-none dark:bg-[#0f172a] dark:text-slate-400 dark:shadow-[4px_0_10px_-4px_rgba(0,0,0,0.45)] md:dark:shadow-none">
                         {row.label}
                       </td>
                       {ARCHITECTURE_MODULES.map((mod) => {
@@ -722,7 +721,7 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
 
       {/* STEP 2: Hybrid Architectures & Evolutionary Migration */}
       {isVisible('hybrids') && (
-        <section className="space-y-6">
+        <section className="space-y-8">
           <div>
             <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
               Real-World Architecture Is Rarely Pure
@@ -737,9 +736,12 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
           </div>
 
           {/* Common Hybrid Combos */}
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-3 md:gap-8">
             {HYBRID_COMBOS.map((combo) => (
-              <SurfaceCard key={combo.title} padding="sm">
+              <article
+                key={combo.title}
+                className="border-t border-stone-200 pt-4 dark:border-slate-800"
+              >
                 <div className="mb-3 flex items-center gap-2">
                   <ArchitectureIconBadge architectureId={combo.architectures[0]} size="sm" />
                   <span className="text-xs font-bold text-slate-400 dark:text-slate-500">+</span>
@@ -754,12 +756,12 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
                 <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
                   <CourseText text={combo.detail} />
                 </p>
-              </SurfaceCard>
+              </article>
             ))}
           </div>
 
-          {/* Strangler Fig Pattern Card */}
-          <SurfaceCard padding="md" className="lg:p-7">
+          {/* Strangler Fig Pattern */}
+          <div className="border-t border-stone-200 pt-7 dark:border-slate-800">
             <div className="flex items-start gap-3">
               <ArchitectureIconBadge architectureId="hybrid" size="md" className="mt-0.5" />
               <div>
@@ -774,11 +776,11 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
 
             <StranglerFigDiagram />
 
-            <div className="mt-5 grid gap-4 md:grid-cols-3">
+            <div className="mt-6 grid gap-6 md:grid-cols-3">
               {STRANGLER_STEPS.map((s) => (
                 <div
                   key={s.step}
-                  className="rounded-md border border-stone-200 bg-stone-50 p-4 dark:border-slate-700/80 dark:bg-[#0f172a]/70"
+                  className="border-t border-stone-200/90 pt-3.5 dark:border-slate-800"
                 >
                   <p className="text-xs font-bold text-indigo-600 dark:text-indigo-300">{s.step}</p>
                   <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-300">
@@ -789,7 +791,7 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
             </div>
 
             {/* How the Database Splits Safely */}
-            <div className="mt-6 border-t border-stone-200 pt-5 dark:border-slate-700/80">
+            <div className="mt-7 border-t border-stone-200 pt-6 dark:border-slate-800">
               <p className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
                 The Hardest Part · Splitting the Shared Database Safely
               </p>
@@ -797,11 +799,11 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
                 Routing HTTP URLs is the easy half of Strangler Fig. Extracting a module's tables
                 without downtime takes four steps:
               </p>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2">
                 {DB_SPLIT_STEPS.map((item) => (
                   <div
                     key={item.step}
-                    className="rounded-md border border-stone-200 bg-stone-50 p-3.5 dark:border-slate-700/80 dark:bg-[#0f172a]/70"
+                    className="border-t border-stone-200/90 pt-3 dark:border-slate-800"
                   >
                     <p className="text-xs font-bold text-slate-900 dark:text-white">
                       <CourseText text={item.step} />
@@ -813,14 +815,14 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
                 ))}
               </div>
             </div>
-          </SurfaceCard>
+          </div>
         </section>
       )}
 
       {/* STEP 3: Order-of-Magnitude Cost Intuition */}
       {isVisible('cost') && (
-        <section className="space-y-5">
-          <SurfaceCard>
+        <section className="space-y-6">
+          <div>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
@@ -847,9 +849,12 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
               {activeCostTier.summary}
             </p>
 
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <div className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-2">
               {activeCostTier.items.map((item) => (
-                <SubPanel key={item.id}>
+                <article
+                  key={item.id}
+                  className="border-t border-stone-200/90 pt-4 dark:border-slate-800"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Link
                       to={`/modules/${item.id}`}
@@ -869,13 +874,13 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
                       {item.monthlyRange}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <p className="mt-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
                     <strong>Main driver:</strong> <CourseText text={item.opsDriver} />
                   </p>
-                  <p className="mt-2.5 text-sm leading-6 text-slate-700 dark:text-slate-200">
+                  <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-200">
                     <CourseText text={item.note} />
                   </p>
-                </SubPanel>
+                </article>
               ))}
             </div>
 
@@ -887,13 +892,13 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
             >
               <CourseText text={activeCostTier.takeaway} />
             </CalloutBox>
-          </SurfaceCard>
+          </div>
         </section>
       )}
 
       {/* STEP 4: 5-Minute NFR Sizing Calculator & ADR Template */}
       {isVisible('sizing-adr') && (
-        <section className="space-y-6">
+        <section className="space-y-8">
           <SizingEstimator />
           <AdrTemplateCard />
         </section>

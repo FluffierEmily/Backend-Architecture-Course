@@ -10,7 +10,6 @@ import {
 import { StackComparisonSection } from '../components/StackComparisonSection';
 import { ArchitectureIcon } from '../components/ArchitectureIcon';
 import { CourseText } from '../components/CourseText';
-import { SurfaceCard } from '../components/SurfaceCard';
 import {
   FOUNDATION_SECTIONS,
   FOUNDATION_SECTION_BY_ID,
@@ -131,16 +130,19 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
               Plain-English definitions without textbook jargon.
             </p>
           </div>
-          <div className="grid gap-3.5 sm:grid-cols-2 sm:gap-4">
+          <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
             {BEGINNER_GLOSSARY.map((item) => (
-              <SurfaceCard key={item.term} padding="sm">
+              <article
+                key={item.term}
+                className="border-t border-stone-200/90 pt-4 dark:border-slate-800"
+              >
                 <h3 className="text-sm font-bold text-indigo-600 dark:text-indigo-300">
                   <CourseText text={item.term} />
                 </h3>
                 <p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
                   <CourseText text={item.meaning} />
                 </p>
-              </SurfaceCard>
+              </article>
             ))}
           </div>
         </section>
@@ -170,11 +172,7 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
       )}
 
       {activeSection === 'glossary' && (
-        <SurfaceCard
-          as="footer"
-          padding="sm"
-          className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4"
-        >
+        <footer className="mt-8 flex flex-col gap-3 border-t border-stone-200 pt-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 dark:border-slate-700/80">
           <button
             type="button"
             onClick={onMarkComplete}
@@ -197,7 +195,7 @@ export function FoundationsPage({ isCompleted, onMarkComplete }: FoundationsPage
             Next: 1. Modular Monolith
             <ArrowRight className="h-4 w-4" />
           </Link>
-        </SurfaceCard>
+        </footer>
       )}
     </div>
   );

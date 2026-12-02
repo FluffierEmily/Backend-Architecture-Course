@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Activity, AlertTriangle, CheckCircle2, RefreshCw, ShieldAlert, Zap } from 'lucide-react';
+import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
 import { D } from './diagramTokens';
-import { DiagramFrame, SubPanel } from './SurfaceCard';
+import { DiagramFrame } from './SurfaceCard';
 
 type BreakerState = 'closed' | 'open' | 'half-open';
 
@@ -262,10 +263,9 @@ export function CircuitBreakerLab() {
         </button>
       </div>
 
-      <SubPanel className="text-xs leading-6 text-slate-700 dark:text-slate-200">
-        <strong>Latest Request Log: </strong>
+      <CalloutBox type="neutral" title="Latest Request Log:" inlineTitle compact>
         {lastEvent}
-      </SubPanel>
+      </CalloutBox>
     </div>
   );
 }
@@ -298,8 +298,8 @@ export function AvailabilityAndOutboxLab() {
           </p>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          <SubPanel className="space-y-4">
+        <div className="grid gap-6 md:grid-cols-2">
+          <div className="space-y-4">
             <div>
               <div className="flex items-center justify-between text-xs font-semibold">
                 <label htmlFor="sync-hops-slider" className="text-slate-700 dark:text-slate-200">
@@ -333,7 +333,7 @@ export function AvailabilityAndOutboxLab() {
                     className={`rounded-sm px-3 py-1.5 font-mono text-xs font-bold transition ${
                       perServiceSlo === slo
                         ? 'bg-indigo-600 text-white'
-                        : 'bg-white text-slate-700 hover:bg-stone-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                        : 'bg-stone-200/70 text-slate-700 hover:bg-stone-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
                     }`}
                   >
                     {slo}%
@@ -341,9 +341,9 @@ export function AvailabilityAndOutboxLab() {
                 ))}
               </div>
             </div>
-          </SubPanel>
+          </div>
 
-          <div className="flex flex-col justify-between rounded-md border border-indigo-500/20 bg-indigo-500/[0.06] p-4">
+          <div className="flex flex-col justify-between border-l-4 border-indigo-500 bg-indigo-500/[0.08] px-4 py-3.5 sm:px-5 sm:py-4">
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Combined Endpoint Uptime
@@ -474,12 +474,12 @@ export function AvailabilityAndOutboxLab() {
           </svg>
         </DiagramFrame>
 
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="mt-5 grid gap-5 md:grid-cols-2">
           <div
-            className={`rounded-md border p-4 transition ${
+            className={`border-l-4 px-4 py-3.5 transition ${
               crashInjected
-                ? 'border-rose-500/40 bg-rose-500/10'
-                : 'border-stone-200 bg-stone-50 dark:border-slate-700/80 dark:bg-[#0f172a]/70'
+                ? 'border-rose-500 bg-rose-500/[0.08]'
+                : 'border-stone-300 bg-stone-200/35 dark:border-slate-700 dark:bg-slate-800/40'
             }`}
           >
             <p className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
@@ -502,10 +502,10 @@ export function AvailabilityAndOutboxLab() {
           </div>
 
           <div
-            className={`rounded-md border p-4 transition ${
+            className={`border-l-4 px-4 py-3.5 transition ${
               crashInjected
-                ? 'border-emerald-500/40 bg-emerald-500/10'
-                : 'border-stone-200 bg-stone-50 dark:border-slate-700/80 dark:bg-[#0f172a]/70'
+                ? 'border-emerald-500 bg-emerald-500/[0.08]'
+                : 'border-stone-300 bg-stone-200/35 dark:border-slate-700 dark:bg-slate-800/40'
             }`}
           >
             <p className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-bold text-slate-900 dark:text-white">

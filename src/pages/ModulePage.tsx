@@ -697,7 +697,6 @@ function ModulePageContent({
                 project={project}
                 completedMilestones={completedMilestonesSet}
                 onToggleMilestone={onToggleMilestone}
-                cardless
                 className="py-7 first:pt-0 last:pb-0"
               />
             ))}

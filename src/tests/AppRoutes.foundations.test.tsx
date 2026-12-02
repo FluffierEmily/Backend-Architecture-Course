@@ -28,6 +28,7 @@ describe('AppRoutes integration — foundations and diagrams', () => {
     expect(header).not.toBeNull();
     expect(header).not.toHaveTextContent(/module 0/i);
     expect(main).not.toHaveTextContent(/1\. building blocks/i);
+    expect(container.querySelector('main .rounded-lg.border')).toBeNull();
     expect(document.title).toBe(
       'Building Blocks · Foundations · Interactive Backend Architectures Course'
     );
@@ -49,6 +50,7 @@ describe('AppRoutes integration — foundations and diagrams', () => {
     fireEvent.click(screen.getByRole('button', { name: /trigger 10x flash spike/i }));
     expect(screen.getByText(/OVERLOADED \(503 Errors!\)/i)).toBeInTheDocument();
     expect(screen.getByText(/Absorbing Spike Smoothly/i)).toBeInTheDocument();
+    expect(container.querySelector('main .rounded-lg.border')).toBeNull();
 
     // Switch to Circuit Breaker lab and trip it open
     fireEvent.click(screen.getByRole('tab', { name: /lab 2 · circuit breaker states/i }));
@@ -75,6 +77,7 @@ describe('AppRoutes integration — foundations and diagrams', () => {
     expect(
       tableHeading.compareDocumentPosition(explainerHeading) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
+    expect(container.querySelector('main .rounded-lg.border')).toBeNull();
 
     // Table metric badges reveal full explanations in portaled tooltips without cramping cells
     const goMaintainabilityBadge = screen.getByRole('button', {
@@ -135,6 +138,7 @@ describe('AppRoutes integration — foundations and diagrams', () => {
     expect(
       screen.getByRole('heading', { name: /architecture terms you'll hear everywhere/i })
     ).toBeInTheDocument();
+    expect(container.querySelector('main .rounded-lg.border')).toBeNull();
   });
 
   it('renders visual diagrams selectively where they aid understanding', async () => {

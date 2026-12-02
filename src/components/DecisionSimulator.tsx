@@ -26,7 +26,6 @@ import {
 import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
 import { StepProgressNav } from './StepProgressNav';
-import { SubPanel, SurfaceCard } from './SurfaceCard';
 
 interface DecisionSimulatorProps {
   completedChoices: Record<string, ArchitectureId>;
@@ -182,9 +181,9 @@ export function DecisionSimulator({
   });
 
   return (
-    <div className="space-y-6">
-      {/* Unified Calm Case Card (Matches FoundationsPlayground layout) */}
-      <SurfaceCard {...scenarioSwipeHandlers}>
+    <div className="space-y-8">
+      {/* Open Case Brief & Picker (Cardless, matching FoundationsPlayground layout) */}
+      <section {...scenarioSwipeHandlers}>
         <StepProgressNav
           items={scenarioNavItems}
           activeIndex={scenarioIdx}
@@ -204,7 +203,7 @@ export function DecisionSimulator({
         </p>
 
         {/* Constraints Grid */}
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid gap-x-6 gap-y-4 border-t border-stone-200 pt-5 sm:grid-cols-2 lg:grid-cols-3 dark:border-slate-800">
           {[
             { icon: Users, label: 'Team Size', value: scenario.constraints.teamSize },
             { icon: Gauge, label: 'Traffic Profile', value: scenario.constraints.trafficPattern },
@@ -216,10 +215,7 @@ export function DecisionSimulator({
             },
             { icon: Clock, label: 'Time to Market', value: scenario.constraints.timeToMarket },
           ].map(({ icon: Icon, label, value }) => (
-            <div
-              key={label}
-              className="rounded-md border border-stone-200 bg-stone-50 p-3.5 dark:border-slate-700/80 dark:bg-[#0f172a]/70"
-            >
+            <div key={label}>
               <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 <Icon className="h-3.5 w-3.5 text-indigo-500" />
                 <CourseText text={label} />
@@ -232,7 +228,7 @@ export function DecisionSimulator({
         </div>
 
         {/* Architecture Picker */}
-        <div className="mt-7 border-t border-stone-200 pt-6 dark:border-slate-700/80">
+        <div className="mt-7 border-t border-stone-200 pt-6 dark:border-slate-800">
           <p className="mb-3.5 text-sm font-bold text-slate-900 dark:text-white">
             Which architecture do you recommend for {scenario.company}?
           </p>
@@ -248,7 +244,7 @@ export function DecisionSimulator({
                   className={`flex items-start gap-3 rounded-md border p-4 text-left transition ${
                     isPicked
                       ? `${visual.activeBorder} ${visual.activeBg} ring-1 ring-indigo-500/30`
-                      : `border-stone-200 bg-stone-50 dark:border-slate-700/80 dark:bg-[#0f172a]/70 ${visual.hoverBorder}`
+                      : `border-stone-300/90 hover:bg-stone-100/70 dark:border-slate-700/80 dark:hover:bg-slate-800/50 ${visual.hoverBorder}`
                   }`}
                 >
                   <ArchitectureIconBadge architectureId={arch.id} size="sm" className="mt-0.5" />
@@ -288,34 +284,36 @@ export function DecisionSimulator({
             )}
           </div>
         </div>
-      </SurfaceCard>
+      </section>
 
-      {/* Calm Simulation Outcome Card (Clean left accent instead of loud full-card tint) */}
+      {/* Cardless Simulation Outcome Section */}
       {outcome && simulatedArch && (
-        <SurfaceCard className={`border-l-4 ${VERDICT_STYLES[outcome.verdict].accent}`}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-              <ArchitectureIcon architectureId={simulatedArch} className="h-4 w-4" colored />
-              <span>6-Month Outcome · {ARCHITECTURE_META_BY_ID[simulatedArch].name}</span>
-            </span>
-            <span
-              className={`rounded-sm px-2.5 py-1 text-xs font-bold ${VERDICT_STYLES[outcome.verdict].badge}`}
-            >
-              {VERDICT_STYLES[outcome.verdict].label}
-            </span>
+        <section className="border-t border-stone-200 pt-7 dark:border-slate-800">
+          <div className={`border-l-4 pl-4 sm:pl-5 ${VERDICT_STYLES[outcome.verdict].accent}`}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <ArchitectureIcon architectureId={simulatedArch} className="h-4 w-4" colored />
+                <span>6-Month Outcome · {ARCHITECTURE_META_BY_ID[simulatedArch].name}</span>
+              </span>
+              <span
+                className={`rounded-sm px-2.5 py-1 text-xs font-bold ${VERDICT_STYLES[outcome.verdict].badge}`}
+              >
+                {VERDICT_STYLES[outcome.verdict].label}
+              </span>
+            </div>
+
+            <h3 className="mt-2 text-xl font-extrabold text-slate-900 dark:text-white">
+              <CourseText text={outcome.headline} />
+            </h3>
+
+            <p className="mt-3 text-sm leading-7 text-slate-700 dark:text-slate-200">
+              <CourseText text={outcome.sixMonthsLater} />
+            </p>
           </div>
 
-          <h3 className="mt-2 text-xl font-extrabold text-slate-900 dark:text-white">
-            <CourseText text={outcome.headline} />
-          </h3>
-
-          <p className="mt-3 text-sm leading-7 text-slate-700 dark:text-slate-200">
-            <CourseText text={outcome.sixMonthsLater} />
-          </p>
-
-          <div className="mt-6 grid gap-5 lg:grid-cols-2">
+          <div className="mt-7 grid gap-8 lg:grid-cols-2">
             {/* What Worked & Pain Points */}
-            <SubPanel className="space-y-4">
+            <div className="space-y-5">
               <div>
                 <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                   <CheckCircle2 className="h-4 w-4" /> What Worked
@@ -331,7 +329,7 @@ export function DecisionSimulator({
                   ))}
                 </ul>
               </div>
-              <div className="border-t border-stone-200 pt-4 dark:border-slate-700/80">
+              <div className="border-t border-stone-200 pt-4 dark:border-slate-800">
                 <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
                   <AlertTriangle className="h-4 w-4" /> Trade-offs &amp; Pain Points
                 </p>
@@ -347,7 +345,7 @@ export function DecisionSimulator({
                 </ul>
 
                 {outcome.howToMitigate && outcome.howToMitigate.length > 0 && (
-                  <div className="mt-3.5 pt-3 border-t border-stone-200/80 dark:border-slate-700/70">
+                  <div className="mt-3.5 border-t border-stone-200/80 pt-3 dark:border-slate-800">
                     <button
                       type="button"
                       onClick={() => setShowMitigations((prev) => !prev)}
@@ -382,10 +380,10 @@ export function DecisionSimulator({
                   </div>
                 )}
               </div>
-            </SubPanel>
+            </div>
 
             {/* 5-Axis Trade-Off Scorecard */}
-            <SubPanel>
+            <div>
               <div className="mb-4 flex items-center justify-between gap-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Trade-Off Scorecard (1-5)
@@ -457,11 +455,11 @@ export function DecisionSimulator({
                   <CourseText text={scenario.hybridNote} />
                 </CalloutBox>
               )}
-            </SubPanel>
+            </div>
           </div>
 
           {/* Compare All 4 Options Disclosure */}
-          <div className="mt-6 border-t border-stone-200 pt-5 dark:border-slate-700/80">
+          <div className="mt-7 border-t border-stone-200 pt-5 dark:border-slate-800">
             <button
               type="button"
               onClick={() => setShowCompareAll((prev) => !prev)}
@@ -478,14 +476,14 @@ export function DecisionSimulator({
             </button>
 
             {showCompareAll && (
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2">
                 {ARCHITECTURE_META.map((arch) => {
                   const o = scenario.outcomes[arch.id];
                   const style = VERDICT_STYLES[o.verdict];
                   return (
                     <div
                       key={arch.id}
-                      className="rounded-md border border-stone-200 bg-stone-50 p-4 dark:border-slate-700/80 dark:bg-[#0f172a]/70"
+                      className="border-t border-stone-200/90 pt-3.5 dark:border-slate-800"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
@@ -507,7 +505,7 @@ export function DecisionSimulator({
               </div>
             )}
           </div>
-        </SurfaceCard>
+        </section>
       )}
     </div>
   );
