@@ -88,7 +88,7 @@ export const ImplementationDrawer = memo(function ImplementationDrawer({
           type="button"
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 transition hover:text-indigo-500 dark:text-indigo-300 dark:hover:text-indigo-200"
+          className="inline-flex items-center gap-1.5 text-left text-xs font-semibold text-indigo-600 transition hover:text-indigo-500 dark:text-indigo-300 dark:hover:text-indigo-200"
         >
           <Wrench className="h-3.5 w-3.5 shrink-0" />
           <span>

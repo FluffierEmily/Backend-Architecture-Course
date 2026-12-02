@@ -9,7 +9,6 @@ import {
 } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import {
-  AlertOctagon,
   ArrowLeft,
   ArrowRight,
   BookOpen,
@@ -47,8 +46,8 @@ import { ImplementationDrawer } from '../components/ImplementationDrawer';
 import { CalloutBox } from '../components/CalloutBox';
 import { CourseText } from '../components/CourseText';
 import { PracticeProjectCard } from '../components/PracticeProjectCard';
+import { PracticesSection } from '../components/PracticesSection';
 import { CodeComparisonPlaceholder, ModulePlaceholder } from '../components/RoutePlaceholder';
-import { SegmentedControl } from '../components/SegmentedControl';
 import { StepProgressNav } from '../components/StepProgressNav';
 import type { CourseProgressState } from '../hooks/useCourseProgress';
 import { usePersistedState } from '../hooks/usePersistedState';
@@ -189,8 +188,6 @@ function ConceptBody({
     </>
   );
 }
-
-const isPracticeTab = (v: unknown): v is 'do' | 'avoid' => v === 'do' || v === 'avoid';
 const isNumberArray = (v: unknown): v is number[] =>
   Array.isArray(v) && v.every((item) => typeof item === 'number' && Number.isInteger(item));
 
@@ -328,11 +325,6 @@ function ModulePageContent({
     [0],
     isNumberArray
   );
-  const [practiceTab, setPracticeTab] = usePersistedState<'do' | 'avoid'>(
-    `${keyPrefix}.practiceTab`,
-    'do',
-    isPracticeTab
-  );
   const [checkIdx, setCheckIdx] = usePersistedState<number>(
     `minicheck.${mod.id}.activeIndex`,
     0,
@@ -381,11 +373,6 @@ function ModulePageContent({
     }
     if (activeStep === 'code' && codeIdx < mod.codeComparisons.length - 1) {
       selectCode(codeIdx + 1);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    if (activeStep === 'practices' && practiceTab === 'do') {
-      setPracticeTab('avoid');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -447,12 +434,6 @@ function ModulePageContent({
     onSwipeLeft:
       codeIdx < mod.codeComparisons.length - 1 ? () => selectCode(codeIdx + 1) : undefined,
     onSwipeRight: codeIdx > 0 ? () => selectCode(codeIdx - 1) : undefined,
-  });
-
-  const practiceSwipeHandlers = useSwipeNavigation({
-    enabled: !isPrerender,
-    onSwipeLeft: practiceTab === 'do' ? () => setPracticeTab('avoid') : undefined,
-    onSwipeRight: practiceTab === 'avoid' ? () => setPracticeTab('do') : undefined,
   });
 
   const prerenderDivider =
@@ -686,110 +667,17 @@ function ModulePageContent({
         </section>
       )}
 
-      {/* STEP 4: Best Practices & Common Pitfalls (One focused list at a time in Guided mode) */}
+      {/* STEP 4: Best Practices & Common Pitfalls */}
       {isVisible('practices') && (
-        <section
-          id="practices"
-          className={`space-y-5 ${prerenderDivider}`.trim()}
-          {...practiceSwipeHandlers}
-        >
+        <section id="practices" className={`space-y-5 ${prerenderDivider}`.trim()}>
           {isPrerender && <StepHeading {...getStepHeaderContent('practices', mod)} />}
 
-          {!isPrerender && (
-            <SegmentedControl
-              value={practiceTab}
-              onChange={setPracticeTab}
-              className="grid grid-cols-2 sm:inline-flex"
-              options={[
-                {
-                  value: 'do',
-                  label: `Best Practices (${mod.bestPractices.length})`,
-                  icon: <ShieldCheck className="h-3.5 w-3.5 shrink-0" />,
-                  activeClassName: 'bg-emerald-600 text-white shadow-xs',
-                },
-                {
-                  value: 'avoid',
-                  label: `Common Pitfalls (${mod.pitfalls.length})`,
-                  icon: <AlertOctagon className="h-3.5 w-3.5 shrink-0" />,
-                  activeClassName: 'bg-rose-600 text-white shadow-xs',
-                },
-              ]}
-            />
-          )}
-
-          <div className={isPrerender ? 'grid gap-8 lg:grid-cols-2' : ''}>
-            {(isPrerender || practiceTab === 'do') && (
-              <div className="space-y-4">
-                <h3
-                  className={
-                    isPrerender
-                      ? 'flex items-center gap-2 text-lg font-extrabold text-slate-900 dark:text-white'
-                      : 'sr-only'
-                  }
-                >
-                  <ShieldCheck className="h-5 w-5 text-emerald-500" />
-                  Best Practices (Do This)
-                </h3>
-                <ul className="divide-y divide-stone-200/80 dark:divide-slate-800">
-                  {mod.bestPractices.map((bp) => (
-                    <li key={bp.title} className="py-4 first:pt-0 last:pb-0">
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                        <CourseText text={bp.title} />
-                      </h4>
-                      <p className="mt-1 text-sm leading-7 text-slate-600 dark:text-slate-300">
-                        <CourseText text={bp.detail} />
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {(isPrerender || practiceTab === 'avoid') && (
-              <div className="space-y-4">
-                <h3
-                  className={
-                    isPrerender
-                      ? 'flex items-center gap-2 text-lg font-extrabold text-slate-900 dark:text-white'
-                      : 'sr-only'
-                  }
-                >
-                  <AlertOctagon className="h-5 w-5 text-rose-500" />
-                  Common Beginner Pitfalls (Watch Out)
-                </h3>
-                <ul className="divide-y divide-stone-200/80 dark:divide-slate-800">
-                  {mod.pitfalls.map((pf) => (
-                    <li key={pf.title} className="py-5 first:pt-0 last:pb-0">
-                      <h4 className="text-sm font-bold text-rose-700 dark:text-rose-300">
-                        <CourseText text={pf.title} />
-                      </h4>
-                      <p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                        <strong>Red flag: </strong>
-                        <CourseText text={pf.symptom} />
-                      </p>
-                      <CalloutBox
-                        type="success"
-                        title="Fix:"
-                        inlineTitle
-                        compact
-                        className="mt-2.5"
-                      >
-                        <CourseText text={pf.fix} />
-                      </CalloutBox>
-                      {pf.howToImplement && (
-                        <ImplementationDrawer
-                          recipes={[pf.howToImplement]}
-                          triggerLabel="How to implement"
-                          variant="compact"
-                          className="mt-3"
-                        />
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
+          <PracticesSection
+            moduleId={mod.id}
+            bestPractices={mod.bestPractices}
+            pitfalls={mod.pitfalls}
+            defaultExpandedAll={isPrerender}
+          />
         </section>
       )}
 
