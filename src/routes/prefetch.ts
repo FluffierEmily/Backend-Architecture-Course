@@ -27,23 +27,7 @@ function getModuleSlug(pathname: string): ArchitectureId | null {
 }
 
 export function prefetchRoute(pathname: string): void {
-  if (pathname === '/') {
-    void runOnce('home', loadHomePage);
-  } else if (pathname === '/foundations' || pathname.startsWith('/foundations/')) {
-    void runOnce('foundations', loadFoundationsPage);
-  } else if (pathname.startsWith('/modules/')) {
-    void runOnce('module', loadModulePage);
-    const slug = getModuleSlug(pathname);
-    if (slug) {
-      void runOnce(`module-data:${slug}`, () => loadArchitectureModule(slug));
-    }
-  } else if (pathname === '/compare') {
-    void runOnce('compare', loadComparePage);
-  } else if (pathname === '/simulator') {
-    void runOnce('simulator', loadSimulatorPage);
-  } else if (pathname === '/projects') {
-    void runOnce('projects', loadProjectsPage);
-  }
+  void prefetchInitialRoute(pathname);
 }
 
 export async function prefetchInitialRoute(pathname: string): Promise<void> {

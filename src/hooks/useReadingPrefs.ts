@@ -28,12 +28,7 @@ export function useReadingPrefs() {
   const [prefs, setPrefs] = useState<ReadingPrefs>(() => loadPrefs());
 
   useEffect(() => {
-    const root = document.documentElement;
-    if (prefs.calmMotion) {
-      root.classList.add('calm-motion');
-    } else {
-      root.classList.remove('calm-motion');
-    }
+    document.documentElement.classList.toggle('calm-motion', prefs.calmMotion);
     try {
       window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
     } catch {

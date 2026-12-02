@@ -57,29 +57,32 @@ export function useCourseProgress() {
     }
   }, [progress]);
 
-  const markSectionComplete = useCallback((sectionId: string) => {
-    setProgress((prev) =>
-      prev.completedSections.includes(sectionId)
-        ? prev
-        : { ...prev, completedSections: [...prev.completedSections, sectionId] }
-    );
-  }, []);
+  const appendUnique = useCallback(
+    (
+      field: 'completedSections' | 'inspectedComparisons' | 'completedMiniChecks',
+      id: string
+    ) => {
+      setProgress((prev) =>
+        prev[field].includes(id) ? prev : { ...prev, [field]: [...prev[field], id] }
+      );
+    },
+    []
+  );
 
-  const markComparisonInspected = useCallback((comparisonId: string) => {
-    setProgress((prev) =>
-      prev.inspectedComparisons.includes(comparisonId)
-        ? prev
-        : { ...prev, inspectedComparisons: [...prev.inspectedComparisons, comparisonId] }
-    );
-  }, []);
+  const markSectionComplete = useCallback(
+    (sectionId: string) => appendUnique('completedSections', sectionId),
+    [appendUnique]
+  );
 
-  const markMiniCheckComplete = useCallback((checkId: string) => {
-    setProgress((prev) =>
-      prev.completedMiniChecks.includes(checkId)
-        ? prev
-        : { ...prev, completedMiniChecks: [...prev.completedMiniChecks, checkId] }
-    );
-  }, []);
+  const markComparisonInspected = useCallback(
+    (comparisonId: string) => appendUnique('inspectedComparisons', comparisonId),
+    [appendUnique]
+  );
+
+  const markMiniCheckComplete = useCallback(
+    (checkId: string) => appendUnique('completedMiniChecks', checkId),
+    [appendUnique]
+  );
 
   const recordSimulatorAttempt = useCallback(
     (scenarioId: string, chosenArchitecture: ArchitectureId) => {

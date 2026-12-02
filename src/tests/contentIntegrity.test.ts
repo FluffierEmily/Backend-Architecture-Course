@@ -161,8 +161,6 @@ describe('Course content integrity', () => {
         tagline: m.tagline,
         company: m.scenario.company,
         domain: m.scenario.domain,
-        codeComparisonsCount: m.codeComparisons.length,
-        practiceProjectsCount: m.practiceProjects.length,
       }))
     );
 

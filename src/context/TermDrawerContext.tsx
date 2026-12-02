@@ -40,7 +40,6 @@ interface TermDrawerContextValue {
   activeTermMeta: TermIndexEntry | null;
   previousTermMeta: TermIndexEntry | null;
   activeTerm: AbbreviationEntry | null;
-  isLoadingTerm: boolean;
   openTerm: (termId: string) => void;
   goBack: () => void;
   closeTerm: () => void;
@@ -50,7 +49,6 @@ const NOOP_CONTEXT: TermDrawerContextValue = {
   activeTermMeta: null,
   previousTermMeta: null,
   activeTerm: null,
-  isLoadingTerm: false,
   openTerm: () => {},
   goBack: () => {},
   closeTerm: () => {},
@@ -71,7 +69,6 @@ export function TermDrawerProvider({ children }: { children: ReactNode }) {
   const previousTermMeta = prevId ? (TERM_INDEX_BY_ID[prevId] ?? null) : null;
 
   const activeTerm = activeId && detailsById ? (detailsById[activeId] ?? null) : null;
-  const isLoadingTerm = Boolean(activeTermMeta && !activeTerm);
 
   useEffect(() => {
     if (!activeId || detailsById) return;
@@ -122,12 +119,11 @@ export function TermDrawerProvider({ children }: { children: ReactNode }) {
       activeTermMeta,
       previousTermMeta,
       activeTerm,
-      isLoadingTerm,
       openTerm,
       goBack,
       closeTerm,
     }),
-    [activeTermMeta, previousTermMeta, activeTerm, isLoadingTerm, openTerm, goBack, closeTerm]
+    [activeTermMeta, previousTermMeta, activeTerm, openTerm, goBack, closeTerm]
   );
 
   return <TermDrawerContext.Provider value={value}>{children}</TermDrawerContext.Provider>;

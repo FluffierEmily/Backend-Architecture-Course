@@ -38,6 +38,13 @@ const NODE_COLORS: Record<DiagramNode['kind'], { fill: string; stroke: string; b
   database: { fill: D.violet.bg, stroke: D.violet.border, badge: 'Database' },
 };
 
+const ARROW_MARKERS = [
+  { id: 'arrow-normal', fill: D.line },
+  { id: 'arrow-async', fill: D.sky.border },
+  { id: 'arrow-fail', fill: D.rose.border },
+  { id: 'arrow-buffer', fill: D.emerald.border },
+] as const;
+
 const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean';
 
 function measurePopoverCoords(
@@ -339,50 +346,20 @@ export function ArchitectureDiagram({
             aria-label="Interactive architecture diagram"
           >
             <defs>
-              <marker
-                id="arrow-normal"
-                viewBox="0 0 10 10"
-                refX="9"
-                refY="5"
-                markerWidth="6"
-                markerHeight="6"
-                orient="auto-start-reverse"
-              >
-                <path d="M 0 1 L 10 5 L 0 9 z" fill={D.line} />
-              </marker>
-              <marker
-                id="arrow-async"
-                viewBox="0 0 10 10"
-                refX="9"
-                refY="5"
-                markerWidth="6"
-                markerHeight="6"
-                orient="auto-start-reverse"
-              >
-                <path d="M 0 1 L 10 5 L 0 9 z" fill={D.sky.border} />
-              </marker>
-              <marker
-                id="arrow-fail"
-                viewBox="0 0 10 10"
-                refX="9"
-                refY="5"
-                markerWidth="6"
-                markerHeight="6"
-                orient="auto-start-reverse"
-              >
-                <path d="M 0 1 L 10 5 L 0 9 z" fill={D.rose.border} />
-              </marker>
-              <marker
-                id="arrow-buffer"
-                viewBox="0 0 10 10"
-                refX="9"
-                refY="5"
-                markerWidth="6"
-                markerHeight="6"
-                orient="auto-start-reverse"
-              >
-                <path d="M 0 1 L 10 5 L 0 9 z" fill={D.emerald.border} />
-              </marker>
+              {ARROW_MARKERS.map((marker) => (
+                <marker
+                  key={marker.id}
+                  id={marker.id}
+                  viewBox="0 0 10 10"
+                  refX="9"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill={marker.fill} />
+                </marker>
+              ))}
             </defs>
 
             {/* Subtle grid dots */}

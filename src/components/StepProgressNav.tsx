@@ -5,26 +5,39 @@ export interface StepProgressNavItem {
   id: string;
   label: string;
   visited?: boolean;
+  status?: 'visited' | 'success' | 'warning';
 }
 
 interface StepProgressNavProps {
   items: readonly StepProgressNavItem[];
   activeIndex: number;
   onSelect: (index: number) => void;
-  onHoverItem?: (index: number) => void;
   noun: string;
+  triggerSuffix?: string;
   prevLabel: string;
   nextLabel: string;
   menuWidthClass?: string;
   className?: string;
 }
 
+const CHECK_COLOR_BY_STATUS = {
+  visited: 'text-emerald-500',
+  success: 'text-emerald-500',
+  warning: 'text-amber-400',
+} as const;
+
+const TRACK_COLOR_BY_STATUS = {
+  visited: 'bg-indigo-400/40 hover:bg-indigo-400/70',
+  success: 'bg-emerald-500/70',
+  warning: 'bg-amber-400/70',
+} as const;
+
 export function StepProgressNav({
   items,
   activeIndex,
   onSelect,
-  onHoverItem,
   noun,
+  triggerSuffix,
   prevLabel,
   nextLabel,
   menuWidthClass = 'w-[min(20rem,calc(100vw-3rem))]',
@@ -63,18 +76,19 @@ export function StepProgressNav({
   return (
     <div className={`space-y-2.5 ${className}`.trim()}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div ref={menuRef} className="relative">
+        <div ref={menuRef} className="relative min-w-0">
           <button
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
             aria-expanded={menuOpen}
-            className="-ml-2.5 inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-stone-200/60 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+            className="-ml-2.5 inline-flex max-w-full items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-stone-200/60 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
           >
-            <span>
+            <span className="truncate">
               {noun} {clampedIndex + 1} of {items.length}
+              {triggerSuffix ? ` · ${triggerSuffix}` : ''}
             </span>
             <ChevronDown
-              className={`h-3.5 w-3.5 opacity-70 transition-transform ${
+              className={`h-3.5 w-3.5 shrink-0 opacity-70 transition-transform ${
                 menuOpen ? 'rotate-180' : ''
               }`}
             />
@@ -86,14 +100,13 @@ export function StepProgressNav({
             >
               {items.map((item, idx) => {
                 const isCurrent = idx === clampedIndex;
+                const status = item.status ?? (item.visited ? 'visited' : undefined);
                 return (
                   <button
                     key={item.id}
                     type="button"
                     aria-current={isCurrent ? 'step' : undefined}
                     onClick={() => handleSelect(idx)}
-                    onMouseEnter={onHoverItem ? () => onHoverItem(idx) : undefined}
-                    onFocus={onHoverItem ? () => onHoverItem(idx) : undefined}
                     className={`flex w-full items-center justify-between gap-2 rounded-sm px-3 py-2.5 text-left text-xs font-medium transition ${
                       isCurrent
                         ? 'bg-indigo-500/15 font-semibold text-indigo-700 dark:text-indigo-300'
@@ -103,8 +116,10 @@ export function StepProgressNav({
                     <span className="truncate">
                       {idx + 1}. {item.label}
                     </span>
-                    {item.visited && (
-                      <Check className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                    {status && (
+                      <Check
+                        className={`h-3.5 w-3.5 shrink-0 ${CHECK_COLOR_BY_STATUS[status]}`}
+                      />
                     )}
                   </button>
                 );
@@ -113,7 +128,7 @@ export function StepProgressNav({
           )}
         </div>
 
-        <div className="-mr-2 flex items-center gap-1">
+        <div className="-mr-2 flex shrink-0 items-center gap-1">
           <button
             type="button"
             disabled={clampedIndex === 0}
@@ -144,12 +159,11 @@ export function StepProgressNav({
             tabIndex={-1}
             title={`${idx + 1}. ${item.label}`}
             onClick={() => handleSelect(idx)}
-            onMouseEnter={onHoverItem ? () => onHoverItem(idx) : undefined}
             className={`h-1.5 flex-1 rounded-xs transition-colors ${
               idx === clampedIndex
                 ? 'bg-indigo-500'
-                : item.visited
-                  ? 'bg-indigo-400/40 hover:bg-indigo-400/70'
+                : item.status || item.visited
+                  ? TRACK_COLOR_BY_STATUS[item.status ?? 'visited']
                   : 'bg-stone-200 hover:bg-stone-300 dark:bg-slate-700/80 dark:hover:bg-slate-600'
             }`}
           />

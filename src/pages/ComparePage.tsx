@@ -1,9 +1,10 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, Compass, Copy } from 'lucide-react';
 import { ARCHITECTURE_MODULES } from '../data/architectures';
 import { COURSE_COUNTS } from '../data/courseMeta';
 import type { ArchitectureId } from '../types/course';
+import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { usePersistedState } from '../hooks/usePersistedState';
 import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
 import { ArchitectureDecisionFlowchart, StranglerFigDiagram } from '../components/CompareVisuals';
@@ -451,32 +452,7 @@ const SizingEstimator = memo(function SizingEstimator() {
 });
 
 const AdrTemplateCard = memo(function AdrTemplateCard() {
-  const [adrCopied, setAdrCopied] = useState(false);
-  const copyTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-    };
-  }, []);
-
-  const handleCopyAdr = async () => {
-    try {
-      await navigator.clipboard.writeText(ADR_TEMPLATE_MD);
-      setAdrCopied(true);
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-      copyTimerRef.current = window.setTimeout(() => {
-        setAdrCopied(false);
-        copyTimerRef.current = null;
-      }, 2000);
-    } catch {
-      setAdrCopied(false);
-    }
-  };
+  const { copied: adrCopied, copy } = useCopyToClipboard();
 
   return (
     <SurfaceCard>
@@ -496,7 +472,7 @@ const AdrTemplateCard = memo(function AdrTemplateCard() {
 
         <button
           type="button"
-          onClick={handleCopyAdr}
+          onClick={() => copy(ADR_TEMPLATE_MD)}
           className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto sm:py-2"
         >
           {adrCopied ? (
@@ -575,10 +551,9 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
 
   const currentFilter =
     PRIORITY_FILTERS.find((p) => p.id === activePriority) ?? PRIORITY_FILTERS[0];
-  const effectiveViewMode: 'guided' | 'all' = isPrerender ? 'all' : 'guided';
   const effectiveStepIdx = requestedStepIdx >= 0 ? requestedStepIdx : stepIdx;
   const activeStep: CompareStepId = COMPARE_STEPS[effectiveStepIdx].id;
-  const isVisible = (id: CompareStepId) => effectiveViewMode === 'all' || activeStep === id;
+  const isVisible = (id: CompareStepId) => isPrerender || activeStep === id;
   const activeCostTier = COST_TIERS[trafficTier];
 
   const goToStep = (next: number) => {
@@ -587,10 +562,10 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
   };
 
   const stepSwipeHandlers = useSwipeNavigation({
-    enabled: effectiveViewMode === 'guided',
+    enabled: !isPrerender,
     onSwipeLeft:
-      stepIdx < COMPARE_STEPS.length - 1 ? () => goToStep(stepIdx + 1) : undefined,
-    onSwipeRight: stepIdx > 0 ? () => goToStep(stepIdx - 1) : undefined,
+      effectiveStepIdx < COMPARE_STEPS.length - 1 ? () => goToStep(effectiveStepIdx + 1) : undefined,
+    onSwipeRight: effectiveStepIdx > 0 ? () => goToStep(effectiveStepIdx - 1) : undefined,
   });
 
   return (
@@ -610,7 +585,7 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
         </div>
 
         {/* Quiet Underline Tab Bar */}
-        {effectiveViewMode === 'guided' && (
+        {!isPrerender && (
           <div className="border-b border-stone-200 dark:border-slate-700/80">
             <div
               className="no-scrollbar -mb-px flex w-full flex-nowrap gap-5 overflow-x-auto sm:w-auto sm:flex-wrap sm:gap-6 sm:overflow-x-visible"
@@ -925,16 +900,16 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
       )}
 
       {/* Quiet Step Footer */}
-      {effectiveViewMode === 'guided' && stepIdx < COMPARE_STEPS.length - 1 && (
+      {!isPrerender && effectiveStepIdx < COMPARE_STEPS.length - 1 && (
         <footer className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
-          {stepIdx > 0 ? (
+          {effectiveStepIdx > 0 ? (
             <button
               type="button"
-              onClick={() => goToStep(stepIdx - 1)}
+              onClick={() => goToStep(effectiveStepIdx - 1)}
               className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-stone-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-stone-50 sm:w-auto dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <ArrowLeft className="h-4 w-4" />
-              Previous: {COMPARE_STEPS[stepIdx - 1].label}
+              Previous: {COMPARE_STEPS[effectiveStepIdx - 1].label}
             </button>
           ) : (
             <span className="hidden sm:inline" />
@@ -948,7 +923,7 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 return;
               }
-              goToStep(stepIdx + 1);
+              goToStep(effectiveStepIdx + 1);
             }}
             className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-indigo-500 sm:w-auto"
           >
@@ -958,12 +933,12 @@ export function ComparePage({ isPrerender = false }: ComparePageProps = {}) {
         </footer>
       )}
 
-      {(effectiveViewMode === 'all' || stepIdx === COMPARE_STEPS.length - 1) && (
+      {(isPrerender || effectiveStepIdx === COMPARE_STEPS.length - 1) && (
         <footer className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          {effectiveViewMode === 'guided' ? (
+          {!isPrerender ? (
             <button
               type="button"
-              onClick={() => goToStep(stepIdx - 1)}
+              onClick={() => goToStep(effectiveStepIdx - 1)}
               className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-stone-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-stone-50 sm:w-auto dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <ArrowLeft className="h-4 w-4" />

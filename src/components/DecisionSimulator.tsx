@@ -1,10 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
-  Check,
   CheckCircle2,
   ChevronDown,
-  ChevronLeft,
   ChevronRight,
   ChevronUp,
   Clock,
@@ -27,6 +25,7 @@ import {
 } from './ArchitectureIcon';
 import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
+import { StepProgressNav } from './StepProgressNav';
 import { SubPanel, SurfaceCard } from './SurfaceCard';
 
 interface DecisionSimulatorProps {
@@ -77,6 +76,20 @@ const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean';
 const isArchIdOrNull = (v: unknown): v is ArchitectureId | null =>
   v === null || (typeof v === 'string' && VALID_ARCH_IDS.has(v));
 
+function getSavedDraft(
+  scenarioId: string,
+  completedChoices: Record<string, ArchitectureId>
+): ArchitectureId | null {
+  const savedCompleted = completedChoices[scenarioId] ?? null;
+  return (
+    readUiState<ArchitectureId | null>(
+      `simulator.draft.${scenarioId}`,
+      savedCompleted,
+      isArchIdOrNull
+    ) ?? savedCompleted
+  );
+}
+
 export function DecisionSimulator({
   completedChoices,
   onRecordChoice,
@@ -88,19 +101,10 @@ export function DecisionSimulator({
     0,
     isScenarioIdx
   );
-  const [jumpOpen, setJumpOpen] = useState(false);
-  const jumpRef = useRef<HTMLDivElement | null>(null);
   const scenario = SIMULATOR_SCENARIOS[scenarioIdx] ?? SIMULATOR_SCENARIOS[0];
 
-  const [selectedArch, setSelectedArchState] = useState<ArchitectureId | null>(
-    () =>
-      readUiState<ArchitectureId | null>(
-        `simulator.draft.${scenario.id}`,
-        completedChoices[scenario.id] ?? null,
-        isArchIdOrNull
-      ) ??
-      completedChoices[scenario.id] ??
-      null
+  const [selectedArch, setSelectedArchState] = useState<ArchitectureId | null>(() =>
+    getSavedDraft(scenario.id, completedChoices)
   );
   const [simulatedArch, setSimulatedArch] = useState<ArchitectureId | null>(
     completedChoices[scenario.id] ?? null
@@ -117,39 +121,25 @@ export function DecisionSimulator({
     writeUiState(`simulator.draft.${scenario.id}`, arch);
   };
 
-  const handleSelectScenario = (index: number) => {
+  const applyScenario = (index: number, notifyParent: boolean) => {
     const nextScenario = SIMULATOR_SCENARIOS[index];
     setScenarioIdx(index);
-    onScenarioChange?.(nextScenario.id);
-    const savedCompleted = completedChoices[nextScenario.id] ?? null;
-    const savedDraft = readUiState<ArchitectureId | null>(
-      `simulator.draft.${nextScenario.id}`,
-      savedCompleted,
-      isArchIdOrNull
-    );
-    setSelectedArchState(savedDraft ?? savedCompleted);
-    setSimulatedArch(savedCompleted);
+    if (notifyParent) {
+      onScenarioChange?.(nextScenario.id);
+    }
+    setSelectedArchState(getSavedDraft(nextScenario.id, completedChoices));
+    setSimulatedArch(completedChoices[nextScenario.id] ?? null);
     setShowCompareAll(false);
     setShowMitigations(false);
-    setJumpOpen(false);
   };
+
+  const handleSelectScenario = (index: number) => applyScenario(index, true);
 
   useEffect(() => {
     if (!initialScenarioId) return;
     const matchIdx = SIMULATOR_SCENARIOS.findIndex((s) => s.id === initialScenarioId);
     if (matchIdx >= 0 && matchIdx !== scenarioIdx) {
-      const nextScenario = SIMULATOR_SCENARIOS[matchIdx];
-      setScenarioIdx(matchIdx);
-      const savedCompleted = completedChoices[nextScenario.id] ?? null;
-      const savedDraft = readUiState<ArchitectureId | null>(
-        `simulator.draft.${nextScenario.id}`,
-        savedCompleted,
-        isArchIdOrNull
-      );
-      setSelectedArchState(savedDraft ?? savedCompleted);
-      setSimulatedArch(savedCompleted);
-      setShowCompareAll(false);
-      setShowMitigations(false);
+      applyScenario(matchIdx, false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialScenarioId]);
@@ -165,23 +155,22 @@ export function DecisionSimulator({
   const bestFitOutcome = scenario.outcomes[scenario.bestFit];
   const bestFitModule = ARCHITECTURE_META_BY_ID[scenario.bestFit];
 
-  useEffect(() => {
-    if (!jumpOpen) return;
-    const handlePointerDown = (e: PointerEvent) => {
-      if (jumpRef.current && !jumpRef.current.contains(e.target as Node)) {
-        setJumpOpen(false);
-      }
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setJumpOpen(false);
-    };
-    window.addEventListener('pointerdown', handlePointerDown, true);
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('pointerdown', handlePointerDown, true);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [jumpOpen]);
+  const scenarioNavItems = useMemo(
+    () =>
+      SIMULATOR_SCENARIOS.map((s) => {
+        const savedChoice = completedChoices[s.id];
+        return {
+          id: s.id,
+          label: `${s.company}: ${s.title}`,
+          status: savedChoice
+            ? savedChoice === s.bestFit
+              ? ('success' as const)
+              : ('warning' as const)
+            : undefined,
+        };
+      }),
+    [completedChoices]
+  );
 
   const scenarioSwipeHandlers = useSwipeNavigation({
     onSwipeLeft:
@@ -196,105 +185,15 @@ export function DecisionSimulator({
     <div className="space-y-6">
       {/* Unified Calm Case Card (Matches FoundationsPlayground layout) */}
       <SurfaceCard {...scenarioSwipeHandlers}>
-        {/* Slim Progress Track + Jump Dropdown inside the card */}
-        <div className="mb-5 space-y-3 sm:mb-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div ref={jumpRef} className="relative min-w-0">
-              <button
-                type="button"
-                onClick={() => setJumpOpen((o) => !o)}
-                aria-expanded={jumpOpen}
-                className="inline-flex max-w-full items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-stone-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-              >
-                <span className="truncate">
-                  Case {scenarioIdx + 1} of {SIMULATOR_SCENARIOS.length} · {scenario.company}
-                </span>
-                <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-70" />
-              </button>
-
-              {jumpOpen && (
-                <div className="absolute left-0 z-20 mt-1.5 max-h-80 w-[min(20rem,calc(100vw-3rem))] overflow-y-auto rounded-md border border-stone-200 bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-[#0f172a]">
-                  {SIMULATOR_SCENARIOS.map((s, idx) => {
-                    const savedChoice = completedChoices[s.id];
-                    const hitBestFit = savedChoice === s.bestFit;
-                    const isCurrent = idx === scenarioIdx;
-                    return (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => handleSelectScenario(idx)}
-                        className={`flex w-full items-center justify-between gap-2 rounded-sm px-3 py-2.5 text-left text-xs font-medium transition ${
-                          isCurrent
-                            ? 'bg-indigo-500/15 font-semibold text-indigo-700 dark:text-indigo-300'
-                            : 'text-slate-700 hover:bg-stone-100 dark:text-slate-300 dark:hover:bg-slate-800'
-                        }`}
-                      >
-                        <span className="truncate">
-                          {idx + 1}. {s.company}: {s.title}
-                        </span>
-                        {savedChoice && (
-                          <Check
-                            className={`h-3.5 w-3.5 shrink-0 ${
-                              hitBestFit ? 'text-emerald-500' : 'text-amber-400'
-                            }`}
-                          />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            <div className="flex shrink-0 items-center gap-1">
-              <button
-                type="button"
-                disabled={scenarioIdx === 0}
-                onClick={() => handleSelectScenario(scenarioIdx - 1)}
-                aria-label="Previous case"
-                className="rounded-sm p-2 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                disabled={scenarioIdx === SIMULATOR_SCENARIOS.length - 1}
-                onClick={() => handleSelectScenario(scenarioIdx + 1)}
-                aria-label="Next case"
-                className="rounded-sm p-2 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-
-          {/* Quiet Segmented Progress Track */}
-          <div className="flex gap-1.5" aria-hidden="true">
-            {SIMULATOR_SCENARIOS.map((s, idx) => {
-              const saved = completedChoices[s.id];
-              const isCurrent = idx === scenarioIdx;
-              const isBest = saved === s.bestFit;
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  tabIndex={-1}
-                  title={`Case ${idx + 1}: ${s.company}`}
-                  onClick={() => handleSelectScenario(idx)}
-                  className={`h-1.5 flex-1 rounded-xs transition-colors ${
-                    isCurrent
-                      ? 'bg-indigo-500'
-                      : isBest
-                      ? 'bg-emerald-500/70'
-                      : saved
-                      ? 'bg-amber-400/70'
-                      : 'bg-stone-200 hover:bg-stone-300 dark:bg-slate-700/80 dark:hover:bg-slate-600'
-                  }`}
-                />
-              );
-            })}
-          </div>
-        </div>
+        <StepProgressNav
+          items={scenarioNavItems}
+          activeIndex={scenarioIdx}
+          onSelect={handleSelectScenario}
+          noun="Case"
+          triggerSuffix={scenario.company}
+          prevLabel="Previous case"
+          nextLabel="Next case"
+        />
 
         {/* Brief Heading & Story */}
         <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl dark:text-white">

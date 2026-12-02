@@ -44,10 +44,6 @@ const DIAGRAM_META: Record<string, { caption: string; ariaLabel: string }> = {
   },
 };
 
-export function hasFoundationDiagram(blockId: string): boolean {
-  return blockId in DIAGRAM_META;
-}
-
 export function FoundationDiagram({ blockId }: FoundationDiagramProps) {
   const meta = DIAGRAM_META[blockId];
   if (!meta) return null;

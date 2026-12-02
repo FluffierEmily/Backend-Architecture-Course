@@ -59,7 +59,6 @@ interface CodeLineProps {
   line: CompactCodeLine;
   lineNumber: number;
   side: CodeSide;
-  isProblem: boolean;
   isQuizLine: boolean;
   visualState: LineVisualState;
   matchedAnnotations: readonly CodeAnnotation[] | undefined;
@@ -78,7 +77,6 @@ const CodeLine = memo(
     line,
     lineNumber,
     side,
-    isProblem,
     isQuizLine,
     visualState,
     matchedAnnotations,
@@ -87,6 +85,7 @@ const CodeLine = memo(
     isExpanded,
     onLineClick,
   }: CodeLineProps) {
+    const isProblem = side === 'problem';
     const isInteractive = isQuizLine || Boolean(matchedAnnotations?.length);
 
     let highlightClasses =
@@ -156,19 +155,7 @@ const CodeLine = memo(
         </span>
       </div>
     );
-  },
-  (prev, next) =>
-    prev.line === next.line &&
-    prev.lineNumber === next.lineNumber &&
-    prev.side === next.side &&
-    prev.isProblem === next.isProblem &&
-    prev.isQuizLine === next.isQuizLine &&
-    prev.visualState === next.visualState &&
-    prev.matchedAnnotations === next.matchedAnnotations &&
-    prev.nextAnnotation === next.nextAnnotation &&
-    prev.activeAnnotation === next.activeAnnotation &&
-    prev.isExpanded === next.isExpanded &&
-    prev.onLineClick === next.onLineClick
+  }
 );
 
 interface CodeAnnotationCommentProps {
@@ -364,7 +351,6 @@ const CodePane = memo(function CodePane({
                   line={line}
                   lineNumber={lineNumber}
                   side={side}
-                  isProblem={isProblem}
                   isQuizLine={isQuizLine}
                   visualState={visualState}
                   matchedAnnotations={matchedAnnotations}

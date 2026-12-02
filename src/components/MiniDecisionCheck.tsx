@@ -9,18 +9,17 @@ import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
 
 interface MiniDecisionCheckProps {
-  storageKey?: string;
+  storageKey: string;
   architectureId?: ArchitectureId;
   architectureName: string;
   checks: MiniDecisionCheckItem[];
   onCompleteCheck?: (checkId: string) => void;
-  activeIndex?: number;
-  onActiveIndexChange?: (nextIndex: number) => void;
-  showAll?: boolean;
-  onShowAllChange?: (nextShowAll: boolean) => void;
+  activeIndex: number;
+  onActiveIndexChange: (nextIndex: number) => void;
+  showAll: boolean;
+  onShowAllChange: (nextShowAll: boolean) => void;
 }
 
-const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean';
 const isAnswerRecord = (v: unknown): v is Record<string, boolean> =>
   Boolean(v) &&
   typeof v === 'object' &&
@@ -28,45 +27,16 @@ const isAnswerRecord = (v: unknown): v is Record<string, boolean> =>
   Object.values(v as Record<string, unknown>).every((val) => typeof val === 'boolean');
 
 export function MiniDecisionCheck({
-  storageKey = 'default',
+  storageKey,
   architectureId,
   architectureName,
   checks,
   onCompleteCheck,
-  activeIndex: controlledActiveIndex,
+  activeIndex,
   onActiveIndexChange,
-  showAll: controlledShowAll,
+  showAll,
   onShowAllChange,
 }: MiniDecisionCheckProps) {
-  const [internalActiveIndex, setInternalActiveIndex] = usePersistedState<number>(
-    `minicheck.${storageKey}.activeIndex`,
-    0,
-    (v): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < checks.length
-  );
-  const [internalShowAll, setInternalShowAll] = usePersistedState<boolean>(
-    `minicheck.${storageKey}.showAll`,
-    false,
-    isBoolean
-  );
-  const activeIndex = controlledActiveIndex ?? internalActiveIndex;
-  const showAll = controlledShowAll ?? internalShowAll;
-
-  const setActiveIndex = (updater: number | ((prev: number) => number)) => {
-    const next = typeof updater === 'function' ? updater(activeIndex) : updater;
-    if (onActiveIndexChange) {
-      onActiveIndexChange(next);
-    } else {
-      setInternalActiveIndex(next);
-    }
-  };
-
-  const setShowAll = (next: boolean) => {
-    if (onShowAllChange) {
-      onShowAllChange(next);
-    } else {
-      setInternalShowAll(next);
-    }
-  };
   const [answers, setAnswers] = usePersistedState<Record<string, boolean>>(
     `minicheck.${storageKey}.answers`,
     {},
@@ -81,11 +51,8 @@ export function MiniDecisionCheck({
   const checkSwipeHandlers = useSwipeNavigation({
     enabled: !showAll && checks.length > 1,
     onSwipeLeft:
-      activeIndex < checks.length - 1
-        ? () => setActiveIndex((i) => Math.min(checks.length - 1, i + 1))
-        : undefined,
-    onSwipeRight:
-      activeIndex > 0 ? () => setActiveIndex((i) => Math.max(0, i - 1)) : undefined,
+      activeIndex < checks.length - 1 ? () => onActiveIndexChange(activeIndex + 1) : undefined,
+    onSwipeRight: activeIndex > 0 ? () => onActiveIndexChange(activeIndex - 1) : undefined,
   });
 
   const renderCheckContent = (check: MiniDecisionCheckItem, index: number, isSingle: boolean) => {
@@ -172,7 +139,7 @@ export function MiniDecisionCheck({
               {isSingle && index < checks.length - 1 && (
                 <button
                   type="button"
-                  onClick={() => setActiveIndex(index + 1)}
+                  onClick={() => onActiveIndexChange(index + 1)}
                   className="inline-flex items-center gap-1 rounded-md bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-500"
                 >
                   Next Check
@@ -192,7 +159,7 @@ export function MiniDecisionCheck({
         <div className="flex justify-end">
           <button
             type="button"
-            onClick={() => setShowAll(false)}
+            onClick={() => onShowAllChange(false)}
             className="text-xs font-medium text-slate-500 underline decoration-slate-400/50 underline-offset-4 transition hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-300"
           >
             Focus One at a Time
@@ -221,7 +188,7 @@ export function MiniDecisionCheck({
             {checks.length > 1 && (
               <button
                 type="button"
-                onClick={() => setShowAll(true)}
+                onClick={() => onShowAllChange(true)}
                 className="py-1 text-xs font-medium text-slate-500 underline decoration-slate-400/50 underline-offset-4 transition hover:text-indigo-600 sm:py-0 dark:text-slate-400 dark:hover:text-indigo-300"
               >
                 Show All ({checks.length})
@@ -231,7 +198,7 @@ export function MiniDecisionCheck({
               <button
                 type="button"
                 disabled={activeIndex === 0}
-                onClick={() => setActiveIndex((i) => Math.max(0, i - 1))}
+                onClick={() => onActiveIndexChange(activeIndex - 1)}
                 aria-label="Previous check"
                 className="rounded-sm p-2 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
               >
@@ -240,7 +207,7 @@ export function MiniDecisionCheck({
               <button
                 type="button"
                 disabled={activeIndex === checks.length - 1}
-                onClick={() => setActiveIndex((i) => Math.min(checks.length - 1, i + 1))}
+                onClick={() => onActiveIndexChange(activeIndex + 1)}
                 aria-label="Next check"
                 className="rounded-sm p-2 text-slate-500 transition hover:bg-stone-100 hover:text-slate-900 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
               >
@@ -260,7 +227,7 @@ export function MiniDecisionCheck({
                 key={c.id}
                 type="button"
                 tabIndex={-1}
-                onClick={() => setActiveIndex(idx)}
+                onClick={() => onActiveIndexChange(idx)}
                 className={`h-1.5 flex-1 rounded-xs transition-colors ${
                   idx === activeIndex
                     ? 'bg-indigo-500'

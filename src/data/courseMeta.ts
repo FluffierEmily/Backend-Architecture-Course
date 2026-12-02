@@ -8,8 +8,6 @@ export interface ArchitectureMeta {
   tagline: string;
   company: string;
   domain: string;
-  codeComparisonsCount: number;
-  practiceProjectsCount: number;
 }
 
 export const ARCHITECTURE_META: ArchitectureMeta[] = [
@@ -21,8 +19,6 @@ export const ARCHITECTURE_META: ArchitectureMeta[] = [
     tagline: 'One deployable backend divided into independent business modules with explicit boundaries.',
     company: 'PulseBoard',
     domain: 'B2B Team Project Management SaaS',
-    codeComparisonsCount: 4,
-    practiceProjectsCount: 2,
   },
   {
     id: 'microservices',
@@ -32,8 +28,6 @@ export const ARCHITECTURE_META: ArchitectureMeta[] = [
     tagline: 'Independently deployable services where each service owns one business capability and its own database.',
     company: 'StreamFlix',
     domain: 'Global Video Streaming Platform',
-    codeComparisonsCount: 4,
-    practiceProjectsCount: 2,
   },
   {
     id: 'serverless',
@@ -43,8 +37,6 @@ export const ARCHITECTURE_META: ArchitectureMeta[] = [
     tagline: 'Pay-per-execution functions that scale from zero to thousands of concurrent runs during traffic spikes.',
     company: 'SnapResize',
     domain: 'On-Demand Image & Document Processing Pipeline',
-    codeComparisonsCount: 3,
-    practiceProjectsCount: 2,
   },
   {
     id: 'event-driven',
@@ -54,8 +46,6 @@ export const ARCHITECTURE_META: ArchitectureMeta[] = [
     tagline: 'Producers publish immutable facts about what happened, and independent consumers react asynchronously.',
     company: 'SwiftRide',
     domain: 'Real-Time Ride-Hailing & Dispatch Platform',
-    codeComparisonsCount: 4,
-    practiceProjectsCount: 2,
   },
 ];
 
@@ -127,42 +117,12 @@ export const FOUNDATION_SECTION_BY_ID: Record<
 };
 
 export const MODULE_STEPS = [
-  {
-    id: 'story',
-    label: 'Story',
-    numberedLabel: '1. Story',
-    fullLabel: 'Overview & Real-World Story',
-  },
-  {
-    id: 'diagram',
-    label: 'Visual Flow',
-    numberedLabel: '2. Visual Flow',
-    fullLabel: 'Interactive Flow & Mental Models',
-  },
-  {
-    id: 'code',
-    label: 'Code',
-    numberedLabel: '3. Code',
-    fullLabel: 'Problematic vs. Refactored Examples',
-  },
-  {
-    id: 'practices',
-    label: "Dos & Don'ts",
-    numberedLabel: "4. Dos & Don'ts",
-    fullLabel: 'Best Practices & Pitfalls',
-  },
-  {
-    id: 'checks',
-    label: 'Quick Check',
-    numberedLabel: '5. Quick Check',
-    fullLabel: 'Test Your Intuition',
-  },
-  {
-    id: 'projects',
-    label: 'Projects',
-    numberedLabel: '6. Projects',
-    fullLabel: 'Self-Paced Practice Projects',
-  },
+  { id: 'story', numberedLabel: '1. Story' },
+  { id: 'diagram', numberedLabel: '2. Visual Flow' },
+  { id: 'code', numberedLabel: '3. Code' },
+  { id: 'practices', numberedLabel: "4. Dos & Don'ts" },
+  { id: 'checks', numberedLabel: '5. Quick Check' },
+  { id: 'projects', numberedLabel: '6. Projects' },
 ] as const;
 
 export type ModuleStepId = (typeof MODULE_STEPS)[number]['id'];
