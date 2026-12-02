@@ -74,7 +74,7 @@ describe('AppRoutes integration — architecture modules and persistence', () =>
     const { unmount } = renderAt('/modules/serverless?step=code');
     expect(await screen.findByText(/Example 1 of 3/i)).toBeInTheDocument();
 
-    // Code step: Example 1 -> 2 -> 3 -> Step 4 (Practices: Best Practices)
+    // Code step: Example 1 -> 2 -> 3 -> Step 4 (Practices: both accordion sections shown by default)
     fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
     expect(screen.getByText(/Example 2 of 3/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
@@ -83,17 +83,36 @@ describe('AppRoutes integration — architecture modules and persistence', () =>
     expect(
       screen.getByRole('heading', { level: 2, name: /best practices & pitfalls/i })
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /best practices/i })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
+    expect(screen.queryByRole('button', { pressed: true })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 3, name: /best practices/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 3, name: /common pitfalls/i })
+    ).toBeInTheDocument();
 
-    // Practices step: Best Practices -> Common Pitfalls -> Step 5 (Checks: Check 1)
-    fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
-    expect(screen.getByRole('button', { name: /common pitfalls/i })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    );
+    const firstPracticeTrigger = screen.getByRole('button', {
+      name: /^1\.\s+keep functions small, stateless, and single-purpose/i,
+    });
+    const firstPitfallTrigger = screen.getByRole('button', {
+      name: /^1\.\s+denial-of-wallet attacks and infinite trigger loops/i,
+    });
+    expect(firstPracticeTrigger).toHaveAttribute('aria-expanded', 'false');
+    expect(firstPitfallTrigger).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(firstPracticeTrigger);
+    expect(firstPracticeTrigger).toHaveAttribute('aria-expanded', 'true');
+    expect(
+      screen.getByRole('region', { name: /keep functions small, stateless, and single-purpose/i })
+    ).toHaveTextContent(/smaller bundles reduce cold starts/i);
+
+    fireEvent.click(firstPitfallTrigger);
+    expect(firstPitfallTrigger).toHaveAttribute('aria-expanded', 'true');
+    expect(
+      screen.getByRole('region', { name: /denial-of-wallet attacks and infinite trigger loops/i })
+    ).toHaveTextContent(/enable api gateway rate limiting/i);
+
+    // Practices step: Next advances directly to Step 5 (Checks: Check 1)
     fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
     expect(screen.getByRole('heading', { level: 2, name: /test your intuition/i })).toBeInTheDocument();
     expect(screen.getByText(/Check 1 of 2/i)).toBeInTheDocument();
@@ -154,5 +173,55 @@ describe('AppRoutes integration — architecture modules and persistence', () =>
     );
     expect(screen.getByText(/strangler-capstone\//i)).toBeInTheDocument();
     projectsRefreshed.unmount();
+  });
+
+  it('renders Best Practices and Common Pitfalls as chronologically numbered cardless accordions', async () => {
+    const { container, unmount } = renderAt('/modules/modular-monolith?step=practices');
+
+    expect(
+      await screen.findByRole('heading', { level: 2, name: /best practices & pitfalls/i })
+    ).toBeInTheDocument();
+    expect(container.querySelector('main .rounded-lg.border')).toBeNull();
+    expect(screen.queryByRole('button', { pressed: true })).not.toBeInTheDocument();
+
+    const practice1 = screen.getByRole('button', {
+      name: /^1\.\s+organize folders by domain instead of technical layer/i,
+    });
+    const practice2 = screen.getByRole('button', {
+      name: /^2\.\s+enforce module boundaries in ci/i,
+    });
+    const pitfall1 = screen.getByRole('button', {
+      name: /^1\.\s+drift into a tangled monolith/i,
+    });
+
+    expect(practice1).toHaveAttribute('aria-expanded', 'false');
+    expect(practice2).toHaveAttribute('aria-expanded', 'false');
+    expect(pitfall1).toHaveAttribute('aria-expanded', 'false');
+
+    // Expand all / collapse all Best Practices
+    fireEvent.click(screen.getByRole('button', { name: /expand all best practices/i }));
+    expect(practice1).toHaveAttribute('aria-expanded', 'true');
+    expect(practice2).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(screen.getByRole('button', { name: /collapse all best practices/i }));
+    expect(practice1).toHaveAttribute('aria-expanded', 'false');
+    expect(practice2).toHaveAttribute('aria-expanded', 'false');
+
+    // Expand first pitfall and open its implementation guide
+    fireEvent.click(pitfall1);
+    expect(pitfall1).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText(/^red flag$/i)).toBeInTheDocument();
+    expect(screen.getByText(/^fix$/i)).toBeInTheDocument();
+    const howToTrigger = screen.getByRole('button', {
+      name: /how to implement: enforce boundaries in eslint/i,
+    });
+    fireEvent.click(howToTrigger);
+    expect(howToTrigger).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText(/block importing any module's private files/i)).toBeInTheDocument();
+
+    // Parent re-renders (e.g. toggling theme) must keep the open implementation guide expanded
+    fireEvent.click(screen.getByRole('button', { name: /toggle color theme/i }));
+    expect(howToTrigger).toHaveAttribute('aria-expanded', 'true');
+
+    unmount();
   });
 });
