@@ -1,4 +1,6 @@
-import { Activity, AlertOctagon } from 'lucide-react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Activity, AlertOctagon, X } from 'lucide-react';
 import type { ArchitectureDiagramData, DiagramNode } from '../types/course';
 import { usePersistedState } from '../hooks/usePersistedState';
 import { CalloutBox } from './CalloutBox';
@@ -10,6 +12,21 @@ interface ArchitectureDiagramProps {
   data: ArchitectureDiagramData;
   storageKey?: string;
 }
+
+interface PopoverCoords {
+  left: number;
+  width: number;
+  caretLeft: number;
+  placement: 'above' | 'below';
+  top?: number;
+  bottom?: number;
+}
+
+const POPOVER_WIDTH = 272;
+const VIEWPORT_PADDING = 12;
+const CARET_OFFSET = 10;
+const CARET_INSET = 18;
+const PLACEMENT_THRESHOLD = 140;
 
 const NODE_COLORS: Record<DiagramNode['kind'], { fill: string; stroke: string; badge: string }> = {
   client: { fill: D.nodeBg, stroke: D.nodeBorder, badge: 'Client' },
@@ -23,6 +40,69 @@ const NODE_COLORS: Record<DiagramNode['kind'], { fill: string; stroke: string; b
 
 const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean';
 
+function measurePopoverCoords(
+  node: DiagramNode,
+  el: SVGGElement | null,
+  containerEl: HTMLDivElement | null
+): PopoverCoords | null {
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 1024;
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 768;
+  const width = Math.min(POPOVER_WIDTH, Math.max(200, vw - VIEWPORT_PADDING * 2));
+
+  if (!el || typeof el.getBoundingClientRect !== 'function') {
+    return {
+      left: VIEWPORT_PADDING,
+      width,
+      caretLeft: width / 2,
+      placement: 'below',
+      top: VIEWPORT_PADDING,
+    };
+  }
+
+  const rect = el.getBoundingClientRect();
+  const hasLayout = rect.width > 0 || rect.height > 0;
+  let visibleLeft = rect.left;
+  let visibleRight = rect.right;
+  if (hasLayout) {
+    if (rect.bottom <= 0 || rect.top >= vh || rect.right <= 0 || rect.left >= vw) {
+      return null;
+    }
+    const containerRect = containerEl?.getBoundingClientRect();
+    if (containerRect && containerRect.width > 0) {
+      if (rect.right <= containerRect.left || rect.left >= containerRect.right) {
+        return null;
+      }
+      visibleLeft = Math.max(rect.left, containerRect.left);
+      visibleRight = Math.min(rect.right, containerRect.right);
+    }
+  }
+
+  const anchorX = (visibleLeft + visibleRight) / 2;
+  const left = Math.max(
+    VIEWPORT_PADDING,
+    Math.min(anchorX - width / 2, vw - width - VIEWPORT_PADDING)
+  );
+  const caretLeft = Math.max(CARET_INSET, Math.min(anchorX - left, width - CARET_INSET));
+
+  const spaceAbove = rect.top;
+  const spaceBelow = vh - rect.bottom;
+  const preferBelow = node.y > 210;
+
+  let placement: 'above' | 'below';
+  if (preferBelow) {
+    placement =
+      spaceBelow >= PLACEMENT_THRESHOLD || spaceBelow >= spaceAbove ? 'below' : 'above';
+  } else {
+    placement =
+      spaceAbove >= PLACEMENT_THRESHOLD || spaceAbove >= spaceBelow ? 'above' : 'below';
+  }
+
+  if (placement === 'below') {
+    return { left, width, caretLeft, placement, top: rect.bottom + CARET_OFFSET };
+  }
+  return { left, width, caretLeft, placement, bottom: vh - rect.top + CARET_OFFSET };
+}
+
 export function ArchitectureDiagram({
   data,
   storageKey = 'default',
@@ -32,14 +112,167 @@ export function ArchitectureDiagram({
     false,
     isBoolean
   );
-  const [selectedNodeId, setSelectedNodeId] = usePersistedState<string>(
-    `diagram.${storageKey}.selectedNodeId`,
-    data.nodes[0]?.id ?? '',
-    (v): v is string => typeof v === 'string' && data.nodes.some((n) => n.id === v)
-  );
+  const [activeNodeId, setActiveNodeId] = useState<string | null>(null);
+  const [coords, setCoords] = useState<PopoverCoords | null>(null);
+
+  const popoverId = useId();
+  const nodeRefs = useRef<Record<string, SVGGElement | null>>({});
+  const popoverRef = useRef<HTMLDivElement | null>(null);
+  const controlsRef = useRef<HTMLDivElement | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   const nodeMap = new Map(data.nodes.map((n) => [n.id, n]));
-  const selectedNode = nodeMap.get(selectedNodeId) ?? data.nodes[0];
+  const activeNode = activeNodeId ? nodeMap.get(activeNodeId) ?? null : null;
+
+  const closePopover = useCallback(() => {
+    setActiveNodeId(null);
+    setCoords(null);
+  }, []);
+
+  const toggleNode = useCallback(
+    (node: DiagramNode) => {
+      if (activeNodeId === node.id) {
+        closePopover();
+        return;
+      }
+      const nextCoords = measurePopoverCoords(
+        node,
+        nodeRefs.current[node.id] ?? null,
+        scrollContainerRef.current
+      );
+      if (!nextCoords) {
+        closePopover();
+        return;
+      }
+      setActiveNodeId(node.id);
+      setCoords(nextCoords);
+    },
+    [activeNodeId, closePopover]
+  );
+
+  useEffect(() => {
+    if (!activeNode) return;
+
+    const updatePosition = () => {
+      const next = measurePopoverCoords(
+        activeNode,
+        nodeRefs.current[activeNode.id] ?? null,
+        scrollContainerRef.current
+      );
+      if (!next) {
+        closePopover();
+      } else {
+        setCoords(next);
+      }
+    };
+
+    updatePosition();
+
+    const handleOutsidePointer = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (popoverRef.current?.contains(target)) return;
+      if (controlsRef.current?.contains(target)) return;
+      for (const el of Object.values(nodeRefs.current)) {
+        if (el?.contains(target)) return;
+      }
+      closePopover();
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        const triggerEl = nodeRefs.current[activeNode.id];
+        closePopover();
+        triggerEl?.focus();
+      }
+    };
+
+    window.addEventListener('scroll', updatePosition, { capture: true, passive: true });
+    window.addEventListener('resize', updatePosition, { passive: true });
+    window.addEventListener('pointerdown', handleOutsidePointer, true);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('scroll', updatePosition, true);
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('pointerdown', handleOutsidePointer, true);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [activeNode, failureMode, closePopover]);
+
+  const popoverNode =
+    activeNode && coords && typeof document !== 'undefined'
+      ? createPortal(
+          <div
+            ref={popoverRef}
+            id={popoverId}
+            role="dialog"
+            aria-label={`${activeNode.label} details`}
+            style={{
+              position: 'fixed',
+              left: `${coords.left}px`,
+              top: coords.top !== undefined ? `${coords.top}px` : undefined,
+              bottom: coords.bottom !== undefined ? `${coords.bottom}px` : undefined,
+              width: `${coords.width}px`,
+            }}
+            className={`z-30 rounded-md border px-3 py-2.5 text-left shadow-lg ${
+              failureMode
+                ? 'border-rose-300 bg-rose-50 text-rose-950 shadow-rose-950/10 dark:border-rose-500/45 dark:bg-[#1f1320] dark:text-rose-100 dark:shadow-black/45'
+                : 'border-stone-200 bg-white text-slate-800 shadow-slate-900/10 dark:border-slate-700 dark:bg-[#0f172a] dark:text-slate-100 dark:shadow-black/45'
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              style={{ left: `${coords.caretLeft - 5}px` }}
+              className={`pointer-events-none absolute h-2.5 w-2.5 rotate-45 ${
+                coords.placement === 'below'
+                  ? '-top-[6px] border-l border-t'
+                  : '-bottom-[6px] border-r border-b'
+              } ${
+                failureMode
+                  ? 'border-rose-300 bg-rose-50 dark:border-rose-500/45 dark:bg-[#1f1320]'
+                  : 'border-stone-200 bg-white dark:border-slate-700 dark:bg-[#0f172a]'
+              }`}
+            />
+
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className={`text-[10px] font-bold uppercase tracking-wider ${
+                  failureMode
+                    ? 'text-rose-700 dark:text-rose-300'
+                    : 'text-indigo-600 dark:text-indigo-300'
+                }`}
+              >
+                {failureMode ? 'Failure / Spike' : NODE_COLORS[activeNode.kind].badge}
+              </span>
+              <button
+                type="button"
+                onClick={closePopover}
+                aria-label={`Close ${activeNode.label} details`}
+                className={`-mr-1 -mt-0.5 rounded-xs p-0.5 transition ${
+                  failureMode
+                    ? 'text-rose-500 hover:bg-rose-200/60 hover:text-rose-800 dark:text-rose-300/80 dark:hover:bg-rose-500/20 dark:hover:text-rose-100'
+                    : 'text-slate-400 hover:bg-stone-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
+                }`}
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <p
+              className={`mt-1 text-xs leading-5 ${
+                failureMode
+                  ? 'text-rose-950 dark:text-rose-100'
+                  : 'text-slate-700 dark:text-slate-200'
+              }`}
+            >
+              <CourseText
+                text={failureMode ? activeNode.failureNote : activeNode.beginnerSummary}
+              />
+            </p>
+          </div>,
+          document.body
+        )
+      : null;
 
   return (
     <div className="space-y-4 sm:space-y-5">
@@ -49,26 +282,28 @@ export function ArchitectureDiagram({
           Tap any box to inspect its role, or simulate a failure / traffic spike.
         </p>
 
-        <SegmentedControl
-          value={failureMode ? 'failure' : 'normal'}
-          onChange={(mode) => setFailureMode(mode === 'failure')}
-          className="grid grid-cols-2 sm:inline-flex"
-          buttonClassName="px-2.5 sm:px-3"
-          options={[
-            {
-              value: 'normal',
-              label: 'Normal Flow',
-              icon: <Activity className="h-3.5 w-3.5 shrink-0" />,
-              activeClassName: 'bg-emerald-600 text-white shadow-xs',
-            },
-            {
-              value: 'failure',
-              label: 'Simulate Failure / Spike',
-              icon: <AlertOctagon className="h-3.5 w-3.5 shrink-0" />,
-              activeClassName: 'bg-rose-600 text-white shadow-xs',
-            },
-          ]}
-        />
+        <div ref={controlsRef}>
+          <SegmentedControl
+            value={failureMode ? 'failure' : 'normal'}
+            onChange={(mode) => setFailureMode(mode === 'failure')}
+            className="grid grid-cols-2 sm:inline-flex"
+            buttonClassName="px-2.5 sm:px-3"
+            options={[
+              {
+                value: 'normal',
+                label: 'Normal Flow',
+                icon: <Activity className="h-3.5 w-3.5 shrink-0" />,
+                activeClassName: 'bg-emerald-600 text-white shadow-xs',
+              },
+              {
+                value: 'failure',
+                label: 'Simulate Failure / Spike',
+                icon: <AlertOctagon className="h-3.5 w-3.5 shrink-0" />,
+                activeClassName: 'bg-rose-600 text-white shadow-xs',
+              },
+            ]}
+          />
+        </div>
       </div>
 
       {/* Mode Summary */}
@@ -91,13 +326,16 @@ export function ArchitectureDiagram({
       {/* Full-Width Interactive Diagram */}
       <div className="space-y-2">
         <p className="px-0.5 text-[11px] font-medium text-slate-500 sm:hidden dark:text-slate-400">
-          Swipe diagram or pick a component below.
+          Swipe diagram and tap any box to inspect it.
         </p>
-        <div className="overflow-x-auto rounded-md border border-stone-200/90 bg-[var(--diag-canvas)] p-2.5 sm:p-4 md:overflow-x-visible dark:border-slate-800">
+        <div
+          ref={scrollContainerRef}
+          className="overflow-x-auto rounded-md border border-stone-200/90 bg-[var(--diag-canvas)] p-2.5 sm:p-4 md:overflow-x-visible dark:border-slate-800"
+        >
           <svg
             viewBox="0 0 800 340"
             className="h-auto w-full min-w-[540px] md:min-w-0"
-            role="img"
+            role="group"
             aria-label="Interactive architecture diagram"
           >
             <defs>
@@ -237,7 +475,7 @@ export function ArchitectureDiagram({
             {/* Nodes */}
             {data.nodes.map((node) => {
               const palette = NODE_COLORS[node.kind];
-              const isSelected = node.id === selectedNode?.id;
+              const isSelected = node.id === activeNode?.id;
               const hasFailureEdge =
                 failureMode &&
                 data.edges.some(
@@ -247,16 +485,22 @@ export function ArchitectureDiagram({
               return (
                 <g
                   key={node.id}
-                  onClick={() => setSelectedNodeId(node.id)}
+                  ref={(el) => {
+                    nodeRefs.current[node.id] = el;
+                  }}
+                  onClick={() => toggleNode(node)}
                   role="button"
                   tabIndex={0}
+                  aria-expanded={isSelected}
+                  aria-controls={isSelected ? popoverId : undefined}
+                  aria-label={node.sublabel ? `${node.label}, ${node.sublabel}` : node.label}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      setSelectedNodeId(node.id);
+                      toggleNode(node);
                     }
                   }}
-                  className="cursor-pointer"
+                  className="cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
                 >
                   <rect
                     x={node.x - 58}
@@ -322,87 +566,10 @@ export function ArchitectureDiagram({
               </>
             )}
           </div>
-          </div>
-
-          {/* Mobile Quick Component Picker */}
-          <div
-            className="no-scrollbar flex gap-2 overflow-x-auto pt-1 md:hidden"
-            aria-label="Inspect architecture component"
-          >
-            {data.nodes.map((node) => {
-              const isSelected = node.id === selectedNode?.id;
-              return (
-                <button
-                  key={node.id}
-                  type="button"
-                  onClick={() => setSelectedNodeId(node.id)}
-                  className={`shrink-0 whitespace-nowrap rounded-sm border px-3 py-1.5 text-xs font-semibold transition ${
-                    isSelected
-                      ? 'border-indigo-500 bg-indigo-600 text-white shadow-xs'
-                      : 'border-stone-200 bg-white text-slate-700 hover:bg-stone-100 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:bg-slate-800'
-                  }`}
-                >
-                  {node.label}
-                </button>
-              );
-            })}
-          </div>
+        </div>
       </div>
 
-      {/* Full-Width Component Inspector */}
-      {selectedNode && (
-        <div className="border-t border-stone-200 pt-4 dark:border-slate-800">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="font-semibold text-indigo-600 dark:text-indigo-400">
-                  Selected Component
-                </span>
-                <span className="text-slate-400 dark:text-slate-600">·</span>
-                <span className="font-medium text-slate-500 dark:text-slate-400">
-                  {NODE_COLORS[selectedNode.kind].badge}
-                </span>
-              </div>
-
-              <div className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
-                  {selectedNode.label}
-                </h3>
-                {selectedNode.sublabel && (
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {selectedNode.sublabel}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <p className="hidden text-[11px] text-slate-500 sm:block dark:text-slate-400">
-              Click any box above to inspect it.
-            </p>
-          </div>
-
-          <div className="mt-4 grid gap-4 text-sm md:grid-cols-2 md:gap-6">
-            <div className={failureMode ? 'opacity-65' : ''}>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Normal Operation
-              </p>
-              <p className="mt-1.5 leading-6 text-slate-700 dark:text-slate-200">
-                <CourseText text={selectedNode.beginnerSummary} />
-              </p>
-            </div>
-
-            <CalloutBox
-              type={failureMode ? 'danger' : 'neutral'}
-              title="Under Failure / Spike"
-              compact
-            >
-              <p className="text-sm leading-6 text-slate-700 dark:text-slate-200">
-                <CourseText text={selectedNode.failureNote} />
-              </p>
-            </CalloutBox>
-          </div>
-        </div>
-      )}
+      {popoverNode}
     </div>
   );
 }
