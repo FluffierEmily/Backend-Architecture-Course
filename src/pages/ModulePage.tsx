@@ -38,7 +38,6 @@ import { ArchitectureDiagram } from '../components/ArchitectureDiagram';
 import {
   ArchitectureIcon,
   ArchitectureIconBadge,
-  ARCHITECTURE_VISUALS,
 } from '../components/ArchitectureIcon';
 import { MiniDecisionCheck } from '../components/MiniDecisionCheck';
 import { PatternDiagram } from '../components/PatternDiagram';
@@ -346,8 +345,7 @@ function ModulePageContent({
   const isCompleted = progress.completedSections.includes(mod.id);
 
   const effectiveStepIdx = requestedStepIdx >= 0 ? requestedStepIdx : stepIdx;
-  const activeStepMeta = MODULE_STEPS[effectiveStepIdx];
-  const activeStep: ModuleStepId = activeStepMeta.id;
+  const activeStep: ModuleStepId = MODULE_STEPS[effectiveStepIdx].id;
   const isVisible = (id: ModuleStepId) => isPrerender || activeStep === id;
 
   const goToStep = (nextIndex: number) => {
@@ -387,7 +385,6 @@ function ModulePageContent({
   const activeConcept = mod.deepDiveConcepts[conceptIdx] ?? mod.deepDiveConcepts[0];
   const activeCodeItem = mod.codeComparisons[codeIdx] ?? mod.codeComparisons[0];
   const activeStepHeader = getStepHeaderContent(activeStep, mod);
-  const visual = ARCHITECTURE_VISUALS[mod.id];
   const completedMilestonesSet = useMemo(
     () => new Set(progress.completedMilestones),
     [progress.completedMilestones]
@@ -460,34 +457,22 @@ function ModulePageContent({
     <div {...stepSwipeHandlers}>
       {/* Calm Header matching Foundations */}
       <header className="border-b border-stone-200 pb-5 dark:border-slate-700/80">
-        <div className="flex items-start gap-3 sm:gap-4">
-          <ArchitectureIconBadge architectureId={mod.id} size="lg" className="mt-0.5" />
-          <div className="min-w-0 flex-1">
-            <div
-              className={`flex flex-wrap items-center gap-2 text-xs font-semibold ${visual.iconColor}`}
-            >
-              <span>
-                Module {mod.order} of {ARCHITECTURE_META.length}
-              </span>
-              {!isPrerender && (
-                <span className="text-slate-400 dark:text-slate-500">
-                  · {activeStepMeta.numberedLabel}
-                </span>
-              )}
-              {isCompleted && (
-                <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                  · <CheckCircle2 className="h-3.5 w-3.5" /> Completed
-                </span>
-              )}
-            </div>
-            <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <h1 className="flex min-w-0 items-center gap-2.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:gap-3 sm:text-3xl dark:text-white">
+            <span className="min-w-0">
               <CourseText text={mod.name} interactive={false} />
-            </h1>
-            <p className="mt-2 text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">
-              <CourseText text={mod.tagline} />
-            </p>
-          </div>
+            </span>
+            <ArchitectureIconBadge architectureId={mod.id} size="md" />
+          </h1>
+          {isCompleted && (
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 className="h-3.5 w-3.5" /> Completed
+            </span>
+          )}
         </div>
+        <p className="mt-2 text-sm leading-7 text-slate-600 sm:text-base dark:text-slate-300">
+          <CourseText text={mod.tagline} />
+        </p>
       </header>
 
       {/* Active Section Heading (First-level step navigation lives in the sidebar) */}

@@ -27,7 +27,22 @@ describe('AppRoutes integration — architecture modules and persistence', () =>
 
     for (const { slug, heading } of slugs) {
       const { container, unmount } = renderAt(`/modules/${slug}`);
-      expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+      const h1 = await screen.findByRole('heading', { level: 1, name: heading });
+      expect(h1).toBeInTheDocument();
+
+      // Module header omits tiny numbered eyebrow labels and places the module icon at the end of the headline
+      const main = container.querySelector('main') as HTMLElement;
+      const header = container.querySelector('main header') as HTMLElement;
+      expect(main).not.toBeNull();
+      expect(header).not.toBeNull();
+      expect(header).not.toHaveTextContent(/module \d+ of \d+/i);
+      expect(main).not.toHaveTextContent(/1\. story/i);
+      const headlineIcon = h1.querySelector<SVGSVGElement>(`svg[data-architecture-icon="${slug}"]`);
+      expect(headlineIcon).toBeInTheDocument();
+      expect(h1.firstElementChild).toHaveTextContent(heading);
+      expect(h1.firstElementChild).not.toContainElement(headlineIcon);
+      expect(h1.lastElementChild).toContainElement(headlineIcon);
+
       // First-level step nav lives in the sidebar, not as an in-page Step X of 6 dropdown or tabs
       expect(screen.queryByRole('button', { name: /step 1 of 6/i })).not.toBeInTheDocument();
       expect(

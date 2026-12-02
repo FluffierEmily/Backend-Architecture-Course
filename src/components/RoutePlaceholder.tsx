@@ -81,15 +81,14 @@ export function ModulePlaceholder({
     >
       {/* Cardless Module Header */}
       <div className="border-b border-stone-200 pb-5 dark:border-slate-700/80" aria-hidden="true">
-        <div className="flex items-start gap-3 sm:gap-4">
-          {architectureId && (
-            <ArchitectureIconBadge architectureId={architectureId} size="lg" className="mt-0.5" />
-          )}
-          <div className="min-w-0 flex-1 space-y-2.5">
-            <div className={`h-3.5 w-48 max-w-full ${BAR_SOFT}`} />
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <div className={`h-8 w-80 max-w-full rounded-md ${BAR}`} />
-            <div className={`h-4 w-full max-w-2xl ${BAR_SOFT}`} />
+            {architectureId && (
+              <ArchitectureIconBadge architectureId={architectureId} size="md" />
+            )}
           </div>
+          <div className={`h-4 w-full max-w-2xl ${BAR_SOFT}`} />
         </div>
       </div>
 
