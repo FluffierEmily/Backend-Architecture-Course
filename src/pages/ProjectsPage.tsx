@@ -163,8 +163,8 @@ export function ProjectsPage({
         </div>
       </header>
 
-      {/* Full-Width Project Stack */}
-      <div className="grid grid-cols-1 gap-6">
+      {/* Full-Width Cardless Project Stack */}
+      <div className="divide-y divide-stone-200 dark:divide-slate-800">
         {filtered.map((project) => (
           <PracticeProjectCard
             key={project.id}
@@ -172,6 +172,7 @@ export function ProjectsPage({
             completedMilestones={completedSet}
             onToggleMilestone={onToggleMilestone}
             showArchitectureBadge
+            className="py-7 first:pt-0 last:pb-0"
           />
         ))}
       </div>

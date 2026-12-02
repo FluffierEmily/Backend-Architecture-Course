@@ -176,8 +176,11 @@ function ComparePlaceholder() {
         ))}
       </div>
 
-      {/* 4-Column Comparison Matrix Card */}
-      <div className={`${CARD} space-y-3.5 p-4 sm:p-6`} aria-hidden="true">
+      {/* Cardless 4-Column Comparison Matrix */}
+      <div
+        className="space-y-3.5 border-y border-stone-200 py-4 dark:border-slate-800"
+        aria-hidden="true"
+      >
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           {Array.from({ length: 5 }, (_, i) => (
             <div key={i} className={`h-9 rounded-sm ${BAR}`} />
@@ -200,7 +203,10 @@ function SimulatorPlaceholder() {
       aria-label="Loading Decision Simulator"
       data-route-placeholder="simulator"
     >
-      <div className="space-y-2" aria-hidden="true">
+      <div
+        className="space-y-2 border-b border-stone-200 pb-5 dark:border-slate-700/80"
+        aria-hidden="true"
+      >
         <div className="flex items-center justify-between gap-2">
           <div className={`h-3.5 w-36 ${BAR_SOFT}`} />
           <div className={`h-3.5 w-32 ${BAR_SOFT}`} />
@@ -209,8 +215,8 @@ function SimulatorPlaceholder() {
         <div className={`h-4 w-full max-w-xl ${BAR_SOFT}`} />
       </div>
 
-      {/* Unified Case Card */}
-      <div className={`${CARD} space-y-5 p-4 sm:p-6 lg:p-7`} aria-hidden="true">
+      {/* Cardless Case Panel */}
+      <div className="space-y-5" aria-hidden="true">
         <div className="flex items-center justify-between gap-3">
           <div className={`h-6 w-48 ${BAR}`} />
           <div className="flex gap-2">
@@ -228,12 +234,15 @@ function SimulatorPlaceholder() {
           <div className={`h-4 w-full ${BAR_SOFT}`} />
           <div className={`h-4 w-11/12 ${BAR_SOFT}`} />
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className={`h-16 rounded-md ${BAR_SOFT}`} />
+        <div className="grid grid-cols-2 gap-4 border-t border-stone-200 pt-5 sm:grid-cols-3 dark:border-slate-800">
+          {Array.from({ length: 5 }, (_, i) => (
+            <div key={i} className="space-y-2">
+              <div className={`h-3 w-24 ${BAR_SOFT}`} />
+              <div className={`h-4 w-4/5 ${BAR}`} />
+            </div>
           ))}
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 border-t border-stone-200 pt-6 sm:grid-cols-2 dark:border-slate-800">
           {Array.from({ length: 4 }, (_, i) => (
             <div key={i} className={`h-24 rounded-md ${BAR_SOFT}`} />
           ))}
@@ -271,10 +280,10 @@ function ProjectsPlaceholder() {
         </div>
       </div>
 
-      {/* 2-Column Project Blueprint Cards */}
-      <div className="grid gap-5 lg:grid-cols-2" aria-hidden="true">
-        {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className={`${CARD} space-y-4 p-5`}>
+      {/* Cardless Project Blueprint Stack */}
+      <div className="divide-y divide-stone-200 dark:divide-slate-800" aria-hidden="true">
+        {Array.from({ length: 3 }, (_, i) => (
+          <div key={i} className="space-y-4 py-7 first:pt-0 last:pb-0">
             <div className="flex items-center justify-between gap-2">
               <div className={`h-5 w-28 ${BAR_SOFT}`} />
               <div className={`h-5 w-20 ${BAR_SOFT}`} />

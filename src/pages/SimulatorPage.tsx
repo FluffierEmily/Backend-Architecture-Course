@@ -32,7 +32,7 @@ export function SimulatorPage({
 
   return (
     <div className="space-y-6 sm:space-y-7">
-      <header className="space-y-2">
+      <header className="space-y-2 border-b border-stone-200 pb-5 dark:border-slate-700/80">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
           <span className="text-indigo-600 dark:text-indigo-400">Architect's Workbench</span>
           <span className="font-mono text-slate-500 dark:text-slate-400">

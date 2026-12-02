@@ -19,12 +19,13 @@ describe('AppRoutes integration — core pages', () => {
   });
 
   it('renders Home page and links to Foundations, Simulator, and Projects', async () => {
-    renderAt('/');
+    const { container } = renderAt('/');
     expect(
       await screen.findByRole('heading', {
         name: /learn how to choose & design backend architectures/i,
       })
     ).toBeInTheDocument();
+    expect(container.querySelector('main .rounded-lg.border')).not.toBeNull();
     expect(screen.getByRole('link', { name: /start with foundations/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /try decision simulator/i })).toBeInTheDocument();
     expect(
@@ -56,10 +57,11 @@ describe('AppRoutes integration — core pages', () => {
   });
 
   it('renders Compare page and highlights matching architectures on priority selection', async () => {
-    renderAt('/compare');
+    const { container } = renderAt('/compare');
     expect(
       await screen.findByRole('heading', { name: /compare all 4 backend architectures/i })
     ).toBeInTheDocument();
+    expect(container.querySelector('main .rounded-lg.border')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: /spiky traffic \/ zero idle cost/i }));
     expect(screen.getAllByText(/★ Strong Match/i).length).toBe(2);
@@ -69,6 +71,7 @@ describe('AppRoutes integration — core pages', () => {
       screen.getByRole('heading', { name: /the strangler fig pattern/i })
     ).toBeInTheDocument();
     expect(screen.getByText(/splitting the shared database safely/i)).toBeInTheDocument();
+    expect(container.querySelector('main .rounded-lg.border')).toBeNull();
 
     fireEvent.click(screen.getByRole('tab', { name: /3\. cost intuition/i }));
     expect(
@@ -76,6 +79,7 @@ describe('AppRoutes integration — core pages', () => {
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /10m req \/ mo/i }));
     expect(screen.getByText(/\$120 – \$350 \/ mo/i)).toBeInTheDocument();
+    expect(container.querySelector('main .rounded-lg.border')).toBeNull();
 
     fireEvent.click(screen.getByRole('tab', { name: /4\. sizing & adr kit/i }));
     expect(
@@ -84,14 +88,16 @@ describe('AppRoutes integration — core pages', () => {
     expect(
       screen.getByRole('heading', { name: /lightweight architecture decision record \(adr\) template/i })
     ).toBeInTheDocument();
+    expect(container.querySelector('main .rounded-lg.border')).toBeNull();
   });
 
   it('renders Practice Projects gallery, filters by difficulty and Hybrid tab, and toggles milestones', async () => {
     const totalMilestones = ALL_PRACTICE_PROJECTS.reduce((sum, p) => sum + p.milestones.length, 0);
-    renderAt('/projects');
+    const { container } = renderAt('/projects');
     expect(
       await screen.findByRole('heading', { name: /practice projects gallery/i })
     ).toBeInTheDocument();
+    expect(container.querySelector('main .rounded-lg.border')).toBeNull();
 
     fireEvent.click(screen.getByRole('tab', { name: /hybrid \/ evolution/i }));
     expect(

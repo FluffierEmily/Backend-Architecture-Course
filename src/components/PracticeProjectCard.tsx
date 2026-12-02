@@ -16,14 +16,12 @@ import { ArchitectureIcon, ARCHITECTURE_VISUALS } from './ArchitectureIcon';
 import { ImplementationDrawer } from './ImplementationDrawer';
 import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
-import { SurfaceCard } from './SurfaceCard';
 
 interface PracticeProjectCardProps {
   project: PracticeProject;
   completedMilestones: ReadonlySet<string>;
   onToggleMilestone: (milestoneId: string) => void;
   showArchitectureBadge?: boolean;
-  cardless?: boolean;
   className?: string;
 }
 
@@ -90,7 +88,6 @@ function areProjectCardPropsEqual(
     prev.project !== next.project ||
     prev.onToggleMilestone !== next.onToggleMilestone ||
     prev.showArchitectureBadge !== next.showArchitectureBadge ||
-    prev.cardless !== next.cardless ||
     prev.className !== next.className
   ) {
     return false;
@@ -108,7 +105,6 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
   completedMilestones,
   onToggleMilestone,
   showArchitectureBadge = false,
-  cardless = false,
   className = '',
 }: PracticeProjectCardProps) {
   const [openDrawer, setOpenDrawer] = usePersistedState<'none' | 'folder' | 'rules' | 'hints'>(
@@ -184,13 +180,7 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
       </p>
 
       {/* Checkable Milestones with Slim Progress Bar */}
-      <div
-        className={
-          cardless
-            ? 'mt-5'
-            : 'mt-5 border-t border-stone-200 pt-4 dark:border-slate-700/80'
-        }
-      >
+      <div className="mt-5">
         <div className="mb-2 flex items-center justify-between text-xs">
           <span className="font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Milestones
@@ -207,7 +197,7 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
           />
         </div>
 
-        <div className={cardless ? '-mx-2.5 space-y-1 sm:-mx-2' : 'space-y-1.5'}>
+        <div className="-mx-2.5 space-y-1 sm:-mx-2">
           {project.milestones.map((m) => {
             const isChecked = completedMilestones.has(m.id);
             return (
@@ -215,11 +205,7 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
                 key={m.id}
                 type="button"
                 onClick={() => onToggleMilestone(m.id)}
-                className={`flex w-full items-start gap-2.5 rounded-md p-2.5 text-left transition sm:p-2 ${
-                  cardless
-                    ? 'hover:bg-stone-200/50 dark:hover:bg-slate-800/50'
-                    : 'hover:bg-stone-50 dark:hover:bg-[#0f172a]/70'
-                }`}
+                className="flex w-full items-start gap-2.5 rounded-md p-2.5 text-left transition hover:bg-stone-200/50 sm:p-2 dark:hover:bg-slate-800/50"
               >
                 {isChecked ? (
                   <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
@@ -247,13 +233,7 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
       </div>
 
       {/* Progressive Disclosure Footer: Folder Layout & Key Rules on demand */}
-      <div
-        className={
-          cardless
-            ? 'mt-4'
-            : 'mt-auto border-t border-stone-200 pt-4 dark:border-slate-700/80'
-        }
-      >
+      <div className="mt-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold">
           <button
             type="button"
@@ -331,13 +311,5 @@ export const PracticeProjectCard = memo(function PracticeProjectCard({
     </>
   );
 
-  if (cardless) {
-    return <article className={`flex flex-col ${className}`.trim()}>{body}</article>;
-  }
-
-  return (
-    <SurfaceCard padding="md" className={`flex flex-col ${className}`.trim()}>
-      {body}
-    </SurfaceCard>
-  );
+  return <article className={`flex flex-col ${className}`.trim()}>{body}</article>;
 }, areProjectCardPropsEqual);

@@ -36,31 +36,6 @@ export function SurfaceCard({
   );
 }
 
-export interface SubPanelProps extends HTMLAttributes<HTMLDivElement> {
-  padding?: CardPadding;
-  children: ReactNode;
-}
-
-/**
- * Nested secondary surface inside a SurfaceCard using a tighter 6px (`rounded-md`) radius
- * to stay concentric with its parent card.
- */
-export function SubPanel({
-  padding = 'sm',
-  className = '',
-  children,
-  ...rest
-}: SubPanelProps) {
-  return (
-    <div
-      className={`rounded-md border border-stone-200 bg-stone-50 dark:border-slate-700/80 dark:bg-[#0f172a]/70 ${CARD_PADDING[padding]} ${className}`.trim()}
-      {...rest}
-    >
-      {children}
-    </div>
-  );
-}
-
 export interface DiagramFrameProps {
   caption?: ReactNode;
   showSwipeHint?: boolean;

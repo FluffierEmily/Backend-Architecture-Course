@@ -32,7 +32,6 @@ import { CalloutBox } from './CalloutBox';
 import { CourseText } from './CourseText';
 import { ArchitectureIcon } from './ArchitectureIcon';
 import { StepProgressNav } from './StepProgressNav';
-import { SurfaceCard } from './SurfaceCard';
 import { usePersistedState } from '../hooks/usePersistedState';
 import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
 
@@ -235,7 +234,7 @@ export function FoundationLabsPanel({ activeLab, onSelectLab }: FoundationLabsPa
   });
 
   return (
-    <div className="space-y-4 pt-5 sm:pt-6" {...labSwipeHandlers}>
+    <div className="space-y-6 pt-5 sm:pt-6" {...labSwipeHandlers}>
       <div
         className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-x-visible sm:pb-0"
         role="tablist"
@@ -251,7 +250,7 @@ export function FoundationLabsPanel({ activeLab, onSelectLab }: FoundationLabsPa
             className={`shrink-0 whitespace-nowrap rounded-md px-3.5 py-2.5 text-xs font-semibold transition sm:py-2 ${
               activeLab === tab.id
                 ? 'bg-indigo-600 text-white shadow-xs'
-                : 'bg-stone-100 text-slate-700 hover:bg-stone-200 dark:bg-[#162033] dark:text-slate-300 dark:hover:bg-slate-800'
+                : 'bg-stone-200/70 text-slate-700 hover:bg-stone-200 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-700/80'
             }`}
           >
             {tab.label}
@@ -259,7 +258,7 @@ export function FoundationLabsPanel({ activeLab, onSelectLab }: FoundationLabsPa
         ))}
       </div>
 
-      <SurfaceCard>
+      <section>
         {activeLab === 'spike' && (
           <>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -289,13 +288,13 @@ export function FoundationLabsPanel({ activeLab, onSelectLab }: FoundationLabsPa
               </button>
             </div>
 
-            <div className="mt-6 grid gap-4 md:grid-cols-2 md:gap-5">
+            <div className="mt-6 grid gap-5 md:grid-cols-2 md:gap-6">
               {/* Direct Sync */}
               <div
-                className={`rounded-md border p-4 transition sm:p-5 ${
+                className={`border-l-4 px-4 py-3.5 transition sm:px-5 sm:py-4 ${
                   trafficSpike
-                    ? 'border-rose-500/40 bg-rose-500/10'
-                    : 'border-stone-200 bg-stone-50 dark:border-slate-700/80 dark:bg-[#0f172a]/70'
+                    ? 'border-rose-500 bg-rose-500/[0.08]'
+                    : 'border-stone-300 bg-stone-200/35 dark:border-slate-700 dark:bg-slate-800/40'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -349,10 +348,10 @@ export function FoundationLabsPanel({ activeLab, onSelectLab }: FoundationLabsPa
 
               {/* Queue Buffered */}
               <div
-                className={`rounded-md border p-4 transition sm:p-5 ${
+                className={`border-l-4 px-4 py-3.5 transition sm:px-5 sm:py-4 ${
                   trafficSpike
-                    ? 'border-emerald-500/40 bg-emerald-500/10'
-                    : 'border-stone-200 bg-stone-50 dark:border-slate-700/80 dark:bg-[#0f172a]/70'
+                    ? 'border-emerald-500 bg-emerald-500/[0.08]'
+                    : 'border-stone-300 bg-stone-200/35 dark:border-slate-700 dark:bg-slate-800/40'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -403,7 +402,7 @@ export function FoundationLabsPanel({ activeLab, onSelectLab }: FoundationLabsPa
 
         {activeLab === 'breaker' && <CircuitBreakerLab />}
         {activeLab === 'reliability' && <AvailabilityAndOutboxLab />}
-      </SurfaceCard>
+      </section>
     </div>
   );
 }
