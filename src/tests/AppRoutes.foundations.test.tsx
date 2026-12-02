@@ -18,10 +18,16 @@ describe('AppRoutes integration — foundations and diagrams', () => {
   });
 
   it('renders Foundations page via sidebar sub-items and interactive resilience labs', async () => {
-    renderAt('/foundations');
+    const { container } = renderAt('/foundations');
     expect(
       await screen.findByRole('heading', { name: /backend architecture foundations/i })
     ).toBeInTheDocument();
+    const main = container.querySelector('main') as HTMLElement;
+    const header = container.querySelector('main header') as HTMLElement;
+    expect(main).not.toBeNull();
+    expect(header).not.toBeNull();
+    expect(header).not.toHaveTextContent(/module 0/i);
+    expect(main).not.toHaveTextContent(/1\. building blocks/i);
     expect(document.title).toBe(
       'Building Blocks · Foundations · Interactive Backend Architectures Course'
     );
