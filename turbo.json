@@ -1,7 +1,10 @@
 {
     "$schema": "https://turborepo.dev/schema.json",
     "tasks": {
-        "build:raw": {
+        "typecheck": {
+            "outputs": []
+        },
+        "bundle": {
             "inputs": [
                 "$TURBO_DEFAULT$",
                 ".env*"
