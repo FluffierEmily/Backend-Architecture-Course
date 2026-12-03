@@ -12,3 +12,4 @@ coverage
 firebase-debug.log*
 ui-debug.log*
 .agents
+.turbo
